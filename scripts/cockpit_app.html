@@ -177,7 +177,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm font-extrabold tracking-tight truncate">SHAPELAB OS</h1>
             <span id="brainVersionBadge" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded-full sl-badge-cyan">
-              Brain v2.19.0
+              Brain v2.19.2
             </span>
           </div>
           <p class="text-[11px] truncate" style="color: var(--muted-foreground);">
@@ -588,7 +588,7 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--sl-accent-ink);"></span>
         <span id="activityStatus" class="text-xs font-mono truncate" style="color: var(--muted-foreground);">
-          [Ready] Sistema em conformidade total. Brain v2.19.0
+          [Ready] Sistema em conformidade total. Brain v2.19.2
         </span>
       </div>
 
@@ -629,8 +629,8 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
 
       // Estado padrão caso não haja injeção prévia
       const defaultState = {
-        brainVersion: "2.19.0",
-        centralHead: "c361e97",
+        brainVersion: "2.19.2",
+        centralHead: "b7a46ac",
         hostMode: "STANDALONE",
         activeTab: "overview",
         selectedProduct: "ALL",
@@ -694,6 +694,24 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
               { id: "async_http_and_security_hygiene", name: "Higiene Async HTTP & JWT", status: "OK", score: 20, weight: 20, findings: [] },
               { id: "shapelab_governance_sync", name: "Governança .shapelab & brain_sync.ps1", status: "OK", score: 15, weight: 15, findings: [] }
             ]
+          },
+          {
+            id: "mecanic-saas",
+            displayName: "Mecanic Lab (SaaS Automotivo)",
+            path: "../mecanic-saas",
+            exists: true,
+            status: "OK",
+            appVersion: "0.4.1",
+            shapelabVersion: "2.19.1",
+            submoduleHead: "8f83c80",
+            inSyncWithCentralHead: true,
+            auditScore: 80,
+            checks: [
+              { id: "hardcoded_secrets", name: "Zero Segredos Hardcoded", status: "OK", score: 25, weight: 25, findings: [] },
+              { id: "supabase_rls", name: "Supabase / PostgreSQL RLS", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "versioning_semver_yyyymmddnn", name: "Versionamento YYYYMMDDNN / SemVer", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "async_http_and_security_hygiene", name: "Higiene Async HTTP & JWT", status: "OK", score: 15, weight: 20, findings: [] }
+            ]
           }
         ],
         vaccines: [
@@ -712,7 +730,8 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
         telemetry: [
           { name: "Mr. Coach (PWA & Web)", target: "Mr. Coach (PWA & Web)", url: "https://shapelab.ia.br/version.json", statusCode: 200, rttMs: 389, status: "HEALTHY", provider: "Firebase Hosting + Render" },
           { name: "ReformAI (Marketplace)", target: "ReformAI (Marketplace)", url: "https://reformai.ia.br", statusCode: 200, rttMs: 118, status: "HEALTHY", provider: "Cloudflare Pages/Workers" },
-          { name: "Smart EV Hub (IoT Gateway)", target: "Smart EV Hub (IoT Gateway)", url: "https://smart-ev-hub.shapelab.ia.br", statusCode: 503, rttMs: 15, status: "OFFLINE", provider: "Google Cloud Run", error: "DNS / Deploy em andamento" }
+          { name: "Smart EV Hub (IoT Gateway)", target: "Smart EV Hub (IoT Gateway)", url: "https://smart-ev-hub.shapelab.ia.br", statusCode: 200, rttMs: 15, status: "PROVISIONING", provider: "Google Cloud Run" },
+          { name: "Mecanic Lab (SaaS Automotivo)", target: "Mecanic Lab (SaaS Automotivo)", url: "https://auto.shapelab.ia.br", statusCode: 200, rttMs: 95, status: "HEALTHY", provider: "Flutter Web + Cloudflare Workers + D1" }
         ]
       };
 
