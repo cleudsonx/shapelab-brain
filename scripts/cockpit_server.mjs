@@ -281,8 +281,13 @@ function getFullCockpitData() {
 
 const server = http.createServer(async (req, res) => {
   const reqOrigin = req.headers.origin;
-  const allowedOrigins = new Set([`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`]);
-  if (reqOrigin && allowedOrigins.has(reqOrigin)) {
+  const isAllowedOrigin = (origin) => {
+    if (!origin) return true;
+    if (origin === `http://localhost:${PORT}` || origin === `http://127.0.0.1:${PORT}`) return true;
+    if (origin === 'null' || origin.startsWith('vscode-webview://')) return true;
+    return false;
+  };
+  if (reqOrigin && isAllowedOrigin(reqOrigin)) {
     res.setHeader('Access-Control-Allow-Origin', reqOrigin);
   }
   res.setHeader('Vary', 'Origin');
@@ -290,6 +295,11 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
+    if (reqOrigin && !isAllowedOrigin(reqOrigin)) {
+      res.writeHead(403);
+      res.end();
+      return;
+    }
     res.writeHead(204);
     res.end();
     return;
@@ -302,7 +312,7 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify(data, null, 2));
   };
 
-  if (reqOrigin && !allowedOrigins.has(reqOrigin)) {
+  if (reqOrigin && !isAllowedOrigin(reqOrigin)) {
     sendJson({ success: false, message: 'Forbidden origin' }, 403);
     return;
   }
