@@ -69,7 +69,77 @@ function getBrainVersion() {
   try {
     return fs.readFileSync(path.join(BRAIN_ROOT, 'VERSION'), 'utf-8').trim();
   } catch {
-    return '2.16.0';
+    return '2.19.1';
+  }
+}
+
+function loadFleetTargets() {
+  try {
+    const targetsPath = path.join(BRAIN_ROOT, 'memory', 'fleet_targets.json');
+    const parsed = JSON.parse(fs.readFileSync(targetsPath, 'utf-8'));
+    if (Array.isArray(parsed?.targets) && parsed.targets.length > 0) {
+      return parsed.targets;
+    }
+  } catch {}
+  return [
+    { productId: 'B2B-personal-ia', name: 'Mr. Coach (PWA & Web)' },
+    { productId: 'ReformAI', name: 'ReformAI (Marketplace)' },
+    { productId: 'Smart-EV-Hub', name: 'Smart EV Hub (IoT Gateway)' },
+    { productId: 'mecanic-saas', name: 'Mecanic Lab (SaaS Automotivo)' }
+  ];
+}
+
+function isAllowedProductId(pid) {
+  if (!pid || typeof pid !== 'string') return false;
+  return loadFleetTargets().some((t) => t.productId === pid);
+}
+
+function countTotalSkills() {
+  let count = 0;
+  const walk = (dir) => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile() && entry.name.endsWith('.md')) count += 1;
+    }
+  };
+  walk(path.join(BRAIN_ROOT, 'skills'));
+  return count || 12;
+}
+
+function getGitDirtyCount(dir) {
+  try {
+    const out = execFileSync('git', ['status', '--porcelain'], { cwd: dir, encoding: 'utf-8' }).trim();
+    if (!out) return 0;
+    return out.split(/\r?\n/).filter(Boolean).length;
+  } catch {
+    return 0;
+  }
+}
+
+function checkCiBudgetShield(prodPath) {
+  try {
+    const wfDir = path.join(prodPath, '.github', 'workflows');
+    if (!fs.existsSync(wfDir)) return { ciBudgetSafe: true, ciNote: 'Sem workflows' };
+    const brainSyncPath = path.join(wfDir, 'brain_sync.yml');
+    if (fs.existsSync(brainSyncPath)) {
+      const yml = fs.readFileSync(brainSyncPath, 'utf-8');
+      if (/^\s*schedule\s*:/m.test(yml) || /^\s*-\s*cron\s*:/m.test(yml)) {
+        return { ciBudgetSafe: false, ciNote: 'Cron ativo (cota)' };
+      }
+    }
+    const preflightPath = path.join(wfDir, 'ci_preflight.yml');
+    if (fs.existsSync(preflightPath)) {
+      const pre = fs.readFileSync(preflightPath, 'utf-8');
+      const hasSubmodIgnore = pre.includes("'.shapelab'") || pre.includes('".shapelab"');
+      if (!hasSubmodIgnore && /^\s*push\s*:/m.test(pre)) {
+        return { ciBudgetSafe: false, ciNote: 'Falta ignore .shapelab' };
+      }
+    }
+    return { ciBudgetSafe: true, ciNote: 'CI Shield OK' };
+  } catch {
+    return { ciBudgetSafe: true, ciNote: 'CI Shield OK' };
   }
 }
 
@@ -78,29 +148,33 @@ function getVaccines() {
     const matrixPath = path.join(BRAIN_ROOT, 'memory', 'PRODUCT_MATRIX.md');
     if (!fs.existsSync(matrixPath)) return [];
     const content = fs.readFileSync(matrixPath, 'utf-8');
-    const rows = content.split(/\r?\n/).filter(l => l.startsWith('| `skills/'));
-    return rows.map(row => {
-      const cols = row.split('|').map(c => c.trim()).filter(Boolean);
-      return {
-        skill: cols[0]?.replace(/`/g, '') || '',
-        'B2B-personal-ia': cols[1] || '',
-        'ReformAI': cols[2] || '',
-        'Smart-EV-Hub': cols[3] || '',
-        'tattoo-saas': cols[4] || ''
-      };
+    const lines = content.split(/\r?\n/);
+    const headerLine = lines.find((l) => l.startsWith('| Skill Oficial'));
+    const headers = headerLine
+      ? headerLine.split('|').map((c) => c.trim()).filter(Boolean).slice(1)
+      : ['B2B-personal-ia', 'ReformAI', 'Smart-EV-Hub', 'mecanic-saas', 'tattoo-saas'];
+    const colKeys = headers.map((h) => h.split(' ')[0].replace(/`/g, '').trim());
+    const rows = lines.filter((l) => l.startsWith('| `skills/'));
+    return rows.map((row) => {
+      const cols = row.split('|').map((c) => c.trim()).filter(Boolean);
+      const obj = { skill: cols[0]?.replace(/`/g, '') || '' };
+      colKeys.forEach((key, idx) => {
+        obj[key] = cols[idx + 1] || '';
+      });
+      return obj;
     });
   } catch {
     return [];
   }
 }
 
-function getProductInfo(id, relPath) {
-  const prodPath = path.resolve(BRAIN_ROOT, '..', relPath);
+function getProductInfo(id, displayNameOverride) {
+  const prodPath = path.resolve(BRAIN_ROOT, '..', id);
   const exists = fs.existsSync(prodPath);
   if (!exists) {
     return {
       id,
-      displayName: id,
+      displayName: displayNameOverride || id,
       path: prodPath,
       exists: false,
       status: 'MISSING',
@@ -108,6 +182,9 @@ function getProductInfo(id, relPath) {
       shapelabVersion: '0.0.0',
       submoduleHead: 'unknown',
       inSyncWithCentralHead: false,
+      gitDirtyCount: 0,
+      ciBudgetSafe: true,
+      ciNote: 'Ausente',
       auditScore: 0,
       checks: []
     };
@@ -126,12 +203,14 @@ function getProductInfo(id, relPath) {
   const centralHead = getGitHead(BRAIN_ROOT);
 
   let appVersion = '1.0.0';
-  const pubspecPath = path.join(prodPath, 'mobile', 'pubspec.yaml');
+  const pubspecPath = path.join(prodPath, 'pubspec.yaml');
+  const mobilePubspecPath = path.join(prodPath, 'mobile', 'pubspec.yaml');
   const packageJsonPath = path.join(prodPath, 'package.json');
   const versionPyPath = path.join(prodPath, 'backend', 'version.py');
 
-  if (fs.existsSync(pubspecPath)) {
-    const pub = fs.readFileSync(pubspecPath, 'utf-8');
+  const resolvedPubspec = fs.existsSync(mobilePubspecPath) ? mobilePubspecPath : fs.existsSync(pubspecPath) ? pubspecPath : null;
+  if (resolvedPubspec) {
+    const pub = fs.readFileSync(resolvedPubspec, 'utf-8');
     const m = pub.match(/version:\s*([^\s+]+)/);
     if (m) appVersion = m[1];
   } else if (fs.existsSync(versionPyPath)) {
@@ -154,9 +233,12 @@ function getProductInfo(id, relPath) {
     } catch {}
   }
 
+  const gitDirtyCount = getGitDirtyCount(prodPath);
+  const { ciBudgetSafe, ciNote } = checkCiBudgetShield(prodPath);
+
   return {
     id,
-    displayName: id === 'B2B-personal-ia' ? 'Mr. Coach (B2B)' : id,
+    displayName: displayNameOverride || id,
     path: prodPath,
     exists: true,
     status: submoduleHead === centralHead ? 'OK' : 'PENDING_SYNC',
@@ -164,6 +246,9 @@ function getProductInfo(id, relPath) {
     shapelabVersion,
     submoduleHead,
     inSyncWithCentralHead: submoduleHead === centralHead,
+    gitDirtyCount,
+    ciBudgetSafe,
+    ciNote,
     auditScore,
     checks
   };
@@ -172,12 +257,9 @@ function getProductInfo(id, relPath) {
 function getFullCockpitData() {
   const centralHead = getGitHead(BRAIN_ROOT);
   const centralVersion = getBrainVersion();
-  const products = [
-    getProductInfo('B2B-personal-ia', 'B2B-personal-ia'),
-    getProductInfo('ReformAI', 'ReformAI'),
-    getProductInfo('Smart-EV-Hub', 'Smart-EV-Hub')
-  ];
-
+  const targets = loadFleetTargets();
+  const products = targets.map((t) => getProductInfo(t.productId, t.name));
+  const totalSkills = countTotalSkills();
   const vaccines = getVaccines();
 
   return {
@@ -185,11 +267,11 @@ function getFullCockpitData() {
       root: BRAIN_ROOT,
       version: centralVersion,
       head: centralHead,
-      totalSkills: 10
+      totalSkills
     },
     centralVersion,
     centralHead,
-    totalSkills: 10,
+    totalSkills,
     products,
     vaccines,
     hostMode: `LIVE SERVER (localhost:${PORT})`,
@@ -198,7 +280,12 @@ function getFullCockpitData() {
 }
 
 const server = http.createServer(async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const reqOrigin = req.headers.origin;
+  const allowedOrigins = new Set([`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`]);
+  if (reqOrigin && allowedOrigins.has(reqOrigin)) {
+    res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+  }
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
@@ -214,6 +301,11 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify(data, null, 2));
   };
+
+  if (reqOrigin && !allowedOrigins.has(reqOrigin)) {
+    sendJson({ success: false, message: 'Forbidden origin' }, 403);
+    return;
+  }
 
   const readBody = () => new Promise((resolve) => {
     let body = '';
@@ -262,10 +354,13 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/sync' && req.method === 'POST') {
       const body = await readBody();
       const targetProd = body.product || 'ALL';
+      const allIds = loadFleetTargets().map((t) => t.productId);
+      if (targetProd !== 'ALL' && !isAllowedProductId(targetProd)) {
+        sendJson({ success: false, message: `Invalid productId: ${targetProd}` }, 400);
+        return;
+      }
       const results = [];
-      const prodsToSync = targetProd === 'ALL'
-        ? ['B2B-personal-ia', 'ReformAI', 'Smart-EV-Hub']
-        : [targetProd];
+      const prodsToSync = targetProd === 'ALL' ? allIds : [targetProd];
 
       const centralHead = getGitHead(BRAIN_ROOT);
       const centralSyncScript = path.join(BRAIN_ROOT, 'scripts', 'brain_sync.ps1');
@@ -297,7 +392,11 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/auto-heal' && req.method === 'POST') {
       const body = await readBody();
-      const pid = body.projectId || 'B2B-personal-ia';
+      const pid = body.projectId || loadFleetTargets()[0]?.productId || 'B2B-personal-ia';
+      if (!isAllowedProductId(pid)) {
+        sendJson({ success: false, message: `Invalid projectId: ${pid}` }, 400);
+        return;
+      }
       const prodDir = path.resolve(BRAIN_ROOT, '..', pid);
       if (autoHealProject) {
         const healResult = autoHealProject({
@@ -309,6 +408,29 @@ const server = http.createServer(async (req, res) => {
         sendJson({ success: !healResult?.error, healResult, liveData: getFullCockpitData() });
       } else {
         sendJson({ success: false, message: 'autoHealProject module not loaded' }, 500);
+      }
+      return;
+    }
+
+    if (url.pathname === '/api/doctor' && (req.method === 'GET' || req.method === 'POST')) {
+      const doctorPath = path.join(BRAIN_ROOT, 'scripts', 'brain_doctor.ps1');
+      if (!fs.existsSync(doctorPath)) {
+        sendJson({ success: false, message: 'brain_doctor.ps1 not found' }, 404);
+        return;
+      }
+      try {
+        const out = execFileSync(
+          'powershell',
+          ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', doctorPath],
+          { cwd: BRAIN_ROOT, encoding: 'utf-8', timeout: 30000 }
+        );
+        sendJson({ success: true, exitCode: 0, output: out.trim() });
+      } catch (e) {
+        sendJson({
+          success: false,
+          exitCode: e.status ?? 1,
+          output: (e.stdout || e.stderr || e.message || '').toString().trim()
+        });
       }
       return;
     }
@@ -365,8 +487,13 @@ const server = http.createServer(async (req, res) => {
         sendJson({ success: false, message: 'auditPreflight module not loaded' }, 500);
         return;
       }
+      if (pid !== 'ALL' && !isAllowedProductId(pid)) {
+        sendJson({ success: false, message: `Invalid projectId: ${pid}` }, 400);
+        return;
+      }
       if (pid === 'ALL') {
-        const reports = ['B2B-personal-ia', 'ReformAI', 'Smart-EV-Hub'].map((id) => ({
+        const allIds = loadFleetTargets().map((t) => t.productId);
+        const reports = allIds.map((id) => ({
           projectId: id,
           report: auditPreflight({ projectPath: path.resolve(BRAIN_ROOT, '..', id) })
         }));
@@ -392,7 +519,7 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`\n======================================================`);
   console.log(`🚀 ShapeLab Founder Cockpit Live API Server`);
   console.log(`URL Local: http://localhost:${PORT}/`);
-  console.log(`Endpoints: /api/status, /api/data, /api/sync, /api/auto-heal, /api/scaffold, /api/telemetry, /api/semantic-search, /api/audit`);
+  console.log(`Endpoints: /api/status, /api/data, /api/sync, /api/auto-heal, /api/doctor, /api/scaffold, /api/telemetry, /api/semantic-search, /api/audit`);
   console.log(`Brain Root: ${BRAIN_ROOT} (${getBrainVersion()} @ ${getGitHead(BRAIN_ROOT)})`);
   console.log(`======================================================\n`);
 });

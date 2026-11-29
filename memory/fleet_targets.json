@@ -26,6 +26,15 @@
       "healthEndpoint": "https://smart-ev-hub.shapelab.ia.br",
       "provider": "Google Cloud Run",
       "stage": "provisioning"
+    },
+    {
+      "productId": "mecanic-saas",
+      "name": "Mecanic Lab (SaaS Automotivo)",
+      "url": "https://auto.shapelab.ia.br",
+      "fallbackUrl": "https://raw.githubusercontent.com/cleudsonx/mecanic-saas/main/pubspec.yaml",
+      "healthEndpoint": "https://auto.shapelab.ia.br",
+      "provider": "Flutter Web + Cloudflare Workers + D1",
+      "stage": "production"
     }
   ]
 }

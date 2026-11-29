@@ -241,24 +241,12 @@
         </button>
       </nav>
 
-      <!-- Alternador de Produto -->
-      <div class="flex items-center gap-1 overflow-x-auto" role="group" aria-label="Filtrar produto">
+      <!-- Alternador de Produto (Dinâmico) -->
+      <div id="productFilterGroup" class="flex items-center gap-1 overflow-x-auto" role="group" aria-label="Filtrar produto">
         <span class="text-[11px] font-medium mr-1 hidden sm:inline" style="color: var(--muted-foreground);">Produto:</span>
         <button type="button" data-product-filter="ALL"
                 class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">
-          Todos (3)
-        </button>
-        <button type="button" data-product-filter="B2B-personal-ia"
-                class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">
-          Mr. Coach
-        </button>
-        <button type="button" data-product-filter="ReformAI"
-                class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">
-          ReformAI
-        </button>
-        <button type="button" data-product-filter="Smart-EV-Hub"
-                class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">
-          Smart EV Hub
+          Todos (4)
         </button>
       </div>
     </div>
@@ -346,13 +334,14 @@
       <div class="sl-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
-            <thead>
+            <thead id="vaccinesTableHead">
               <tr class="border-b text-[11px] font-bold uppercase tracking-wider"
                   style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);">
                 <th scope="col" class="py-2.5 px-3">Vacina / Skill Arquitetural</th>
                 <th scope="col" class="py-2.5 px-3">Mr. Coach</th>
                 <th scope="col" class="py-2.5 px-3">ReformAI</th>
                 <th scope="col" class="py-2.5 px-3">Smart EV Hub</th>
+                <th scope="col" class="py-2.5 px-3">Mecanic Lab</th>
                 <th scope="col" class="py-2.5 px-3">Tattoo SaaS</th>
               </tr>
             </thead>
@@ -605,8 +594,14 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
 
       <!-- Ações Globais -->
       <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnRunDoctor"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold border transition hidden md:inline-flex items-center gap-1.5 cursor-pointer"
+                style="background: var(--card); border-color: var(--border); color: var(--foreground);"
+                title="Executar scripts/brain_doctor.ps1">
+          <span>🩺</span> Brain Doctor
+        </button>
         <button type="button" id="btnAuditRunGlobal"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold border transition hidden sm:inline-flex items-center gap-1.5"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold border transition hidden sm:inline-flex items-center gap-1.5 cursor-pointer"
                 style="background: var(--card); border-color: var(--border); color: var(--foreground);">
           <span>⟳</span> Recalcular Auditoria
         </button>
@@ -918,9 +913,42 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
           .replace(/'/g, "&#039;");
       }
 
+      function renderDynamicProductControls() {
+        const filterGroup = document.getElementById("productFilterGroup");
+        if (filterGroup) {
+          const btns = [
+            `<button type="button" data-product-filter="ALL" class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">Todos (${state.products.length})</button>`,
+            ...state.products.map((p) =>
+              `<button type="button" data-product-filter="${escapeHtml(p.id)}" class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">${escapeHtml(p.displayName || p.id)}</button>`
+            )
+          ];
+          filterGroup.innerHTML = `<span class="text-[11px] font-medium mr-1 hidden sm:inline" style="color: var(--muted-foreground);">Produto:</span>` + btns.join("");
+          filterGroup.querySelectorAll("[data-product-filter]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const f = btn.getAttribute("data-product-filter");
+              state.selectedProduct = f;
+              if (f !== "ALL") state.auditProduct = f;
+              renderNavigation();
+              renderProductCards();
+              renderAuditPanel();
+            });
+          });
+        }
+
+        const healSel = document.getElementById("autoHealProjectSelect");
+        if (healSel) {
+          const prev = healSel.value;
+          healSel.innerHTML = state.products
+            .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.displayName || p.id)} (${escapeHtml(p.id)})</option>`)
+            .join("");
+          if (state.products.some((p) => p.id === prev)) healSel.value = prev;
+        }
+      }
+
       function renderHeader() {
         document.getElementById("brainVersionBadge").textContent = "Brain v" + state.brainVersion;
         document.getElementById("centralHeadLabel").textContent = state.centralHead;
+        renderDynamicProductControls();
       }
 
       function renderNavigation() {
@@ -960,7 +988,9 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
 
         grid.className = visibleProducts.length === 1
           ? "grid grid-cols-1 gap-3"
-          : "grid grid-cols-1 md:grid-cols-3 gap-3";
+          : visibleProducts.length >= 4
+            ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"
+            : "grid grid-cols-1 md:grid-cols-3 gap-3";
 
         grid.innerHTML = visibleProducts.map((p) => {
           const score = p.auditScore ?? 100;
@@ -1017,11 +1047,24 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
                 </div>
               </div>
 
-              <!-- Ação de 1 Clique no Card -->
-              <div class="flex items-center justify-between gap-2 pt-1">
-                <span class="text-[11px]" style="color: var(--muted-foreground);">
-                  ${p.inSyncWithCentralHead ? "Alinhado ao Central" : "Requer sincronização"}
-                </span>
+              <!-- Ação de 1 Clique no Card + Badges Git/CI -->
+              <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px]" style="color: var(--muted-foreground);">
+                    ${p.inSyncWithCentralHead ? "Alinhado ao Central" : "Requer sync"}
+                  </span>
+                  ${typeof p.gitDirtyCount === "number" ? `
+                    <span class="px-1.5 py-0.5 text-[10px] font-mono rounded border"
+                          style="background:${p.gitDirtyCount > 0 ? "var(--sl-warn-bg)" : "var(--muted)"}; color:${p.gitDirtyCount > 0 ? "var(--sl-warn-ink)" : "var(--muted-foreground)"}; border-color:${p.gitDirtyCount > 0 ? "var(--sl-warn-border)" : "var(--border)"};"
+                          title="Arquivos pendentes no Git local">
+                      ${p.gitDirtyCount > 0 ? `${p.gitDirtyCount} local` : "Tree limpo"}
+                    </span>` : ""}
+                  ${p.ciNote ? `
+                    <span class="px-1.5 py-0.5 text-[10px] font-mono rounded border"
+                          style="background:${p.ciBudgetSafe !== false ? "var(--sl-ok-bg)" : "var(--sl-fail-bg)"}; color:${p.ciBudgetSafe !== false ? "var(--sl-ok-ink)" : "var(--sl-fail-ink)"}; border-color:${p.ciBudgetSafe !== false ? "var(--sl-ok-border)" : "var(--sl-fail-border)"};">
+                      ${escapeHtml(p.ciNote)}
+                    </span>` : ""}
+                </div>
                 <button type="button" data-sync-product="${escapeHtml(p.id)}"
                         class="sl-focus px-2.5 py-1 text-xs font-bold rounded-lg border transition hover:opacity-90 cursor-pointer"
                         style="background: var(--muted); border-color: var(--border);">
@@ -1109,15 +1152,28 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
 
       function renderVaccinesTable() {
         document.getElementById("vaccinesCountLabel").textContent = String(state.vaccines.length);
+        const firstRow = state.vaccines[0] || {};
+        const productCols = Object.keys(firstRow).filter((k) => k && k !== "skill");
+        const cols = productCols.length ? productCols : [...state.products.map((p) => p.id), "tattoo-saas"];
+
+        const thead = document.getElementById("vaccinesTableHead");
+        if (thead) {
+          const labelMap = Object.fromEntries(state.products.map((p) => [p.id, p.displayName || p.id]));
+          thead.innerHTML = `
+            <tr class="border-b text-[11px] font-bold uppercase tracking-wider"
+                style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);">
+              <th scope="col" class="py-2.5 px-3">Vacina / Skill Arquitetural</th>
+              ${cols.map((c) => `<th scope="col" class="py-2.5 px-3">${escapeHtml(labelMap[c] || c)}</th>`).join("")}
+            </tr>
+          `;
+        }
+
         const tbody = document.getElementById("vaccinesTableBody");
         tbody.innerHTML = state.vaccines.map((v) => {
           return `
             <tr class="hover:bg-black/5 dark:hover:bg-white/5 transition">
               <td class="py-2.5 px-3 font-mono font-medium text-xs break-all">${escapeHtml(v.skill)}</td>
-              <td class="py-2.5 px-3">${renderVaccineBadge(v["B2B-personal-ia"])}</td>
-              <td class="py-2.5 px-3">${renderVaccineBadge(v["ReformAI"])}</td>
-              <td class="py-2.5 px-3">${renderVaccineBadge(v["Smart-EV-Hub"])}</td>
-              <td class="py-2.5 px-3">${renderVaccineBadge(v["tattoo-saas"])}</td>
+              ${cols.map((c) => `<td class="py-2.5 px-3">${renderVaccineBadge(v[c])}</td>`).join("")}
             </tr>
           `;
         }).join("");
@@ -1485,9 +1541,32 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
         a.click();
       });
 
-      // Inicialização
+      // 1-Clique: Brain Doctor
+      document.getElementById("btnRunDoctor")?.addEventListener("click", async () => {
+        setStatusLog("Executando Brain Doctor (scripts/brain_doctor.ps1)...");
+        try {
+          const r = await fetch("http://127.0.0.1:3333/api/doctor");
+          const data = await r.json();
+          const con = document.getElementById("autoHealConsole");
+          if (con) con.textContent = data.output || JSON.stringify(data, null, 2);
+          setStatusLog(data.success ? "Brain Doctor: 0 falhas!" : `Brain Doctor exit=${data.exitCode}`, !data.success);
+        } catch (err) {
+          setStatusLog(`Brain Doctor requer Live Server (${err.message})`, true);
+        }
+      });
+
+      // Inicialização + Live Auto-Refresh (20s)
       renderAll();
       checkLiveBackend().then(() => renderAll());
+      setInterval(() => {
+        if (state.isLiveServerOnline && !document.hidden) {
+          checkLiveBackend().then(() => {
+            renderHeader();
+            renderProductCards();
+            renderVaccinesTable();
+          });
+        }
+      }, 20000);
     })();
   </script>
 </body>

@@ -2,6 +2,15 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.19.2] - 2026-11-28
+### Adicionado & Melhorado
+- **Novo Produto na Frota (`mecanic-saas` / Mecanic Lab):**
+  - Registrado em `memory/fleet_targets.json` (`https://auto.shapelab.ia.br`, Flutter Web + Cloudflare Workers + D1) e na matriz de adoção (`memory/PRODUCT_MATRIX.md`).
+- **Modernização & Blindagem do Founder Cockpit (`scripts/cockpit_server.mjs` + `scripts/cockpit_app.html`):**
+  - CORS restringido a `http://localhost:3333` / `http://127.0.0.1:3333` (bloqueando origens externas) e validação de `projectId` por allowlist.
+  - Frota, filtros, select de Auto-Heal, colunas da Matriz de Vacinas e contagem `totalSkills` 100% dinâmicos a partir de `fleet_targets.json` e `skills/**/*.md`.
+  - Badges de working tree Git local (`gitDirtyCount`) e proteção de cota CI (`CI Shield OK`) por produto, botão `Brain Doctor` (`/api/doctor`), auto-refresh (20s) e smoke test dinâmico em `scripts/test_plugin_mcp.mjs`.
+
 ## [2.19.1] - 2026-11-26
 ### Alterado
 - **Matriz de Produtos (`memory/PRODUCT_MATRIX.md`):**

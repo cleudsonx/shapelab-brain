@@ -272,7 +272,9 @@ await check("Tool brain_scaffold_saas (dryRun) gera plano completo", () => {
 await check("fleet_telemetry.mjs carrega memory/fleet_targets.json", async () => {
   const ftMod = await import(pathToFileURL(path.join(PLUGIN_ROOT, "mcp", "tools", "fleet_telemetry.mjs")).href);
   const targets = ftMod.loadFleetTargets();
-  assert.equal(targets.length, 3);
+  const expectedTargets = JSON.parse(fs.readFileSync(path.join(BRAIN_ROOT, "memory", "fleet_targets.json"), "utf8")).targets;
+  assert.equal(targets.length, expectedTargets.length);
+  assert.ok(targets.some((t) => t.productId === "mecanic-saas"));
   assert.equal(targets[2].stage, "provisioning");
 });
 
