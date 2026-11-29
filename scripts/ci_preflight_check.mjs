@@ -398,7 +398,8 @@ export function auditPreflight({ projectPath } = {}) {
     if (versionJsonItem) {
       try {
         const vj = JSON.parse(safeReadText(versionJsonItem.full) || "{}");
-        if (String(vj.version) !== vm[1] || String(vj.build) !== buildStr) {
+        const jsonBuild = vj.build ?? vj.build_number;
+        if (String(vj.version) !== vm[1] || String(jsonBuild) !== buildStr) {
           pushFinding(versionFindings, {
             checkId: "versioning_semver_yyyymmddnn",
             severity: "warning",
