@@ -1,4 +1,4 @@
-param (
+﻿param (
     [switch]$SyncProducts
 )
 
@@ -122,7 +122,13 @@ if ($missingRefs.Count -eq 0) {
 
 # 3. Sincronia dos Produtos
 $brainHead = (git -C $brainRoot rev-parse HEAD).Trim()
-$products = @("B2B-personal-ia", "ReformAI", "Smart-EV-Hub")
+$fleetTargetsPath = Join-Path $brainRoot "memory\fleet_targets.json"
+if (Test-Path $fleetTargetsPath) {
+    $fleetJson = Get-Content $fleetTargetsPath -Raw | ConvertFrom-Json
+    $products = @($fleetJson.targets | ForEach-Object { $_.productId })
+} else {
+    $products = @("B2B-personal-ia", "ReformAI", "Smart-EV-Hub", "mecanic-saas")
+}
 
 foreach ($prod in $products) {
     $prodPath = Join-Path $workspaceBase $prod

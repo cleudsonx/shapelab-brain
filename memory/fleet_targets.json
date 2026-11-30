@@ -22,7 +22,7 @@
       "productId": "Smart-EV-Hub",
       "name": "Smart EV Hub (IoT Gateway)",
       "url": "https://smart-ev-hub.shapelab.ia.br",
-      "fallbackUrl": "https://raw.githubusercontent.com/cleudsonx/Smart-EV-Hub/main/pubspec.yaml",
+      "fallbackUrl": "https://raw.githubusercontent.com/cleudsonx/Smart-EV-Hub/main/mobile/pubspec.yaml",
       "healthEndpoint": "https://smart-ev-hub.shapelab.ia.br",
       "provider": "Google Cloud Run",
       "stage": "provisioning"
