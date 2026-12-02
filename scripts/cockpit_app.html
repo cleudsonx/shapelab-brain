@@ -542,18 +542,54 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
                    style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
           </div>
           <div>
+            <label for="scaffoldDomain" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Domínio ou Subdomínio</label>
+            <input type="text" id="scaffoldDomain" placeholder="ex: tattoo.shapelab.ia.br ou tattoopro.ia.br"
+                   class="sl-focus w-full p-2.5 rounded-xl border text-xs font-mono"
+                   style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+          <div>
             <label for="scaffoldStack" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Stack Principal</label>
             <select id="scaffoldStack" class="sl-focus w-full p-2.5 rounded-xl border text-xs font-semibold"
                     style="background: var(--background); border-color: var(--border); color: var(--foreground);">
-              <option value="flutter-fastapi">Flutter + FastAPI + Supabase</option>
-              <option value="cloudflare-edge">Cloudflare Workers + D1 Edge</option>
+              <option value="flutter-cloudflare">Flutter Web/Mobile + Cloudflare Workers + D1</option>
+              <option value="flutter-fastapi" selected>Flutter + FastAPI + Supabase</option>
+              <option value="nextjs-cloudflare">Next.js + Cloudflare Pages/Workers + D1</option>
+              <option value="nextjs-supabase">Next.js + Supabase + RLS</option>
+              <option value="react-vite-supabase">React Vite + Tailwind + Supabase</option>
+              <option value="cloudflare-edge">Cloudflare Workers + D1 Edge API</option>
+              <option value="python-fastapi-cloudrun">Python FastAPI + Docker + Cloud Run</option>
             </select>
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label for="scaffoldDescription" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Descrição / Proposta</label>
             <input type="text" id="scaffoldDescription" placeholder="Plataforma SaaS B2B2C multi-tenant..."
                    class="sl-focus w-full p-2.5 rounded-xl border text-xs"
                    style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+        </div>
+
+        <!-- GitHub (origin) & Registro na Frota -->
+        <div class="rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+             style="background: var(--muted); border-color: var(--border);">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+              <input type="checkbox" id="scaffoldCreateGithub" checked class="rounded accent-emerald-500 cursor-pointer" />
+              <span>Criar repositório no GitHub (origin)</span>
+              <code id="scaffoldGithubPreview" class="px-2 py-0.5 rounded text-[10px] font-mono border"
+                    style="background: var(--background); border-color: var(--border); color: var(--sl-cyan-ink);">github.com/cleudsonx/&lt;identificador&gt;.git</code>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input type="checkbox" id="scaffoldRegisterFleet" checked class="rounded accent-emerald-500 cursor-pointer" />
+              <span>Registrar na Frota do Cockpit</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="scaffoldGithubVisibility" class="text-[11px] font-semibold" style="color: var(--muted-foreground);">Visibilidade:</label>
+            <select id="scaffoldGithubVisibility" class="sl-focus px-2.5 py-1 rounded-lg border text-xs font-semibold"
+                    style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+              <option value="private">🔒 Privado (Padrão)</option>
+              <option value="public">🌐 Público</option>
+            </select>
           </div>
         </div>
 
@@ -1472,11 +1508,30 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
       });
 
       // 1-Clique: Scaffold SaaS
+      function updateScaffoldLivePreview() {
+        const raw = document.getElementById("scaffoldProductName")?.value || "";
+        const clean = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
+        const domainEl = document.getElementById("scaffoldDomain");
+        const ghPreview = document.getElementById("scaffoldGithubPreview");
+        if (domainEl) {
+          domainEl.placeholder = clean ? `padrão: ${clean}.shapelab.ia.br (ou domínio próprio)` : "ex: tattoo.shapelab.ia.br ou tattoopro.ia.br";
+        }
+        if (ghPreview) {
+          ghPreview.textContent = clean ? `github.com/cleudsonx/${clean}.git` : "github.com/cleudsonx/<identificador>.git";
+        }
+      }
+
+      document.getElementById("scaffoldProductName")?.addEventListener("input", updateScaffoldLivePreview);
+
       async function triggerScaffold(dryRun) {
         const productName = document.getElementById("scaffoldProductName").value.trim();
         const displayName = document.getElementById("scaffoldDisplayName").value.trim();
+        const domain = document.getElementById("scaffoldDomain")?.value.trim() || "";
         const stack = document.getElementById("scaffoldStack").value;
         const description = document.getElementById("scaffoldDescription").value.trim();
+        const createGithubRepo = document.getElementById("scaffoldCreateGithub")?.checked ?? true;
+        const githubVisibility = document.getElementById("scaffoldGithubVisibility")?.value || "private";
+        const registerInFleet = document.getElementById("scaffoldRegisterFleet")?.checked ?? true;
         const con = document.getElementById("scaffoldConsole");
 
         if (!productName) {
@@ -1484,11 +1539,25 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
           return;
         }
         setStatusLog(`${dryRun ? "Simulando" : "Gerando"} SaaS ${productName}...`);
-        const res = await callLiveOrMcp("scaffold", { productName, displayName, stack, description, dryRun });
+        const res = await callLiveOrMcp("scaffold", {
+          productName,
+          displayName,
+          domain,
+          stack,
+          description,
+          createGithubRepo,
+          githubVisibility,
+          registerInFleet,
+          dryRun
+        });
         if (res.live && res.data) {
           const out = res.data.result || res.data;
           con.textContent = JSON.stringify(out, null, 2);
-          setStatusLog(out.summary || `Scaffold ${dryRun ? "simulado" : "concluído"} para ${productName}`);
+          if (res.data.liveData) {
+            applyHydratedData(res.data.liveData);
+            renderAll();
+          }
+          setStatusLog(out.summary || `Scaffold ${dryRun ? "simulado" : "concluído"} para ${productName}`, Boolean(out.error));
         } else {
           con.textContent = `Modo offline: inicie 'node scripts/cockpit_server.mjs' ou acione brain_scaffold_saas para criar '${productName}'.`;
         }

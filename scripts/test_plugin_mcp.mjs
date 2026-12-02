@@ -211,7 +211,17 @@ const rpcRequests = [
     jsonrpc: "2.0",
     id: 9,
     method: "tools/call",
-    params: { name: "brain_scaffold_saas", arguments: { productName: "smoke-demo", dryRun: true } },
+    params: {
+      name: "brain_scaffold_saas",
+      arguments: {
+        productName: "smoke-demo",
+        domain: "smoke-demo.shapelab.ia.br",
+        stack: "flutter-cloudflare",
+        createGithubRepo: true,
+        githubVisibility: "private",
+        dryRun: true,
+      },
+    },
   },
 ];
 
@@ -265,7 +275,11 @@ await check("Tool brain_audit_preflight pontua shapelab-brain com >= 80", () => 
 await check("Tool brain_scaffold_saas (dryRun) gera plano completo", () => {
   const body = JSON.parse(responses.get(9)?.result?.content?.[0]?.text || "{}");
   assert.equal(body.mode, "dry-run");
-  assert.ok(Array.isArray(body.plannedFiles) && body.plannedFiles.length >= 6);
+  assert.equal(body.domain, "smoke-demo.shapelab.ia.br");
+  assert.equal(body.publicUrl, "https://smoke-demo.shapelab.ia.br");
+  assert.equal(body.stack, "flutter-cloudflare");
+  assert.ok(Array.isArray(body.plannedFiles) && body.plannedFiles.includes("worker/wrangler.jsonc"));
+  assert.ok(body.githubRepo?.originUrl?.endsWith(`/${body.productName}.git`));
 });
 
 // 3. Carregamento direto de loadFleetTargets

@@ -448,14 +448,24 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/scaffold' && req.method === 'POST') {
       const body = await readBody();
       if (scaffoldSaas) {
+        const isDryRun = body.dryRun !== false;
         const result = scaffoldSaas({
           productName: body.productName,
           displayName: body.displayName,
+          domain: body.domain,
           description: body.description,
           stack: body.stack || 'flutter-fastapi',
-          dryRun: body.dryRun !== false
+          createGithubRepo: body.createGithubRepo !== false,
+          githubVisibility: body.githubVisibility || 'private',
+          githubOwner: body.githubOwner,
+          registerInFleet: body.registerInFleet !== false,
+          dryRun: isDryRun
         });
-        sendJson({ success: !result?.error, result });
+        sendJson({
+          success: !result?.error,
+          result,
+          liveData: !isDryRun && !result?.error ? getFullCockpitData() : undefined
+        });
       } else {
         sendJson({ success: false, message: 'scaffoldSaas module not loaded' }, 500);
       }
