@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.1] - 2026-12-02
+### Adicionado
+- **`LL-017` (`memory/LESSONS_LEARNED.md`):** Registro de *fail-closed* AES-GCM + *burn-after-reading* para API keys provisionadas no checkout e liquidação financeira CAS em SQLite/D1 via `DB.batch`.
+- **Adendos em Skills (`auth_anti_takeover.md` §7 & `asaas_split.md` §6):** Cifragem at-rest sem fallback plaintext, limpeza após primeira leitura e padrão atômico CAS equivalente ao `SELECT ... FOR UPDATE` para Cloudflare D1/SQLite.
+
 ## [2.20.0] - 2026-12-02
 ### Adicionado & Inovado
 - **Frota Completa (6 Produtos Ativos) & Matriz Automática:**

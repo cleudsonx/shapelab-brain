@@ -159,3 +159,8 @@ async def asaas_webhook(
 1. `POST /payments/webhook/asaas` com token ausente ou divergente -> `401 Unauthorized` (comparação em tempo constante).
 2. Disparo de 10 requisições simultâneas (`asyncio.gather`) com o mesmo `event.id` ou tentativa de saque concorrente -> apenas 1 mutação efetivada, saldo nunca negativo e 1 único registro de crédito no `financial_audit_ledger`.
 3. Tentativa de adulterar `percentualValue` do split no payload sem atualizar `split_signature` -> bloqueado com `403 Forbidden`.
+
+## 6. Equivalência CAS para SQLite / Cloudflare D1 (Sem `SELECT FOR UPDATE`)
+- Em bancos SQLite/D1 não existe `SELECT ... FOR UPDATE`. Para garantir atomicidade equivalente sem *double-spend* ou ativações parciais:
+  1. Combine todas as mutações (atualização condicional da fatura, promoção da assinatura/tenant, inserção de chave `WHERE NOT EXISTS` e gravação WORM `UNIQUE(event_id)`) em um **único `env.DB.batch([...])`**.
+  2. Exija `UPDATE ... SET status = 'PAID' WHERE id = ? AND status = 'WAITING_PAYMENT'` como primeiro statement e aborte com resposta idempotente caso `meta.changes === 0`.
