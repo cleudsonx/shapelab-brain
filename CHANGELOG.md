@@ -2,6 +2,18 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.0] - 2026-12-02
+### Adicionado & Inovado
+- **Frota Completa (6 Produtos Ativos) & Matriz Automática:**
+  - `sindico-saas` (*Sind Shape*) e `petloop-saas` (*Pet Loop*) unificados em `memory/fleet_targets.json`, `memory/PRODUCT_MATRIX.md` e carregados dinamicamente no servidor MCP (`shapelab_brain_mcp.mjs`).
+- **Starter Executável & Auto-Registro no `brain_scaffold_saas` (`v3.9.0`):**
+  - Ao criar um SaaS, além dos manifestos, gera `theme-controller.js` (Dual-Theme WCAG), `footer-endorsement.html` (*House of Brands*), Deep Health (`/api/health`) e guard RBAC *fail-closed* por stack, além de auto-registrar na `memory/PRODUCT_MATRIX.md`.
+- **4 Novas Capacidades & Abas no Founder Cockpit (11 Abas + MCP Server `v3.9.0` com 17 Tools):**
+  - **📊 FinOps & Quota (`brain_finops_quota` / `/api/finops`):** consumo mensal estimado no GitHub Actions, % da cota, status de workflows e *CI Shield*.
+  - **🚀 Fleet Broadcast (`brain_fleet_broadcast` / `/api/fleet-broadcast`):** vacinação e Auto-Heal em massa nos 6 produtos em 1 clique com `[skip ci]` opcional.
+  - **☁️ Edge Provisioner (`brain_edge_provisioner` / `/api/edge-provision`):** auditoria de `wrangler.jsonc`, Secrets no GitHub, status DNS e comandos Cloudflare Workers/D1.
+  - **🧠 Curator Radar (`brain_curator_radar` / `/api/curator-radar`):** varredura automática dos últimos commits dos 6 repositórios com pontuação pela Rubrica 0–10 para promoção ao Brain.
+
 ## [2.19.2] - 2026-11-28
 ### Adicionado & Melhorado
 - **Novo Produto na Frota (`mecanic-saas` / Mecanic Lab):**

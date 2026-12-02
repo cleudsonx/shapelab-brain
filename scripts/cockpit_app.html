@@ -177,7 +177,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm font-extrabold tracking-tight truncate">SHAPELAB OS</h1>
             <span id="brainVersionBadge" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded-full sl-badge-cyan">
-              Brain v2.19.2
+              Brain v2.20.0
             </span>
           </div>
           <p class="text-[11px] truncate" style="color: var(--muted-foreground);">
@@ -238,6 +238,22 @@
         <button type="button" role="tab" aria-selected="false" data-tab="scaffold"
                 class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
           <span>🏗️</span> Scaffold SaaS
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="finops"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>📊</span> FinOps CI
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="broadcast"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>🚀</span> Fleet Broadcast
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="edge"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>☁️</span> Edge Provisioner
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="curator"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>🧠</span> Curator Radar
         </button>
       </nav>
 
@@ -613,6 +629,169 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
       </div>
     </section>
 
+    <!-- SEÇÃO 8: FINOPS & ACTIONS QUOTA -->
+    <section id="sectionFinops" aria-labelledby="headingFinops" class="space-y-4" style="display: none;">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 id="headingFinops" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+              style="color: var(--sl-cyan-ink);">
+            <span>📊</span> FinOps & GitHub Actions Quota
+          </h2>
+          <p class="text-xs" style="color: var(--muted-foreground);">
+            Monitoramento mensal de minutos, runs por repositório e proteção de cota (CI Shield) via GitHub CLI.
+          </p>
+        </div>
+        <button type="button" id="btnRefreshFinops"
+                class="sl-focus px-3.5 py-2 rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer"
+                style="background: var(--primary); color: var(--primary-foreground);">
+          <span>🔄</span> Atualizar Cota Actions
+        </button>
+      </div>
+      <div id="finopsSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div class="sl-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b text-[11px] font-bold uppercase tracking-wider"
+                  style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);">
+                <th class="py-2.5 px-3">Repositório</th>
+                <th class="py-2.5 px-3">Runs (Mês)</th>
+                <th class="py-2.5 px-3">Min. Est.</th>
+                <th class="py-2.5 px-3">Último Workflow</th>
+                <th class="py-2.5 px-3">CI Shield</th>
+              </tr>
+            </thead>
+            <tbody id="finopsTableBody" class="divide-y" style="border-color: var(--border);"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 9: FLEET BROADCAST (VACINAÇÃO EM MASSA) -->
+    <section id="sectionBroadcast" aria-labelledby="headingBroadcast" class="space-y-4" style="display: none;">
+      <div>
+        <h2 id="headingBroadcast" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+            style="color: var(--sl-accent-ink);">
+          <span>🚀</span> Fleet Broadcast — Vacinação em Massa
+        </h2>
+        <p class="text-xs" style="color: var(--muted-foreground);">
+          Propague travas SemVer, headers OTA, lint estrito ou Auto-Heal completo para toda a frota em uma única execução.
+        </p>
+      </div>
+      <div class="sl-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+          <div>
+            <label for="broadcastVaccineSelect" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Vacina / Ação em Massa:</label>
+            <select id="broadcastVaccineSelect" class="sl-focus w-full p-2.5 rounded-xl border text-xs font-semibold"
+                    style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+              <option value="auto_heal_all">⚡ Auto-Heal Completo (Todos os 5 Healers)</option>
+              <option value="semver_lock">🛡️ Trava SemVer + brain_sync.ps1 Canônico</option>
+              <option value="anti_cache_headers">⚡ Headers Anti-Cache OTA</option>
+              <option value="strict_analysis">🎯 Lint Estrito Flutter</option>
+              <option value="ci_preflight_gate">🚀 Workflow CI Preflight Gate</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-xs pb-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+              <input type="checkbox" id="broadcastAutoCommit" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>Commit local [skip ci]</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+              <input type="checkbox" id="broadcastAutoPush" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>Push origin/main</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnBroadcastDryRun"
+                  class="sl-focus px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer"
+                  style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+            🔍 Simular Broadcast (Dry-Run)
+          </button>
+          <button type="button" id="btnBroadcastApply"
+                  class="sl-focus px-4 py-2 rounded-xl text-xs font-bold shadow transition cursor-pointer"
+                  style="background: var(--primary); color: var(--primary-foreground);">
+            ⚡ Aplicar em Toda a Frota
+          </button>
+        </div>
+        <pre id="broadcastConsole" class="p-3 rounded-xl font-mono text-[11px] leading-relaxed overflow-x-auto max-h-56 border"
+             style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+Selecione a ação acima e clique em "Simular Broadcast" para pré-visualizar o impacto nos 6 produtos.
+        </pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 10: CLOUDFLARE EDGE PROVISIONER -->
+    <section id="sectionEdge" aria-labelledby="headingEdge" class="space-y-4" style="display: none;">
+      <div>
+        <h2 id="headingEdge" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+            style="color: var(--sl-cyan-ink);">
+          <span>☁️</span> Cloudflare Edge Provisioner (*.shapelab.ia.br)
+        </h2>
+        <p class="text-xs" style="color: var(--muted-foreground);">
+          Audite wrangler.jsonc, DNS ao vivo, Secrets no GitHub Actions e gere comandos D1/Workers prontos para Windows.
+        </p>
+      </div>
+      <div class="sl-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="edgeProductSelect" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Produto Alvo:</label>
+            <select id="edgeProductSelect" class="sl-focus w-full p-2.5 rounded-xl border text-xs font-semibold"
+                    style="background: var(--background); border-color: var(--border); color: var(--foreground);"></select>
+          </div>
+          <div>
+            <label for="edgeDomainInput" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Domínio (opcional):</label>
+            <input type="text" id="edgeDomainInput" placeholder="padrão da frota"
+                   class="sl-focus w-full p-2.5 rounded-xl border text-xs font-mono"
+                   style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+          <div>
+            <label for="edgeD1Input" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Banco D1 (opcional):</label>
+            <input type="text" id="edgeD1Input" placeholder="ex: petloop-saas-db"
+                   class="sl-focus w-full p-2.5 rounded-xl border text-xs font-mono"
+                   style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnEdgeAudit"
+                  class="sl-focus px-4 py-2 rounded-xl text-xs font-bold shadow transition cursor-pointer"
+                  style="background: var(--primary); color: var(--primary-foreground);">
+            🔍 Auditar & Planejar Edge
+          </button>
+          <button type="button" id="btnEdgeApply"
+                  class="sl-focus px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer"
+                  style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+            📝 Gravar wrangler.jsonc (se ausente)
+          </button>
+        </div>
+        <pre id="edgeConsole" class="p-3 rounded-xl font-mono text-[11px] leading-relaxed overflow-x-auto max-h-64 border"
+             style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+Escolha um produto e clique em "Auditar & Planejar Edge".
+        </pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 11: BRAIN CURATOR RADAR -->
+    <section id="sectionCurator" aria-labelledby="headingCurator" class="space-y-4" style="display: none;">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 id="headingCurator" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+              style="color: var(--sl-accent-ink);">
+            <span>🧠</span> Brain Curator Radar (Auto-Aprendizado Cross-Repo)
+          </h2>
+          <p class="text-xs" style="color: var(--muted-foreground);">
+            Varre os últimos commits dos produtos e pontua pela Rubrica 0–10 padrões prontos para promoção ao Brain central.
+          </p>
+        </div>
+        <button type="button" id="btnRunCuratorRadar"
+                class="sl-focus px-3.5 py-2 rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer"
+                style="background: var(--primary); color: var(--primary-foreground);">
+          <span>🔎</span> Escanear Commits da Frota
+        </button>
+      </div>
+      <div id="curatorResultsList" class="space-y-2.5"></div>
+    </section>
+
   </main>
 
   <!-- RODAPÉ FIXO DE AÇÃO RÁPIDA -->
@@ -624,7 +803,7 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--sl-accent-ink);"></span>
         <span id="activityStatus" class="text-xs font-mono truncate" style="color: var(--muted-foreground);">
-          [Ready] Sistema em conformidade total. Brain v2.19.2
+          [Ready] Sistema em conformidade total. Brain v2.20.0
         </span>
       </div>
 
@@ -665,8 +844,8 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
 
       // Estado padrão caso não haja injeção prévia
       const defaultState = {
-        brainVersion: "2.19.2",
-        centralHead: "b7a46ac",
+        brainVersion: "2.20.0",
+        centralHead: "3691ab6",
         hostMode: "STANDALONE",
         activeTab: "overview",
         selectedProduct: "ALL",
@@ -924,7 +1103,11 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
         "telemetry": () => ({ name: "brain_fleet_telemetry", args: {} }),
         "semantic-search": (p) => ({ name: "brain_semantic_search", args: { query: p?.query || "" } }),
         "audit": (p) => ({ name: "brain_audit_preflight", args: { projectPath: p?.projectId || "B2B-personal-ia" } }),
-        "scaffold": (p) => ({ name: "brain_scaffold_saas", args: p || {} })
+        "scaffold": (p) => ({ name: "brain_scaffold_saas", args: p || {} }),
+        "finops": (p) => ({ name: "brain_finops_quota", args: p || {} }),
+        "fleet-broadcast": (p) => ({ name: "brain_fleet_broadcast", args: p || {} }),
+        "edge-provision": (p) => ({ name: "brain_edge_provisioner", args: p || {} }),
+        "curator-radar": (p) => ({ name: "brain_curator_radar", args: p || {} })
       };
 
       // Bridge Dual de execução real: tenta Live Server HTTP primeiro, depois MCP Host postMessage
@@ -990,13 +1173,15 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
           });
         }
 
-        const healSel = document.getElementById("autoHealProjectSelect");
-        if (healSel) {
-          const prev = healSel.value;
-          healSel.innerHTML = state.products
-            .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.displayName || p.id)} (${escapeHtml(p.id)})</option>`)
-            .join("");
-          if (state.products.some((p) => p.id === prev)) healSel.value = prev;
+        for (const selId of ["autoHealProjectSelect", "edgeProductSelect"]) {
+          const sel = document.getElementById(selId);
+          if (sel) {
+            const prev = sel.value;
+            sel.innerHTML = state.products
+              .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.displayName || p.id)} (${escapeHtml(p.id)})</option>`)
+              .join("");
+            if (state.products.some((p) => p.id === prev)) sel.value = prev;
+          }
         }
       }
 
@@ -1033,6 +1218,10 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
         document.getElementById("sectionTelemetry").style.display = state.activeTab === "telemetry" ? "" : "none";
         document.getElementById("sectionSearch").style.display = state.activeTab === "search" ? "" : "none";
         document.getElementById("sectionScaffold").style.display = state.activeTab === "scaffold" ? "" : "none";
+        document.getElementById("sectionFinops").style.display = state.activeTab === "finops" ? "" : "none";
+        document.getElementById("sectionBroadcast").style.display = state.activeTab === "broadcast" ? "" : "none";
+        document.getElementById("sectionEdge").style.display = state.activeTab === "edge" ? "" : "none";
+        document.getElementById("sectionCurator").style.display = state.activeTab === "curator" ? "" : "none";
       }
 
       function renderProductCards() {
@@ -1628,6 +1817,101 @@ Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-
         a.download = `shapelab_cockpit_report_${Date.now()}.json`;
         a.click();
       });
+
+      // 1-Clique: FinOps & Actions Quota
+      async function refreshFinopsPanel() {
+        setStatusLog("Consultando cota mensal e runs do GitHub Actions...");
+        const res = await callLiveOrMcp("finops", {});
+        const report = res.data?.report || res.data;
+        if (!res.live || !report?.repos) {
+          setStatusLog("FinOps requer Live Server ou gh CLI conectado.", true);
+          return;
+        }
+        const alertColor = report.alertLevel === "CRITICAL" ? "var(--sl-fail-ink)" : report.alertLevel === "WARNING" ? "var(--sl-warn-ink)" : "var(--sl-ok-ink)";
+        document.getElementById("finopsSummaryGrid").innerHTML = `
+          <div class="sl-card rounded-xl p-3"><span class="text-[10px]" style="color:var(--muted-foreground);">Min. Est. (${escapeHtml(report.month)})</span><div class="text-lg font-black tabular-nums">${report.totalEstimatedMinutes} min</div></div>
+          <div class="sl-card rounded-xl p-3"><span class="text-[10px]" style="color:var(--muted-foreground);">% Cota (${report.monthlyBudgetMinutes}m)</span><div class="text-lg font-black tabular-nums" style="color:${alertColor};">${report.budgetUsedPct}%</div></div>
+          <div class="sl-card rounded-xl p-3"><span class="text-[10px]" style="color:var(--muted-foreground);">Status Orçamento</span><div class="text-lg font-black" style="color:${alertColor};">${escapeHtml(report.alertLevel)}</div></div>
+          <div class="sl-card rounded-xl p-3"><span class="text-[10px]" style="color:var(--muted-foreground);">Runs no Mês</span><div class="text-lg font-black tabular-nums">${report.totalRunsThisMonth}</div></div>
+        `;
+        document.getElementById("finopsTableBody").innerHTML = report.repos.map((r) => `
+          <tr class="hover:bg-black/5 dark:hover:bg-white/5 transition">
+            <td class="py-2.5 px-3 font-mono font-bold">${escapeHtml(r.repo)}</td>
+            <td class="py-2.5 px-3 tabular-nums">${r.runsThisMonth}</td>
+            <td class="py-2.5 px-3 tabular-nums font-semibold">${r.estimatedMinutes} min</td>
+            <td class="py-2.5 px-3 text-[11px]">${r.lastRun ? `${escapeHtml(r.lastRun.name)} (${escapeHtml(r.lastRun.conclusion || r.lastRun.status)})` : escapeHtml(r.error || "—")}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-mono border" style="background:${r.ciShield?.safe ? "var(--sl-ok-bg)" : "var(--sl-fail-bg)"}; color:${r.ciShield?.safe ? "var(--sl-ok-ink)" : "var(--sl-fail-ink)"}; border-color:${r.ciShield?.safe ? "var(--sl-ok-border)" : "var(--sl-fail-border)"};">${escapeHtml(r.ciShield?.note || "OK")}</span></td>
+          </tr>
+        `).join("");
+        setStatusLog(report.summary || "FinOps atualizado.");
+      }
+      document.getElementById("btnRefreshFinops")?.addEventListener("click", refreshFinopsPanel);
+
+      // 1-Clique: Fleet Broadcast
+      async function runFleetBroadcast(apply) {
+        const vaccineType = document.getElementById("broadcastVaccineSelect").value;
+        const autoCommit = document.getElementById("broadcastAutoCommit").checked;
+        const push = document.getElementById("broadcastAutoPush").checked;
+        const con = document.getElementById("broadcastConsole");
+        setStatusLog(`${apply ? "Aplicando" : "Simulando"} Fleet Broadcast (${vaccineType})...`);
+        const res = await callLiveOrMcp("fleet-broadcast", { vaccineType, apply, autoCommit, push });
+        const out = res.data?.result || res.data;
+        if (con) con.textContent = JSON.stringify(out || res, null, 2);
+        if (res.data?.liveData) {
+          applyHydratedData(res.data.liveData);
+          renderAll();
+        }
+        setStatusLog(out?.summary || "Broadcast concluído.");
+      }
+      document.getElementById("btnBroadcastDryRun")?.addEventListener("click", () => runFleetBroadcast(false));
+      document.getElementById("btnBroadcastApply")?.addEventListener("click", () => runFleetBroadcast(true));
+
+      // 1-Clique: Edge Provisioner
+      async function runEdgeProvision(apply) {
+        const productId = document.getElementById("edgeProductSelect")?.value || state.products[0]?.id;
+        const domain = document.getElementById("edgeDomainInput")?.value.trim() || undefined;
+        const d1DatabaseName = document.getElementById("edgeD1Input")?.value.trim() || undefined;
+        const con = document.getElementById("edgeConsole");
+        setStatusLog(`${apply ? "Gravando wrangler.jsonc" : "Auditando Edge"} para ${productId}...`);
+        const res = await callLiveOrMcp("edge-provision", { productId, domain, d1DatabaseName, apply });
+        const out = res.data?.result || res.data;
+        if (con) con.textContent = JSON.stringify(out || res, null, 2);
+        setStatusLog(out?.summary || `Edge auditado para ${productId}.`, Boolean(out?.error));
+      }
+      document.getElementById("btnEdgeAudit")?.addEventListener("click", () => runEdgeProvision(false));
+      document.getElementById("btnEdgeApply")?.addEventListener("click", () => runEdgeProvision(true));
+
+      // 1-Clique: Brain Curator Radar
+      async function runCuratorRadar() {
+        setStatusLog("Escaneando commits dos produtos para o Brain Curator...");
+        const res = await callLiveOrMcp("curator-radar", { limitPerRepo: 8, minScore: 7 });
+        const out = res.data?.result || res.data;
+        const list = document.getElementById("curatorResultsList");
+        if (!out?.candidates) {
+          if (list) list.innerHTML = `<p class="text-xs" style="color:var(--muted-foreground);">Sem resposta do Live Server.</p>`;
+          return;
+        }
+        if (list) {
+          list.innerHTML = out.candidates.map((c) => `
+            <div class="sl-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="font-mono font-bold" style="color:var(--sl-cyan-ink);">${escapeHtml(c.productId)}</span>
+                  <span class="font-mono text-[10px]" style="color:var(--muted-foreground);">${escapeHtml(c.hash)} • ${escapeHtml(c.date)}</span>
+                  <span class="font-mono text-[10px]" style="color:var(--muted-foreground);">${escapeHtml(c.suggestedDomain)}</span>
+                </div>
+                <div class="text-xs font-medium mt-0.5 truncate">${escapeHtml(c.subject)}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
+                    style="background:${c.promotable ? "var(--sl-ok-bg)" : "var(--muted)"}; color:${c.promotable ? "var(--sl-ok-ink)" : "var(--muted-foreground)"}; border-color:${c.promotable ? "var(--sl-ok-border)" : "var(--border)"};">
+                ${c.score}/10 ${c.promotable ? "• Promover" : ""}
+              </span>
+            </div>
+          `).join("");
+        }
+        setStatusLog(out.summary || "Curator Radar concluído.");
+      }
+      document.getElementById("btnRunCuratorRadar")?.addEventListener("click", runCuratorRadar);
 
       // 1-Clique: Brain Doctor
       document.getElementById("btnRunDoctor")?.addEventListener("click", async () => {

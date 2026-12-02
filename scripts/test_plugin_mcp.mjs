@@ -124,6 +124,10 @@ await check("Zero caminhos hardcoded de usuário nos arquivos .mjs do plugin", (
     path.join(mcpDir, "tools", "scaffold_saas.mjs"),
     path.join(mcpDir, "tools", "semantic_search.mjs"),
     path.join(mcpDir, "tools", "fleet_telemetry.mjs"),
+    path.join(mcpDir, "tools", "finops_quota.mjs"),
+    path.join(mcpDir, "tools", "fleet_broadcast.mjs"),
+    path.join(mcpDir, "tools", "edge_provisioner.mjs"),
+    path.join(mcpDir, "tools", "curator_radar.mjs"),
   ];
   for (const f of files) {
     const content = fs.readFileSync(f, "utf8");
@@ -135,14 +139,14 @@ await check("Zero caminhos hardcoded de usuário nos arquivos .mjs do plugin", (
   }
 });
 
-await check("Cockpit HTML possui Bridge Dual (postMessage + Live Server) e 7 abas", () => {
+await check("Cockpit HTML possui Bridge Dual (postMessage + Live Server) e 11 abas", () => {
   const html = fs.readFileSync(path.join(PLUGIN_ROOT, "mcp", "cockpit_app.html"), "utf8");
   assert.ok(html.includes("window.parent.postMessage"), "Falta postMessage para MCP App");
   assert.ok(html.includes("ui/notifications/tool-result"), "Falta listener ui/notifications/tool-result");
   assert.ok(html.includes("127.0.0.1:3333"), "Falta endpoint do Live Server");
   assert.ok(html.includes('getElementById("btnAuditRunProduct").addEventListener'), "Falta listener em btnAuditRunProduct");
   assert.ok(html.includes('getElementById("btnAuditRunGlobal").addEventListener'), "Falta listener em btnAuditRunGlobal");
-  for (const tab of ["overview", "audit", "vaccines", "autoheal", "telemetry", "search", "scaffold"]) {
+  for (const tab of ["overview", "audit", "vaccines", "autoheal", "telemetry", "search", "scaffold", "finops", "broadcast", "edge", "curator"]) {
     assert.ok(html.includes(`data-tab="${tab}"`), `Falta aba data-tab="${tab}"`);
   }
 });
@@ -223,14 +227,32 @@ const rpcRequests = [
       },
     },
   },
+  {
+    jsonrpc: "2.0",
+    id: 10,
+    method: "tools/call",
+    params: { name: "brain_fleet_broadcast", arguments: { vaccineType: "auto_heal_all", apply: false } },
+  },
+  {
+    jsonrpc: "2.0",
+    id: 11,
+    method: "tools/call",
+    params: { name: "brain_edge_provisioner", arguments: { productId: "mecanic-saas", apply: false } },
+  },
+  {
+    jsonrpc: "2.0",
+    id: 12,
+    method: "tools/call",
+    params: { name: "brain_curator_radar", arguments: { limitPerRepo: 5, minScore: 7 } },
+  },
 ];
 
 const responses = await runMcpRpcSequence(rpcRequests);
 
-await check("MCP initialize retorna serverInfo v3.8.0", () => {
+await check("MCP initialize retorna serverInfo v3.9.0", () => {
   const r = responses.get(1)?.result;
   assert.equal(r?.serverInfo?.name, "shapelab-brain-mcp");
-  assert.equal(r?.serverInfo?.version, "3.8.0");
+  assert.equal(r?.serverInfo?.version, "3.9.0");
 });
 
 await check("MCP resources/list expõe 6 resources oficiais", () => {
@@ -239,9 +261,9 @@ await check("MCP resources/list expõe 6 resources oficiais", () => {
   assert.ok(resources.some((r) => r.uri === "ui://cockpit/app.html"));
 });
 
-await check("MCP tools/list expõe todas as 13 tools", () => {
+await check("MCP tools/list expõe todas as 17 tools", () => {
   const tools = responses.get(3)?.result?.tools || [];
-  assert.equal(tools.length, 13, `Esperado 13 tools, obtido ${tools.length}`);
+  assert.equal(tools.length, 17, `Esperado 17 tools, obtido ${tools.length}`);
 });
 
 await check("Tool brain_semantic_search retorna resultados ranqueados", () => {
@@ -272,23 +294,46 @@ await check("Tool brain_audit_preflight pontua shapelab-brain com >= 80", () => 
   assert.ok(body.score >= 80, `Score insuficiente: ${body.score}`);
 });
 
-await check("Tool brain_scaffold_saas (dryRun) gera plano completo", () => {
+await check("Tool brain_scaffold_saas (dryRun) gera plano completo + starter", () => {
   const body = JSON.parse(responses.get(9)?.result?.content?.[0]?.text || "{}");
   assert.equal(body.mode, "dry-run");
   assert.equal(body.domain, "smoke-demo.shapelab.ia.br");
   assert.equal(body.publicUrl, "https://smoke-demo.shapelab.ia.br");
   assert.equal(body.stack, "flutter-cloudflare");
   assert.ok(Array.isArray(body.plannedFiles) && body.plannedFiles.includes("worker/wrangler.jsonc"));
+  assert.ok(body.plannedFiles.includes("worker/src/index.ts"), "Deveria incluir starter worker/src/index.ts");
+  assert.ok(body.plannedFiles.includes("web/theme-controller.js"), "Deveria incluir starter web/theme-controller.js");
   assert.ok(body.githubRepo?.originUrl?.endsWith(`/${body.productName}.git`));
 });
 
+await check("Tool brain_fleet_broadcast (dry-run) processa toda a frota", () => {
+  const body = JSON.parse(responses.get(10)?.result?.content?.[0]?.text || "{}");
+  assert.equal(body.mode, "dry-run");
+  assert.ok(body.targetCount >= 6, `Esperado >= 6 produtos, obtido ${body.targetCount}`);
+});
+
+await check("Tool brain_edge_provisioner audita wrangler e secrets do mecanic-saas", () => {
+  const body = JSON.parse(responses.get(11)?.result?.content?.[0]?.text || "{}");
+  assert.equal(body.productId, "mecanic-saas");
+  assert.ok(Array.isArray(body.wranglerFiles) && body.wranglerFiles.length >= 1);
+  assert.ok(Array.isArray(body.commands) && body.commands.some((c) => c.includes("npx.cmd wrangler")));
+});
+
+await check("Tool brain_curator_radar pontua commits recentes da frota", () => {
+  const body = JSON.parse(responses.get(12)?.result?.content?.[0]?.text || "{}");
+  assert.ok(body.scannedRepos >= 5, `Esperado >= 5 repos escaneados, obtido ${body.scannedRepos}`);
+  assert.ok(Array.isArray(body.candidates));
+});
+
 // 3. Carregamento direto de loadFleetTargets
-await check("fleet_telemetry.mjs carrega memory/fleet_targets.json", async () => {
+await check("fleet_telemetry.mjs carrega memory/fleet_targets.json (6 produtos)", async () => {
   const ftMod = await import(pathToFileURL(path.join(PLUGIN_ROOT, "mcp", "tools", "fleet_telemetry.mjs")).href);
   const targets = ftMod.loadFleetTargets();
   const expectedTargets = JSON.parse(fs.readFileSync(path.join(BRAIN_ROOT, "memory", "fleet_targets.json"), "utf8")).targets;
   assert.equal(targets.length, expectedTargets.length);
   assert.ok(targets.some((t) => t.productId === "mecanic-saas"));
+  assert.ok(targets.some((t) => t.productId === "petloop-saas"));
+  assert.ok(targets.some((t) => t.productId === "sindico-saas"));
   assert.equal(targets[2].stage, "provisioning");
 });
 

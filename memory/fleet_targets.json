@@ -35,6 +35,24 @@
       "healthEndpoint": "https://auto.shapelab.ia.br",
       "provider": "Flutter Web + Cloudflare Workers + D1",
       "stage": "production"
+    },
+    {
+      "productId": "petloop-saas",
+      "name": "Pet Loop",
+      "url": "https://pet.shapelab.ia.br",
+      "fallbackUrl": "https://raw.githubusercontent.com/cleudsonx/petloop-saas/main/README.md",
+      "healthEndpoint": "https://pet.shapelab.ia.br",
+      "provider": "Next.js 15 + Fastify + Supabase + R2",
+      "stage": "provisioning"
+    },
+    {
+      "productId": "sindico-saas",
+      "name": "Sind Shape (Gestão Condominial)",
+      "url": "https://sind.shapelab.ia.br",
+      "fallbackUrl": "https://raw.githubusercontent.com/cleudsonx/sindico-saas/main/README.md",
+      "healthEndpoint": "https://sind.shapelab.ia.br",
+      "provider": "Flutter Web + Cloudflare Workers + D1 + R2",
+      "stage": "provisioning"
     }
   ]
 }

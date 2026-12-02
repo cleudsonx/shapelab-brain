@@ -19,6 +19,10 @@ let checkFleetTelemetry = null;
 let semanticSearch = null;
 let auditPreflight = null;
 let scaffoldSaas = null;
+let checkFinopsQuota = null;
+let broadcastFleetVaccine = null;
+let provisionEdgeTarget = null;
+let scanCuratorRadar = null;
 
 async function initModules() {
   try {
@@ -47,6 +51,34 @@ async function initModules() {
     scaffoldSaas = scaffoldMod.scaffoldSaas;
   } catch (e) {
     console.warn('[CockpitServer] Warning loading scaffold_saas:', e.message);
+  }
+
+  try {
+    const finopsMod = await import(pathToFileURL(path.join(PLUGIN_MCP_DIR, 'tools', 'finops_quota.mjs')).href);
+    checkFinopsQuota = finopsMod.checkFinopsQuota;
+  } catch (e) {
+    console.warn('[CockpitServer] Warning loading finops_quota:', e.message);
+  }
+
+  try {
+    const bcMod = await import(pathToFileURL(path.join(PLUGIN_MCP_DIR, 'tools', 'fleet_broadcast.mjs')).href);
+    broadcastFleetVaccine = bcMod.broadcastFleetVaccine;
+  } catch (e) {
+    console.warn('[CockpitServer] Warning loading fleet_broadcast:', e.message);
+  }
+
+  try {
+    const edgeMod = await import(pathToFileURL(path.join(PLUGIN_MCP_DIR, 'tools', 'edge_provisioner.mjs')).href);
+    provisionEdgeTarget = edgeMod.provisionEdgeTarget;
+  } catch (e) {
+    console.warn('[CockpitServer] Warning loading edge_provisioner:', e.message);
+  }
+
+  try {
+    const radMod = await import(pathToFileURL(path.join(PLUGIN_MCP_DIR, 'tools', 'curator_radar.mjs')).href);
+    scanCuratorRadar = radMod.scanCuratorRadar;
+  } catch (e) {
+    console.warn('[CockpitServer] Warning loading curator_radar:', e.message);
   }
 
   try {
@@ -526,6 +558,82 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (url.pathname === '/api/finops' && (req.method === 'GET' || req.method === 'POST')) {
+      const body = req.method === 'POST' ? await readBody() : {};
+      if (!checkFinopsQuota) {
+        sendJson({ success: false, message: 'checkFinopsQuota module not loaded' }, 500);
+        return;
+      }
+      const report = await checkFinopsQuota({
+        owner: body.owner,
+        monthlyBudgetMinutes: body.monthlyBudgetMinutes || 2000,
+        runsPerRepo: body.runsPerRepo || 20
+      });
+      sendJson({ success: true, report });
+      return;
+    }
+
+    if (url.pathname === '/api/fleet-broadcast' && req.method === 'POST') {
+      const body = await readBody();
+      if (!broadcastFleetVaccine) {
+        sendJson({ success: false, message: 'broadcastFleetVaccine module not loaded' }, 500);
+        return;
+      }
+      const allowedSet = new Set(loadFleetTargets().map((t) => t.productId));
+      const products = Array.isArray(body.products)
+        ? body.products.filter((p) => allowedSet.has(p))
+        : null;
+      const result = broadcastFleetVaccine({
+        vaccineType: body.vaccineType || 'auto_heal_all',
+        products,
+        apply: body.apply === true,
+        autoCommit: body.autoCommit === true,
+        push: body.push === true
+      });
+      sendJson({
+        success: true,
+        result,
+        liveData: body.apply === true ? getFullCockpitData() : undefined
+      });
+      return;
+    }
+
+    if (url.pathname === '/api/edge-provision' && req.method === 'POST') {
+      const body = await readBody();
+      if (!provisionEdgeTarget) {
+        sendJson({ success: false, message: 'provisionEdgeTarget module not loaded' }, 500);
+        return;
+      }
+      const pid = body.productId || loadFleetTargets()[0]?.productId;
+      if (!isAllowedProductId(pid)) {
+        sendJson({ success: false, message: `Invalid productId: ${pid}` }, 400);
+        return;
+      }
+      const result = await provisionEdgeTarget({
+        productId: pid,
+        domain: body.domain,
+        d1DatabaseName: body.d1DatabaseName,
+        owner: body.owner,
+        apply: body.apply === true
+      });
+      sendJson({ success: !result?.error, result });
+      return;
+    }
+
+    if (url.pathname === '/api/curator-radar' && (req.method === 'GET' || req.method === 'POST')) {
+      const body = req.method === 'POST' ? await readBody() : {};
+      if (!scanCuratorRadar) {
+        sendJson({ success: false, message: 'scanCuratorRadar module not loaded' }, 500);
+        return;
+      }
+      const result = scanCuratorRadar({
+        limitPerRepo: body.limitPerRepo || 8,
+        minScore: body.minScore || 7
+      });
+      sendJson({ success: true, result });
+      return;
+    }
+
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not Found');
   } catch (err) {
@@ -539,7 +647,7 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`\n======================================================`);
   console.log(`🚀 ShapeLab Founder Cockpit Live API Server`);
   console.log(`URL Local: http://localhost:${PORT}/`);
-  console.log(`Endpoints: /api/status, /api/data, /api/sync, /api/auto-heal, /api/doctor, /api/scaffold, /api/telemetry, /api/semantic-search, /api/audit`);
+  console.log(`Endpoints: /api/status, /api/data, /api/sync, /api/auto-heal, /api/doctor, /api/scaffold, /api/telemetry, /api/semantic-search, /api/audit, /api/finops, /api/fleet-broadcast, /api/edge-provision, /api/curator-radar`);
   console.log(`Brain Root: ${BRAIN_ROOT} (${getBrainVersion()} @ ${getGitHead(BRAIN_ROOT)})`);
   console.log(`======================================================\n`);
 });
