@@ -487,6 +487,7 @@ const server = http.createServer(async (req, res) => {
           domain: body.domain,
           description: body.description,
           stack: body.stack || 'flutter-fastapi',
+          modules: Array.isArray(body.modules) ? body.modules : [],
           createGithubRepo: body.createGithubRepo !== false,
           githubVisibility: body.githubVisibility || 'private',
           githubOwner: body.githubOwner,

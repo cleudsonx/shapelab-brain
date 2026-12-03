@@ -220,7 +220,8 @@ const rpcRequests = [
       arguments: {
         productName: "smoke-demo",
         domain: "smoke-demo.shapelab.ia.br",
-        stack: "flutter-cloudflare",
+        stack: "nextjs-fastify-supabase",
+        modules: ["asaas-split", "whatsapp-dual", "supabase-rls"],
         createGithubRepo: true,
         githubVisibility: "private",
         dryRun: true,
@@ -299,11 +300,15 @@ await check("Tool brain_scaffold_saas (dryRun) gera plano completo + starter", (
   assert.equal(body.mode, "dry-run");
   assert.equal(body.domain, "smoke-demo.shapelab.ia.br");
   assert.equal(body.publicUrl, "https://smoke-demo.shapelab.ia.br");
-  assert.equal(body.stack, "flutter-cloudflare");
-  assert.ok(Array.isArray(body.plannedFiles) && body.plannedFiles.includes("worker/wrangler.jsonc"));
-  assert.ok(body.plannedFiles.includes("worker/src/index.ts"), "Deveria incluir starter worker/src/index.ts");
-  assert.ok(body.plannedFiles.includes("web/theme-controller.js"), "Deveria incluir starter web/theme-controller.js");
+  assert.equal(body.stack, "nextjs-fastify-supabase");
+  assert.ok(Array.isArray(body.plannedFiles) && body.plannedFiles.includes("docs/SPEC.md"), "Falta docs/SPEC.md");
+  assert.ok(body.plannedFiles.includes("CHANGELOG.md"), "Falta CHANGELOG.md");
+  assert.ok(body.plannedFiles.includes(".github/workflows/brain_sync.yml"), "Falta .github/workflows/brain_sync.yml");
+  assert.ok(body.plannedFiles.includes("apps/api/src/server.ts"), "Falta starter apps/api/src/server.ts");
+  assert.ok(body.plannedFiles.includes("supabase/migrations/0002_tenant_rls.sql"), "Falta modulo supabase-rls");
+  assert.ok(body.plannedFiles.includes("public/theme-controller.js"), "Falta starter public/theme-controller.js");
   assert.ok(body.githubRepo?.originUrl?.endsWith(`/${body.productName}.git`));
+  assert.notEqual(body.githubRepo?.alreadyExistsOnGithub, undefined, "Deveria expor alreadyExistsOnGithub");
 });
 
 await check("Tool brain_fleet_broadcast (dry-run) processa toda a frota", () => {

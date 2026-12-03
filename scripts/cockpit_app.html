@@ -567,6 +567,7 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
             <label for="scaffoldStack" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Stack Principal</label>
             <select id="scaffoldStack" class="sl-focus w-full p-2.5 rounded-xl border text-xs font-semibold"
                     style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+              <option value="nextjs-fastify-supabase">Monorepo TS: Next.js 15 + Fastify 5 + Supabase RLS + R2</option>
               <option value="flutter-cloudflare">Flutter Web/Mobile + Cloudflare Workers + D1</option>
               <option value="flutter-fastapi" selected>Flutter + FastAPI + Supabase</option>
               <option value="nextjs-cloudflare">Next.js + Cloudflare Pages/Workers + D1</option>
@@ -581,6 +582,36 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
             <input type="text" id="scaffoldDescription" placeholder="Plataforma SaaS B2B2C multi-tenant..."
                    class="sl-focus w-full p-2.5 rounded-xl border text-xs"
                    style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+        </div>
+
+        <!-- Módulos / Vacinas Selecionáveis de Dia 1 -->
+        <div class="rounded-xl border p-3 space-y-2 text-xs"
+             style="background: var(--background); border-color: var(--border);">
+          <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
+            Módulos &amp; Vacinas de Dia 1 (Docs-as-Code + Dual-Theme + RBAC Fail-Closed já inclusos)
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-scaffold-module="asaas-split" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>💳 Asaas Split BCB 4893</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-scaffold-module="whatsapp-dual" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>💬 WhatsApp Dual-Channel</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-scaffold-module="supabase-rls" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>🛡️ Supabase RLS Multi-Tenant</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-scaffold-module="d1-migrations" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>🗄️ Cloudflare D1 Migrations</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-scaffold-module="reverse-trial" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>🚀 Reverse Trial 14d + Planos</span>
+            </label>
           </div>
         </div>
 
@@ -621,6 +652,8 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
             🚀 Gerar Novo SaaS no Disco
           </button>
         </div>
+
+        <div id="scaffoldResultCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 hidden"></div>
 
         <pre id="scaffoldConsole" class="p-3 rounded-xl font-mono text-[11px] leading-relaxed overflow-x-auto max-h-56 border"
              style="background: var(--background); border-color: var(--border); color: var(--foreground);">
@@ -1712,12 +1745,51 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
 
       document.getElementById("scaffoldProductName")?.addEventListener("input", updateScaffoldLivePreview);
 
+      function renderScaffoldResultCards(out) {
+        const cards = document.getElementById("scaffoldResultCards");
+        if (!cards || !out || out.error) {
+          if (cards) cards.classList.add("hidden");
+          return;
+        }
+        const gh = out.githubRepo || {};
+        const ghLink = gh.repoFullName ? `https://github.com/${encodeURIComponent(gh.repoFullName.split("/")[0])}/${encodeURIComponent(gh.repoFullName.split("/")[1] || "")}` : "";
+        const ghCollision = gh.alreadyExistsOnGithub === true;
+        const fleetOk = out.fleetRegistration?.registered;
+        const matrixOk = out.matrixRegistration?.registered;
+        cards.classList.remove("hidden");
+        cards.innerHTML = `
+          <div class="rounded-xl border p-3 text-xs space-y-1" style="background: var(--background); border-color: var(--border);">
+            <div class="text-[10px] font-bold uppercase" style="color: var(--muted-foreground);">${out.mode === "dry-run" ? "Preview (Dry-Run)" : "Gerado no Disco"}</div>
+            <div class="font-mono font-bold truncate" title="${escapeHtml(out.projectDir)}">${escapeHtml(out.productName)} • ${escapeHtml(out.initialVersion || "0.1.0")}</div>
+            <div class="text-[11px]" style="color: var(--sl-cyan-ink);">${out.plannedFiles ? `${out.plannedFiles.length} arquivos planejados` : `Preflight ${out.preflightScore ?? 100}/100`}</div>
+          </div>
+          <div class="rounded-xl border p-3 text-xs space-y-1" style="background: var(--background); border-color: var(--border);">
+            <div class="text-[10px] font-bold uppercase" style="color: var(--muted-foreground);">Domínio &amp; Stack</div>
+            <div class="font-mono font-bold truncate">${escapeHtml(out.domain || out.publicUrl)}</div>
+            <div class="text-[11px] truncate" style="color: var(--muted-foreground);">${escapeHtml(out.stackLabel || out.stack)}</div>
+          </div>
+          <div class="rounded-xl border p-3 text-xs space-y-1" style="background: var(--background); border-color: ${ghCollision ? "var(--sl-warn-border)" : "var(--border)"};">
+            <div class="text-[10px] font-bold uppercase" style="color: var(--muted-foreground);">GitHub (origin)</div>
+            <div class="font-mono font-bold truncate" style="color: ${ghCollision ? "var(--sl-warn-ink)" : "var(--sl-ok-ink)"};">${ghCollision ? "⚠️ Já existe no GitHub" : gh.created ? "✓ Criado & Push OK" : gh.ghCliAuthenticated ? "Pronto p/ criar" : "Remote origin"}</div>
+            ${ghLink ? `<a href="${ghLink}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] underline font-mono truncate" style="color: var(--sl-cyan-ink);">${escapeHtml(gh.repoFullName)} ↗</a>` : ""}
+          </div>
+          <div class="rounded-xl border p-3 text-xs space-y-1" style="background: var(--background); border-color: var(--border);">
+            <div class="text-[10px] font-bold uppercase" style="color: var(--muted-foreground);">Frota &amp; Matriz</div>
+            <div class="font-bold">${out.mode === "dry-run" ? (out.registerInFleet ? "Auto-registro ativo" : "Sem registro") : `Frota: ${fleetOk ? "✓" : "—"} • Matriz: ${matrixOk ? "✓" : "—"}`}</div>
+            <div class="text-[11px]" style="color: var(--muted-foreground);">${Array.isArray(out.modules) && out.modules.length ? `${out.modules.length} módulo(s) Dia 1` : "Núcleo padrão"}</div>
+          </div>
+        `;
+      }
+
       async function triggerScaffold(dryRun) {
         const productName = document.getElementById("scaffoldProductName").value.trim();
         const displayName = document.getElementById("scaffoldDisplayName").value.trim();
         const domain = document.getElementById("scaffoldDomain")?.value.trim() || "";
         const stack = document.getElementById("scaffoldStack").value;
         const description = document.getElementById("scaffoldDescription").value.trim();
+        const modules = Array.from(document.querySelectorAll("[data-scaffold-module]:checked"))
+          .map((el) => el.getAttribute("data-scaffold-module"))
+          .filter(Boolean);
         const createGithubRepo = document.getElementById("scaffoldCreateGithub")?.checked ?? true;
         const githubVisibility = document.getElementById("scaffoldGithubVisibility")?.value || "private";
         const registerInFleet = document.getElementById("scaffoldRegisterFleet")?.checked ?? true;
@@ -1733,6 +1805,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           displayName,
           domain,
           stack,
+          modules,
           description,
           createGithubRepo,
           githubVisibility,
@@ -1742,6 +1815,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         if (res.live && res.data) {
           const out = res.data.result || res.data;
           con.textContent = JSON.stringify(out, null, 2);
+          renderScaffoldResultCards(out);
           if (res.data.liveData) {
             applyHydratedData(res.data.liveData);
             renderAll();
