@@ -1,0 +1,15 @@
+{
+  "name": "shapelab-os",
+  "displayName": "ShapeLab OS",
+  "description": "ShapeLab Engineering Squad & Self-Evolving Agent OS (v3.9): 5 subagentes especialistas, 8 skills universais, Servidor MCP nativo com Cockpit Visual Dual-Bridge (11 abas, MCP App SEP-1865 + Live API Server), Auto-Heal Engine (brain_auto_heal com 5 healers), Fleet Broadcast (brain_fleet_broadcast), FinOps CI Quota (brain_finops_quota), Edge Provisioner (brain_edge_provisioner), Brain Curator Radar (brain_curator_radar), Fleet Telemetry, One-Click SaaS Generator (brain_scaffold_saas com Starters Executáveis) e Busca Semântica Híbrida.",
+  "version": "3.9.0",
+  "author": "Cleudson Cavalcante",
+  "homepage": "https://shapelab.ia.br",
+  "repository": "https://github.com/cleudsonx/shapelab-brain",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Acione shapelab-spec-research para levantar impacto Spec-First consultando .shapelab",
+    "Acione shapelab-security-fintech para auditar auth, RLS e blindagem BCB 4893",
+    "Acione shapelab-brain-curator para extrair aprendizados desta versão para o .shapelab"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "shapelab-brain-session-bootstrap": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File hooks\\session_start.ps1",
+        "timeout": 5
+      }
+    ]
+  },
+  "shapelab-security-firewall": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File hooks\\pre_tool_firewall.ps1",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "shapelab-version-change-observer": {
+    "PostToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File hooks\\post_tool_observer.ps1",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "shapelab-auto-learn-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File hooks\\stop_auto_learn.ps1",
+        "timeout": 5
+      }
+    ]
+  }
+}

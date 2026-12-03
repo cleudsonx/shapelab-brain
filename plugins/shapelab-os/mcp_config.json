@@ -1,0 +1,13 @@
+{
+    "mcpServers":  {
+                       "shapelab-brain":  {
+                                              "command":  "node",
+                                              "args":  [
+                                                           "{{PLUGIN_ROOT}}\\mcp\\shapelab_brain_mcp.mjs"
+                                                       ],
+                                              "env":  {
+                                                          "SHAPELAB_BRAIN_ROOT":  "{{BRAIN_ROOT}}"
+                                                      }
+                                          }
+                   }
+}

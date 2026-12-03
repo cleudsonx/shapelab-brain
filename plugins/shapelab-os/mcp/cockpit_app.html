@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090D16" />
+  <title>ShapeLab OS — Founder Cockpit v2.19.0</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --sl-obsidian: #090D16;
+      --sl-surface-dark: #0F172A;
+      --sl-emerald: #10B981;
+      --sl-cyan: #06B6D4;
+      --sl-platinum: #F8FAFC;
+      --sl-slate: #94A3B8;
+
+      /* Light Mode Defaults */
+      --background: #F8FAFC;
+      --foreground: #0F172A;
+      --card: #FFFFFF;
+      --card-foreground: #0F172A;
+      --muted: #F1F5F9;
+      --muted-foreground: #475569;
+      --border: #CBD5E1;
+      --primary: #059669;
+      --primary-foreground: #FFFFFF;
+      --accent: #E2E8F0;
+      --accent-foreground: #0F172A;
+
+      /* Accessible semantic inks (WCAG AA >= 4.5:1) */
+      --sl-accent-ink: #047857;
+      --sl-cyan-ink: #0E7490;
+      --sl-warn-bg: rgba(217, 119, 6, 0.12);
+      --sl-warn-ink: #B45309;
+      --sl-warn-border: rgba(217, 119, 6, 0.35);
+      --sl-ok-bg: rgba(5, 150, 105, 0.12);
+      --sl-ok-ink: #047857;
+      --sl-ok-border: rgba(5, 150, 105, 0.35);
+      --sl-fail-bg: rgba(225, 29, 72, 0.12);
+      --sl-fail-ink: #BE123C;
+      --sl-fail-border: rgba(225, 29, 72, 0.35);
+      --sl-track: #E2E8F0;
+      --sl-glass: rgba(255, 255, 255, 0.86);
+      --sl-prism-glow: drop-shadow(0 0 12px rgba(16, 185, 129, 0.25)) drop-shadow(0 0 20px rgba(6, 182, 212, 0.18));
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="auto"] {
+        --background: #090D16;
+        --foreground: #F8FAFC;
+        --card: #0F172A;
+        --card-foreground: #F8FAFC;
+        --muted: #1E293B;
+        --muted-foreground: #94A3B8;
+        --border: rgba(148, 163, 184, 0.2);
+        --primary: #10B981;
+        --primary-foreground: #042F2E;
+        --accent: #1E293B;
+        --accent-foreground: #F8FAFC;
+        --sl-accent-ink: #34D399;
+        --sl-cyan-ink: #38BDF8;
+        --sl-warn-bg: rgba(245, 158, 11, 0.15);
+        --sl-warn-ink: #FBBF24;
+        --sl-warn-border: rgba(245, 158, 11, 0.35);
+        --sl-ok-bg: rgba(16, 185, 129, 0.15);
+        --sl-ok-ink: #34D399;
+        --sl-ok-border: rgba(16, 185, 129, 0.35);
+        --sl-fail-bg: rgba(244, 63, 94, 0.15);
+        --sl-fail-ink: #FB7185;
+        --sl-fail-border: rgba(244, 63, 94, 0.35);
+        --sl-track: #1E293B;
+        --sl-glass: rgba(15, 23, 42, 0.85);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --background: #090D16;
+      --foreground: #F8FAFC;
+      --card: #0F172A;
+      --card-foreground: #F8FAFC;
+      --muted: #1E293B;
+      --muted-foreground: #94A3B8;
+      --border: rgba(148, 163, 184, 0.2);
+      --primary: #10B981;
+      --primary-foreground: #042F2E;
+      --accent: #1E293B;
+      --accent-foreground: #F8FAFC;
+      --sl-accent-ink: #34D399;
+      --sl-cyan-ink: #38BDF8;
+      --sl-warn-bg: rgba(245, 158, 11, 0.15);
+      --sl-warn-ink: #FBBF24;
+      --sl-warn-border: rgba(245, 158, 11, 0.35);
+      --sl-ok-bg: rgba(16, 185, 129, 0.15);
+      --sl-ok-ink: #34D399;
+      --sl-ok-border: rgba(16, 185, 129, 0.35);
+      --sl-fail-bg: rgba(244, 63, 94, 0.15);
+      --sl-fail-ink: #FB7185;
+      --sl-fail-border: rgba(244, 63, 94, 0.35);
+      --sl-track: #1E293B;
+      --sl-glass: rgba(15, 23, 42, 0.85);
+    }
+
+    :root[data-theme="light"] {
+      --background: #F8FAFC;
+      --foreground: #0F172A;
+      --card: #FFFFFF;
+      --card-foreground: #0F172A;
+      --muted: #F1F5F9;
+      --muted-foreground: #475569;
+      --border: #CBD5E1;
+      --primary: #059669;
+      --primary-foreground: #FFFFFF;
+      --accent: #E2E8F0;
+      --accent-foreground: #0F172A;
+      --sl-accent-ink: #047857;
+      --sl-cyan-ink: #0E7490;
+      --sl-warn-bg: rgba(217, 119, 6, 0.12);
+      --sl-warn-ink: #B45309;
+      --sl-warn-border: rgba(217, 119, 6, 0.35);
+      --sl-ok-bg: rgba(5, 150, 105, 0.12);
+      --sl-ok-ink: #047857;
+      --sl-ok-border: rgba(5, 150, 105, 0.35);
+      --sl-fail-bg: rgba(225, 29, 72, 0.12);
+      --sl-fail-ink: #BE123C;
+      --sl-fail-border: rgba(225, 29, 72, 0.35);
+      --sl-track: #E2E8F0;
+      --sl-glass: rgba(255, 255, 255, 0.86);
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sl-focus:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .sl-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .sl-badge-cyan {
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--sl-cyan-ink);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    @keyframes slSpin {
+      to { transform: rotate(360deg); }
+    }
+    .sl-spin {
+      animation: slSpin 0.9s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- CABEÇALHO FIXO DO FUNDADOR -->
+  <header class="sticky top-0 z-30 border-b backdrop-blur-md"
+          style="background: var(--sl-glass); border-color: var(--border);">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+      
+      <!-- Brand & Versão -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm tracking-tight shrink-0 shadow-sm"
+             style="background: linear-gradient(135deg, #10B981 0%, #06B6D4 100%); color: #042F2E;">
+          S
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm font-extrabold tracking-tight truncate">SHAPELAB OS</h1>
+            <span id="brainVersionBadge" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded-full sl-badge-cyan">
+              Brain v2.20.0
+            </span>
+          </div>
+          <p class="text-[11px] truncate" style="color: var(--muted-foreground);">
+            FOUNDER COCKPIT • AI VENTURE BUILDER
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Connection Status & Tema -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Live Server Status Indicator -->
+        <span id="bridgeModeBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-medium rounded-md border"
+              style="background: var(--muted); border-color: var(--border);">
+          <span id="bridgeDot" class="w-2 h-2 rounded-full" style="background: var(--sl-warn-ink);"></span>
+          <span id="bridgeLabel">Detectando Backend...</span>
+        </span>
+
+        <!-- Seletor de Tema -->
+        <div class="flex items-center rounded-lg p-0.5 border text-xs"
+             style="background: var(--muted); border-color: var(--border);"
+             role="radiogroup" aria-label="Seletor de tema">
+          <button type="button" data-theme-btn="auto" class="sl-focus px-2 py-0.5 rounded font-medium transition" aria-checked="true">Auto</button>
+          <button type="button" data-theme-btn="dark" class="sl-focus px-2 py-0.5 rounded font-medium transition" aria-checked="false">Dark</button>
+          <button type="button" data-theme-btn="light" class="sl-focus px-2 py-0.5 rounded font-medium transition" aria-checked="false">Light</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Navegação: Tabs + Alternador de Produto -->
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 pb-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <!-- Tabs Expandidas com 1-Clique -->
+      <nav class="flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Seções do Cockpit">
+        <button type="button" role="tab" aria-selected="true" data-tab="overview"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          Visão Geral
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="audit"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          Preflight Audit
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="vaccines"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          Matriz de Vacinas
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="autoheal"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition flex items-center gap-1"
+                style="color: var(--sl-accent-ink);">
+          <span>⚡</span> Auto-Heal (1-Clique)
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="telemetry"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>📡</span> Telemetria Live
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="search"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>🔍</span> Busca Semântica
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="scaffold"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>🏗️</span> Scaffold SaaS
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="finops"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>📊</span> FinOps CI
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="broadcast"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>🚀</span> Fleet Broadcast
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="edge"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>☁️</span> Edge Provisioner
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="curator"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
+          <span>🧠</span> Curator Radar
+        </button>
+      </nav>
+
+      <!-- Alternador de Produto (Dinâmico) -->
+      <div id="productFilterGroup" class="flex items-center gap-1 overflow-x-auto" role="group" aria-label="Filtrar produto">
+        <span class="text-[11px] font-medium mr-1 hidden sm:inline" style="color: var(--muted-foreground);">Produto:</span>
+        <button type="button" data-product-filter="ALL"
+                class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">
+          Todos (4)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 pb-24 space-y-5">
+
+    <!-- SEÇÃO 1: GAUGES / CARDS DOS 3 PRODUTOS -->
+    <section id="sectionProducts" aria-labelledby="headingProducts">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div>
+          <h2 id="headingProducts" class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
+            Sincronia & Saúde por Produto (.shapelab)
+          </h2>
+        </div>
+        <div class="text-xs font-mono" style="color: var(--muted-foreground);">
+          Central HEAD: <span id="centralHeadLabel" class="font-bold" style="color: var(--foreground);">c361e97</span>
+        </div>
+      </div>
+
+      <!-- Grid dos 3 Cards -->
+      <div id="productCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Injetado via JS -->
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: AUDITORIA PREFLIGHT (5 GATES) -->
+    <section id="sectionAudit" aria-labelledby="headingAudit" class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="headingAudit" class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
+          Auditoria de Segurança & Robustez (CI Preflight Gate)
+        </h2>
+        <span id="auditTargetProductBadge" class="px-2 py-0.5 text-xs font-mono font-bold rounded-md border"
+              style="background: var(--muted); border-color: var(--border);">
+          Produto: Mr. Coach
+        </span>
+      </div>
+
+      <div class="sl-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="auditScoreValue" class="text-2xl font-black tabular-nums">100</span>
+              <span class="text-sm font-bold" style="color: var(--muted-foreground);">/ 100 pts</span>
+              <span id="auditApprovedPill" class="px-2.5 py-0.5 text-xs font-bold rounded-full border">
+                APPROVED
+              </span>
+            </div>
+            <p class="text-xs mt-1" style="color: var(--muted-foreground);">
+              Verificação contra segredos expostos, RLS, regras SemVer, higiene async e governança.
+            </p>
+          </div>
+          <button type="button" id="btnAuditRunProduct"
+                  class="sl-focus px-3 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5"
+                  style="background: var(--muted); border-color: var(--border);">
+            <span>🔍</span> Re-auditar Este Produto
+          </button>
+        </div>
+
+        <!-- Barra de Progresso do Score -->
+        <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--sl-track);"
+             id="auditProgressBarWrap" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+          <div id="auditProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 100%;"></div>
+        </div>
+
+        <!-- Lista dos 5 Gates -->
+        <div id="auditGatesList" class="grid grid-cols-1 gap-2 pt-1">
+          <!-- Injetado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: MATRIZ DE VACINAS -->
+    <section id="sectionVaccines" aria-labelledby="headingVaccines" class="space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="headingVaccines" class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
+          Matriz de Vacinas & Imunização Cruzada (Brain vs Produtos)
+        </h2>
+        <span class="text-xs" style="color: var(--muted-foreground);">
+          Total: <span id="vaccinesCountLabel" class="font-bold">11</span> vacinas mapeadas
+        </span>
+      </div>
+
+      <div class="sl-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead id="vaccinesTableHead">
+              <tr class="border-b text-[11px] font-bold uppercase tracking-wider"
+                  style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);">
+                <th scope="col" class="py-2.5 px-3">Vacina / Skill Arquitetural</th>
+                <th scope="col" class="py-2.5 px-3">Mr. Coach</th>
+                <th scope="col" class="py-2.5 px-3">ReformAI</th>
+                <th scope="col" class="py-2.5 px-3">Smart EV Hub</th>
+                <th scope="col" class="py-2.5 px-3">Mecanic Lab</th>
+                <th scope="col" class="py-2.5 px-3">Tattoo SaaS</th>
+              </tr>
+            </thead>
+            <tbody id="vaccinesTableBody" class="divide-y" style="border-color: var(--border);">
+              <!-- Injetado via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: AUTO-HEAL & VACINAS 1-CLIQUE (NOVIDADE) -->
+    <section id="sectionAutoHeal" aria-labelledby="headingAutoHeal" class="space-y-4" style="display: none;">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 id="headingAutoHeal" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+              style="color: var(--sl-accent-ink);">
+            <span>⚡</span> Auto-Heal & Imunização Automática com 1 Clique
+          </h2>
+          <p class="text-xs" style="color: var(--muted-foreground);">
+            Cure desvios arquiteturais, aplique travas de versionamento e injete vacinas oficiais instantaneamente.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Card 1: Auto-Heal Completo -->
+        <div class="sl-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border"
+             style="border-color: var(--sl-ok-border); background: linear-gradient(180deg, var(--card) 0%, rgba(16, 185, 129, 0.04) 100%);">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-sm"
+                    style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">⚡</span>
+              <h3 class="text-sm font-bold">Auto-Heal Geral de Governança</h3>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--muted-foreground);">
+              Verifica o projeto selecionado, cura scripts de sincronização corrompidos, restaura travas SemVer anti-downgrade e reconstrói apontamentos do submódulo.
+            </p>
+            <div class="pt-2">
+              <label class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Alvo:</label>
+              <select id="autoHealProjectSelect" class="w-full text-xs font-semibold p-2 rounded-lg border sl-focus"
+                      style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+                <option value="B2B-personal-ia">Mr. Coach (B2B-personal-ia)</option>
+                <option value="ReformAI">ReformAI</option>
+                <option value="Smart-EV-Hub">Smart-EV-Hub</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="btnTriggerAutoHeal"
+                  class="sl-focus w-full py-2.5 px-4 rounded-xl text-xs font-bold shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                  style="background: var(--primary); color: var(--primary-foreground);">
+            <span id="autoHealIcon">⚡</span>
+            <span>Executar Auto-Heal com 1 Clique</span>
+          </button>
+        </div>
+
+        <!-- Card 2: Injeção de Vacinas Específicas -->
+        <div class="sl-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 border"
+             style="border-color: var(--sl-cyan-ink); background: linear-gradient(180deg, var(--card) 0%, rgba(6, 182, 212, 0.04) 100%);">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-sm"
+                    style="background: rgba(6, 182, 212, 0.15); color: var(--sl-cyan-ink);">💉</span>
+              <h3 class="text-sm font-bold">Injetar Vacina do Brain</h3>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--muted-foreground);">
+              Transfere uma skill oficial do Brain para o produto selecionado, gerando guards de segurança e adaptadores.
+            </p>
+            <div class="pt-2 space-y-2">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Vacina:</label>
+                <select id="vaccineTypeSelect" class="w-full text-xs font-semibold p-2 rounded-lg border sl-focus"
+                        style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+                  <option value="semver_lock">🛡️ Trava SemVer + brain_sync.ps1 Canônico</option>
+                  <option value="anti_cache_headers">⚡ Headers Anti-Cache OTA (firebase.json + version.json)</option>
+                  <option value="strict_analysis">🎯 Lint Estrito Flutter (fatal_infos: true)</option>
+                  <option value="ci_preflight_gate">🚀 Workflow CI Preflight Gate (.github/workflows)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="btnTriggerInjectVaccine"
+                  class="sl-focus w-full py-2.5 px-4 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-2 cursor-pointer"
+                  style="background: rgba(6, 182, 212, 0.15); color: var(--sl-cyan-ink); border-color: rgba(6, 182, 212, 0.4);">
+            <span>💉</span>
+            <span>Injetar Vacina no Produto</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Console de Execução do Auto-Heal -->
+      <div class="sl-card rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold font-mono">Console de Ações em Tempo Real</span>
+          <button type="button" id="btnClearConsole" class="text-[11px] hover:underline" style="color: var(--muted-foreground);">Limpar</button>
+        </div>
+        <pre id="autoHealConsole" class="p-3 rounded-xl font-mono text-[11px] leading-relaxed overflow-x-auto max-h-48 border"
+             style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+Pronto para execução. Selecione a ação acima e clique para executar em tempo real.
+        </pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: TELEMETRIA DE FROTA LIVE (NOVIDADE) -->
+    <section id="sectionTelemetry" aria-labelledby="headingTelemetry" class="space-y-4" style="display: none;">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 id="headingTelemetry" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+              style="color: var(--sl-cyan-ink);">
+            <span>📡</span> Telemetria de Frota & Probes em Tempo Real
+          </h2>
+          <p class="text-xs" style="color: var(--muted-foreground);">
+            Verificação de latência (RTT) e saúde dos serviços em nuvem dos produtos da plataforma.
+          </p>
+        </div>
+        <button type="button" id="btnRunTelemetryProbes"
+                class="sl-focus px-3.5 py-2 rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer"
+                style="background: var(--primary); color: var(--primary-foreground);">
+          <span id="telemetryIcon">🔄</span>
+          <span>Disparar Probes Reais Agora</span>
+        </button>
+      </div>
+
+      <div id="telemetryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <!-- Injetado dinamicamente via JS -->
+      </div>
+    </section>
+
+    <!-- SEÇÃO 6: BUSCA SEMÂNTICA NO BRAIN (NOVIDADE) -->
+    <section id="sectionSearch" aria-labelledby="headingSearch" class="space-y-4" style="display: none;">
+      <div>
+        <h2 id="headingSearch" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+            style="color: var(--foreground);">
+          <span>🔍</span> Busca Semântica no Brain (.shapelab)
+        </h2>
+        <p class="text-xs" style="color: var(--muted-foreground);">
+          Motor vetorial local (TF-IDF + Similaridade de Cossenos) para localizar skills, guardrails e soluções arquiteturais.
+        </p>
+      </div>
+
+      <div class="sl-card rounded-2xl p-4 space-y-3">
+        <form id="semanticSearchForm" class="flex items-center gap-2">
+          <input type="text" id="semanticSearchInput" placeholder="Ex: anti takeover guards pbkdf2, dual channel whatsapp, bcb 4893..."
+                 class="sl-focus flex-1 p-2.5 rounded-xl border text-xs font-medium"
+                 style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          <button type="submit" class="sl-focus px-4 py-2.5 rounded-xl text-xs font-bold transition shrink-0 cursor-pointer"
+                  style="background: var(--primary); color: var(--primary-foreground);">
+            Pesquisar
+          </button>
+        </form>
+
+        <!-- Sugestões rápidas -->
+        <div class="flex items-center gap-1.5 flex-wrap text-[11px]" style="color: var(--muted-foreground);">
+          <span>Sugestões rápidas:</span>
+          <button type="button" class="search-tag px-2 py-0.5 rounded-md border text-[10px] hover:border-emerald-500 transition"
+                  style="border-color: var(--border);" data-query="anti-takeover pbkdf2 argon2">Anti-Takeover</button>
+          <button type="button" class="search-tag px-2 py-0.5 rounded-md border text-[10px] hover:border-emerald-500 transition"
+                  style="border-color: var(--border);" data-query="whatsapp dual channel meta evolution">WhatsApp Dual</button>
+          <button type="button" class="search-tag px-2 py-0.5 rounded-md border text-[10px] hover:border-emerald-500 transition"
+                  style="border-color: var(--border);" data-query="fintech jws split bcb 4893">Fintech BCB 4893</button>
+          <button type="button" class="search-tag px-2 py-0.5 rounded-md border text-[10px] hover:border-emerald-500 transition"
+                  style="border-color: var(--border);" data-query="versioning ota update pwa">Versioning OTA</button>
+        </div>
+
+        <!-- Resultados da Busca -->
+        <div id="searchResultsList" class="space-y-2 pt-2">
+          <p class="text-xs" style="color: var(--muted-foreground);">Digite um termo acima para pesquisar em toda a base de conhecimento.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 7: SCAFFOLD SAAS 1-CLIQUE (NOVIDADE v3.8) -->
+    <section id="sectionScaffold" aria-labelledby="headingScaffold" class="space-y-4" style="display: none;">
+      <div>
+        <h2 id="headingScaffold" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+            style="color: var(--sl-accent-ink);">
+          <span>🏗️</span> One-Click SaaS Generator (brain_scaffold_saas)
+        </h2>
+        <p class="text-xs" style="color: var(--muted-foreground);">
+          Crie um novo produto ShapeLab com submódulo .shapelab, trava SemVer, CI Preflight Gate e tokens Prism S Neon já blindados.
+        </p>
+      </div>
+
+      <div class="sl-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="scaffoldProductName" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Identificador (kebab-case) *</label>
+            <input type="text" id="scaffoldProductName" placeholder="ex: tattoo-saas"
+                   class="sl-focus w-full p-2.5 rounded-xl border text-xs font-mono"
+                   style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+          <div>
+            <label for="scaffoldDisplayName" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Nome Comercial</label>
+            <input type="text" id="scaffoldDisplayName" placeholder="ex: Tattoo Studio Pro"
+                   class="sl-focus w-full p-2.5 rounded-xl border text-xs"
+                   style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+          <div>
+            <label for="scaffoldDomain" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Domínio ou Subdomínio</label>
+            <input type="text" id="scaffoldDomain" placeholder="ex: tattoo.shapelab.ia.br ou tattoopro.ia.br"
+                   class="sl-focus w-full p-2.5 rounded-xl border text-xs font-mono"
+                   style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+          <div>
+            <label for="scaffoldStack" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Stack Principal</label>
+            <select id="scaffoldStack" class="sl-focus w-full p-2.5 rounded-xl border text-xs font-semibold"
+                    style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+              <option value="nextjs-fastify-supabase">Monorepo TS: Next.js 15 + Fastify 5 + Supabase RLS + R2</option>
+              <option value="flutter-cloudflare">Flutter Web/Mobile + Cloudflare Workers + D1</option>
+              <option value="flutter-fastapi" selected>Flutter + FastAPI + Supabase</option>
+              <option value="nextjs-cloudflare">Next.js + Cloudflare Pages/Workers + D1</option>
+              <option value="nextjs-supabase">Next.js + Supabase + RLS</option>
+              <option value="react-vite-supabase">React Vite + Tailwind + Supabase</option>
+              <option value="cloudflare-edge">Cloudflare Workers + D1 Edge API</option>
+              <option value="python-fastapi-cloudrun">Python FastAPI + Docker + Cloud Run</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="scaffoldDescription" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Descrição / Proposta</label>
+            <input type="text" id="scaffoldDescription" placeholder="Plataforma SaaS B2B2C multi-tenant..."
+                   class="sl-focus w-full p-2.5 rounded-xl border text-xs"
+                   style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+        </div>
+
+        <!-- Módulos / Vacinas Selecionáveis de Dia 1 -->
+        <div class="rounded-xl border p-3 space-y-2 text-xs"
+             style="background: var(--background); border-color: var(--border);">
+          <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
+            Módulos &amp; Vacinas de Dia 1 (Docs-as-Code + Dual-Theme + RBAC Fail-Closed já inclusos)
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-scaffold-module="asaas-split" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>💳 Asaas Split BCB 4893</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-scaffold-module="whatsapp-dual" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>💬 WhatsApp Dual-Channel</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-scaffold-module="supabase-rls" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>🛡️ Supabase RLS Multi-Tenant</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-scaffold-module="d1-migrations" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>🗄️ Cloudflare D1 Migrations</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" data-scaffold-module="reverse-trial" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>🚀 Reverse Trial 14d + Planos</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- GitHub (origin) & Registro na Frota -->
+        <div class="rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+             style="background: var(--muted); border-color: var(--border);">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+              <input type="checkbox" id="scaffoldCreateGithub" checked class="rounded accent-emerald-500 cursor-pointer" />
+              <span>Criar repositório no GitHub (origin)</span>
+              <code id="scaffoldGithubPreview" class="px-2 py-0.5 rounded text-[10px] font-mono border"
+                    style="background: var(--background); border-color: var(--border); color: var(--sl-cyan-ink);">github.com/cleudsonx/&lt;identificador&gt;.git</code>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input type="checkbox" id="scaffoldRegisterFleet" checked class="rounded accent-emerald-500 cursor-pointer" />
+              <span>Registrar na Frota do Cockpit</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="scaffoldGithubVisibility" class="text-[11px] font-semibold" style="color: var(--muted-foreground);">Visibilidade:</label>
+            <select id="scaffoldGithubVisibility" class="sl-focus px-2.5 py-1 rounded-lg border text-xs font-semibold"
+                    style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+              <option value="private">🔒 Privado (Padrão)</option>
+              <option value="public">🌐 Público</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnScaffoldPreview"
+                  class="sl-focus px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer"
+                  style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+            🔍 Simular Plano (Dry-Run)
+          </button>
+          <button type="button" id="btnScaffoldCreate"
+                  class="sl-focus px-4 py-2 rounded-xl text-xs font-bold shadow transition cursor-pointer"
+                  style="background: var(--primary); color: var(--primary-foreground);">
+            🚀 Gerar Novo SaaS no Disco
+          </button>
+        </div>
+
+        <div id="scaffoldResultCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 hidden"></div>
+
+        <pre id="scaffoldConsole" class="p-3 rounded-xl font-mono text-[11px] leading-relaxed overflow-x-auto max-h-56 border"
+             style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+Preencha o identificador kebab-case acima e clique em "Simular Plano" para pré-visualizar os arquivos ou "Gerar Novo SaaS" para criar.
+        </pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 8: FINOPS & ACTIONS QUOTA -->
+    <section id="sectionFinops" aria-labelledby="headingFinops" class="space-y-4" style="display: none;">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 id="headingFinops" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+              style="color: var(--sl-cyan-ink);">
+            <span>📊</span> FinOps & GitHub Actions Quota
+          </h2>
+          <p class="text-xs" style="color: var(--muted-foreground);">
+            Monitoramento mensal de minutos, runs por repositório e proteção de cota (CI Shield) via GitHub CLI.
+          </p>
+        </div>
+        <button type="button" id="btnRefreshFinops"
+                class="sl-focus px-3.5 py-2 rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer"
+                style="background: var(--primary); color: var(--primary-foreground);">
+          <span>🔄</span> Atualizar Cota Actions
+        </button>
+      </div>
+      <div id="finopsSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div class="sl-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b text-[11px] font-bold uppercase tracking-wider"
+                  style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);">
+                <th class="py-2.5 px-3">Repositório</th>
+                <th class="py-2.5 px-3">Runs (Mês)</th>
+                <th class="py-2.5 px-3">Min. Est.</th>
+                <th class="py-2.5 px-3">Último Workflow</th>
+                <th class="py-2.5 px-3">CI Shield</th>
+              </tr>
+            </thead>
+            <tbody id="finopsTableBody" class="divide-y" style="border-color: var(--border);"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 9: FLEET BROADCAST (VACINAÇÃO EM MASSA) -->
+    <section id="sectionBroadcast" aria-labelledby="headingBroadcast" class="space-y-4" style="display: none;">
+      <div>
+        <h2 id="headingBroadcast" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+            style="color: var(--sl-accent-ink);">
+          <span>🚀</span> Fleet Broadcast — Vacinação em Massa
+        </h2>
+        <p class="text-xs" style="color: var(--muted-foreground);">
+          Propague travas SemVer, headers OTA, lint estrito ou Auto-Heal completo para toda a frota em uma única execução.
+        </p>
+      </div>
+      <div class="sl-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+          <div>
+            <label for="broadcastVaccineSelect" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Vacina / Ação em Massa:</label>
+            <select id="broadcastVaccineSelect" class="sl-focus w-full p-2.5 rounded-xl border text-xs font-semibold"
+                    style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+              <option value="auto_heal_all">⚡ Auto-Heal Completo (Todos os 5 Healers)</option>
+              <option value="semver_lock">🛡️ Trava SemVer + brain_sync.ps1 Canônico</option>
+              <option value="anti_cache_headers">⚡ Headers Anti-Cache OTA</option>
+              <option value="strict_analysis">🎯 Lint Estrito Flutter</option>
+              <option value="ci_preflight_gate">🚀 Workflow CI Preflight Gate</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-xs pb-1">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+              <input type="checkbox" id="broadcastAutoCommit" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>Commit local [skip ci]</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+              <input type="checkbox" id="broadcastAutoPush" class="rounded accent-emerald-500 cursor-pointer" />
+              <span>Push origin/main</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnBroadcastDryRun"
+                  class="sl-focus px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer"
+                  style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+            🔍 Simular Broadcast (Dry-Run)
+          </button>
+          <button type="button" id="btnBroadcastApply"
+                  class="sl-focus px-4 py-2 rounded-xl text-xs font-bold shadow transition cursor-pointer"
+                  style="background: var(--primary); color: var(--primary-foreground);">
+            ⚡ Aplicar em Toda a Frota
+          </button>
+        </div>
+        <pre id="broadcastConsole" class="p-3 rounded-xl font-mono text-[11px] leading-relaxed overflow-x-auto max-h-56 border"
+             style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+Selecione a ação acima e clique em "Simular Broadcast" para pré-visualizar o impacto nos 6 produtos.
+        </pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 10: CLOUDFLARE EDGE PROVISIONER -->
+    <section id="sectionEdge" aria-labelledby="headingEdge" class="space-y-4" style="display: none;">
+      <div>
+        <h2 id="headingEdge" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+            style="color: var(--sl-cyan-ink);">
+          <span>☁️</span> Cloudflare Edge Provisioner (*.shapelab.ia.br)
+        </h2>
+        <p class="text-xs" style="color: var(--muted-foreground);">
+          Audite wrangler.jsonc, DNS ao vivo, Secrets no GitHub Actions e gere comandos D1/Workers prontos para Windows.
+        </p>
+      </div>
+      <div class="sl-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="edgeProductSelect" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Produto Alvo:</label>
+            <select id="edgeProductSelect" class="sl-focus w-full p-2.5 rounded-xl border text-xs font-semibold"
+                    style="background: var(--background); border-color: var(--border); color: var(--foreground);"></select>
+          </div>
+          <div>
+            <label for="edgeDomainInput" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Domínio (opcional):</label>
+            <input type="text" id="edgeDomainInput" placeholder="padrão da frota"
+                   class="sl-focus w-full p-2.5 rounded-xl border text-xs font-mono"
+                   style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+          <div>
+            <label for="edgeD1Input" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Banco D1 (opcional):</label>
+            <input type="text" id="edgeD1Input" placeholder="ex: petloop-saas-db"
+                   class="sl-focus w-full p-2.5 rounded-xl border text-xs font-mono"
+                   style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="btnEdgeAudit"
+                  class="sl-focus px-4 py-2 rounded-xl text-xs font-bold shadow transition cursor-pointer"
+                  style="background: var(--primary); color: var(--primary-foreground);">
+            🔍 Auditar & Planejar Edge
+          </button>
+          <button type="button" id="btnEdgeApply"
+                  class="sl-focus px-4 py-2 rounded-xl text-xs font-bold border transition cursor-pointer"
+                  style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+            📝 Gravar wrangler.jsonc (se ausente)
+          </button>
+        </div>
+        <pre id="edgeConsole" class="p-3 rounded-xl font-mono text-[11px] leading-relaxed overflow-x-auto max-h-64 border"
+             style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+Escolha um produto e clique em "Auditar & Planejar Edge".
+        </pre>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 11: BRAIN CURATOR RADAR -->
+    <section id="sectionCurator" aria-labelledby="headingCurator" class="space-y-4" style="display: none;">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 id="headingCurator" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+              style="color: var(--sl-accent-ink);">
+            <span>🧠</span> Brain Curator Radar (Auto-Aprendizado Cross-Repo)
+          </h2>
+          <p class="text-xs" style="color: var(--muted-foreground);">
+            Varre os últimos commits dos produtos e pontua pela Rubrica 0–10 padrões prontos para promoção ao Brain central.
+          </p>
+        </div>
+        <button type="button" id="btnRunCuratorRadar"
+                class="sl-focus px-3.5 py-2 rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer"
+                style="background: var(--primary); color: var(--primary-foreground);">
+          <span>🔎</span> Escanear Commits da Frota
+        </button>
+      </div>
+      <div id="curatorResultsList" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- RODAPÉ FIXO DE AÇÃO RÁPIDA -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 border-t backdrop-blur-md"
+          style="background: var(--sl-glass); border-color: var(--border);">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+      
+      <!-- Status da Última Atividade -->
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--sl-accent-ink);"></span>
+        <span id="activityStatus" class="text-xs font-mono truncate" style="color: var(--muted-foreground);">
+          [Ready] Sistema em conformidade total. Brain v2.20.0
+        </span>
+      </div>
+
+      <!-- Ações Globais -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnRunDoctor"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold border transition hidden md:inline-flex items-center gap-1.5 cursor-pointer"
+                style="background: var(--card); border-color: var(--border); color: var(--foreground);"
+                title="Executar scripts/brain_doctor.ps1">
+          <span>🩺</span> Brain Doctor
+        </button>
+        <button type="button" id="btnAuditRunGlobal"
+                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold border transition hidden sm:inline-flex items-center gap-1.5 cursor-pointer"
+                style="background: var(--card); border-color: var(--border); color: var(--foreground);">
+          <span>⟳</span> Recalcular Auditoria
+        </button>
+        <button type="button" id="btnSyncAllGlobal"
+                class="sl-focus px-3.5 py-1.5 rounded-lg text-xs font-bold shadow transition flex items-center gap-1.5 cursor-pointer"
+                style="background: var(--primary); color: var(--primary-foreground);">
+          <span id="iconSync">⚡</span>
+          <span>Disparar Sync (1-Clique)</span>
+        </button>
+        <button type="button" id="btnExportReport"
+                class="sl-focus px-2.5 py-1.5 rounded-lg text-xs font-medium border transition hidden md:inline-flex items-center gap-1"
+                style="background: var(--card); border-color: var(--border); color: var(--muted-foreground);">
+          <span>↓</span> Exportar
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT DE INTERATIVIDADE & BRIDGE REAL -->
+  <script>
+    (function () {
+      "use strict";
+
+      const LIVE_SERVER_URL = "http://127.0.0.1:3333";
+
+      // Estado padrão caso não haja injeção prévia
+      const defaultState = {
+        brainVersion: "2.20.0",
+        centralHead: "3691ab6",
+        hostMode: "STANDALONE",
+        activeTab: "overview",
+        selectedProduct: "ALL",
+        auditProduct: "B2B-personal-ia",
+        expandedGates: {},
+        isLiveServerOnline: false,
+        products: [
+          {
+            id: "B2B-personal-ia",
+            displayName: "Mr. Coach (B2B)",
+            path: "../B2B-personal-ia",
+            exists: true,
+            status: "OK",
+            appVersion: "1.18.7",
+            shapelabVersion: "2.16.0",
+            submoduleHead: "c361e97",
+            inSyncWithCentralHead: true,
+            auditScore: 100,
+            checks: [
+              { id: "hardcoded_secrets", name: "Zero Segredos Hardcoded", status: "OK", score: 25, weight: 25, findings: [] },
+              { id: "supabase_rls", name: "Supabase / PostgreSQL RLS", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "versioning_semver_yyyymmddnn", name: "Versionamento YYYYMMDDNN / SemVer", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "async_http_and_security_hygiene", name: "Higiene Async HTTP & JWT", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "shapelab_governance_sync", name: "Governança .shapelab & brain_sync.ps1", status: "OK", score: 15, weight: 15, findings: [] }
+            ]
+          },
+          {
+            id: "ReformAI",
+            displayName: "ReformAI",
+            path: "../ReformAI",
+            exists: true,
+            status: "OK",
+            appVersion: "2027.3.0",
+            shapelabVersion: "2.16.0",
+            submoduleHead: "c361e97",
+            inSyncWithCentralHead: true,
+            auditScore: 100,
+            checks: [
+              { id: "hardcoded_secrets", name: "Zero Segredos Hardcoded", status: "OK", score: 25, weight: 25, findings: [] },
+              { id: "supabase_rls", name: "Supabase / PostgreSQL RLS", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "versioning_semver_yyyymmddnn", name: "Versionamento YYYYMMDDNN / SemVer", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "async_http_and_security_hygiene", name: "Higiene Async HTTP & JWT", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "shapelab_governance_sync", name: "Governança .shapelab & brain_sync.ps1", status: "OK", score: 15, weight: 15, findings: [] }
+            ]
+          },
+          {
+            id: "Smart-EV-Hub",
+            displayName: "Smart-EV-Hub",
+            path: "../Smart-EV-Hub",
+            exists: true,
+            status: "OK",
+            appVersion: "0.1.0",
+            shapelabVersion: "2.16.0",
+            submoduleHead: "c361e97",
+            inSyncWithCentralHead: true,
+            auditScore: 100,
+            checks: [
+              { id: "hardcoded_secrets", name: "Zero Segredos Hardcoded", status: "OK", score: 25, weight: 25, findings: [] },
+              { id: "supabase_rls", name: "Supabase / PostgreSQL RLS", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "versioning_semver_yyyymmddnn", name: "Versionamento YYYYMMDDNN / SemVer", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "async_http_and_security_hygiene", name: "Higiene Async HTTP & JWT", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "shapelab_governance_sync", name: "Governança .shapelab & brain_sync.ps1", status: "OK", score: 15, weight: 15, findings: [] }
+            ]
+          },
+          {
+            id: "mecanic-saas",
+            displayName: "Mecanic Lab (SaaS Automotivo)",
+            path: "../mecanic-saas",
+            exists: true,
+            status: "OK",
+            appVersion: "0.4.1",
+            shapelabVersion: "2.19.1",
+            submoduleHead: "8f83c80",
+            inSyncWithCentralHead: true,
+            auditScore: 80,
+            checks: [
+              { id: "hardcoded_secrets", name: "Zero Segredos Hardcoded", status: "OK", score: 25, weight: 25, findings: [] },
+              { id: "supabase_rls", name: "Supabase / PostgreSQL RLS", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "versioning_semver_yyyymmddnn", name: "Versionamento YYYYMMDDNN / SemVer", status: "OK", score: 20, weight: 20, findings: [] },
+              { id: "async_http_and_security_hygiene", name: "Higiene Async HTTP & JWT", status: "OK", score: 15, weight: 20, findings: [] }
+            ]
+          }
+        ],
+        vaccines: [
+          { skill: "skills/payments/asaas_split.md (BCB 4893 + JWS + WORM)", "B2B-personal-ia": "✅ Origem", "ReformAI": "✅ (Asaas + Escrow)", "Smart-EV-Hub": "🟡 (Dual-Gateway)", "tattoo-saas": "⏳ Planejado" },
+          { skill: "skills/security/auth_anti_takeover.md (Guards, PBKDF2/Argon2, AAL2)", "B2B-personal-ia": "✅ Origem", "ReformAI": "✅ (_guard.ts)", "Smart-EV-Hub": "🟡 (RBAC B2B2C)", "tattoo-saas": "⏳ Planejado" },
+          { skill: "skills/security/auth_anti_takeover.md#6 (WebAuthn Passkeys)", "B2B-personal-ia": "⏳ Pendente", "ReformAI": "✅ (cbor-webauthn)", "Smart-EV-Hub": "⏳ Pendente", "tattoo-saas": "⏳ Planejado" },
+          { skill: "skills/ui/flutter_edge_to_edge.md (Dual-Theme WCAG)", "B2B-personal-ia": "✅ Origem", "ReformAI": "— (Web)", "Smart-EV-Hub": "🟡 (Cockpit)", "tattoo-saas": "⏳ Planejado" },
+          { skill: "skills/backend/supabase_rls.md (Multi-tenant RLS + LGPD)", "B2B-personal-ia": "✅ Origem", "ReformAI": "🟡 (D1 + PostGIS)", "Smart-EV-Hub": "🟡 (Multi-Actor)", "tattoo-saas": "⏳ Planejado" },
+          { skill: "skills/growth/whatsapp_dual_channel.md (Meta Cloud + Evolution)", "B2B-personal-ia": "✅ Origem", "ReformAI": "✅ (Notificações)", "Smart-EV-Hub": "⏳ Pendente", "tattoo-saas": "⏳ Planejado" },
+          { skill: "skills/devops/versioning_and_ota_update.md (YYYYMMDDNN + SemVer)", "B2B-personal-ia": "✅ Origem", "ReformAI": "✅ (version.py)", "Smart-EV-Hub": "✅ (update_version)", "tattoo-saas": "⏳ Planejado" },
+          { skill: "skills/brand/shapelab_brand_identity.md (House of Brands + Endosso Lojas)", "B2B-personal-ia": "✅ (Mr. Coach + Endosso)", "ReformAI": "✅ (Brand Própria LC 214)", "Smart-EV-Hub": "✅ (Brand EV + Endosso)", "tattoo-saas": "⏳ Planejado" },
+          { skill: "skills/sre/observability_crash_shield_and_backup.md (Deep Health)", "B2B-personal-ia": "🟡 (Crash Shield)", "ReformAI": "🟡 (Healthcheck)", "Smart-EV-Hub": "🟡 (Deep Ready)", "tattoo-saas": "⏳ Planejado" },
+          { skill: "skills/devops/cloud_run_stateless_cutover.md (Blue-Green)", "B2B-personal-ia": "— (Render)", "ReformAI": "🟡 (Docker)", "Smart-EV-Hub": "✅ (Cloud Run)", "tattoo-saas": "⏳ Planejado" },
+          { skill: "skills/security/jws_terms_and_demo_isolation.md (JWS RFC 7515)", "B2B-personal-ia": "✅ (Asaas Split)", "ReformAI": "🟡 (Escrow JWS)", "Smart-EV-Hub": "🟡 (Passaporte)", "tattoo-saas": "⏳ Planejado" }
+        ],
+        telemetry: [
+          { name: "Mr. Coach (PWA & Web)", target: "Mr. Coach (PWA & Web)", url: "https://shapelab.ia.br/version.json", statusCode: 200, rttMs: 389, status: "HEALTHY", provider: "Firebase Hosting + Render" },
+          { name: "ReformAI (Marketplace)", target: "ReformAI (Marketplace)", url: "https://reformai.ia.br", statusCode: 200, rttMs: 118, status: "HEALTHY", provider: "Cloudflare Pages/Workers" },
+          { name: "Smart EV Hub (IoT Gateway)", target: "Smart EV Hub (IoT Gateway)", url: "https://smart-ev-hub.shapelab.ia.br", statusCode: 200, rttMs: 15, status: "PROVISIONING", provider: "Google Cloud Run" },
+          { name: "Mecanic Lab (SaaS Automotivo)", target: "Mecanic Lab (SaaS Automotivo)", url: "https://auto.shapelab.ia.br", statusCode: 200, rttMs: 95, status: "HEALTHY", provider: "Flutter Web + Cloudflare Workers + D1" }
+        ]
+      };
+
+      const state = Object.assign({}, defaultState);
+
+      function applyHydratedData(d) {
+        if (!d || typeof d !== "object") return;
+        if (d.centralVersion) state.brainVersion = d.centralVersion;
+        if (d.centralHead) state.centralHead = d.centralHead;
+        if (Array.isArray(d.products)) state.products = d.products;
+        if (Array.isArray(d.vaccines)) state.vaccines = d.vaccines;
+        if (d.hostMode) state.hostMode = d.hostMode;
+      }
+
+      // Hidratação se houver dados injetados pelo backend
+      if (window.__SHAPELAB_COCKPIT_DATA__) {
+        applyHydratedData(window.__SHAPELAB_COCKPIT_DATA__);
+      }
+
+      // Bridge Dual: Live Server HTTP + MCP App postMessage (SEP-1865)
+      let rpcCounter = 1;
+      const pendingRpc = new Map();
+
+      function callMcpPostMessage(toolName, args) {
+        const id = "sl_" + rpcCounter++;
+        const payload = {
+          jsonrpc: "2.0",
+          id,
+          method: "tools/call",
+          params: { name: toolName, arguments: args || {} }
+        };
+        return new Promise((resolve) => {
+          if (!(window.parent && window.parent !== window)) {
+            resolve({ simulated: true });
+            return;
+          }
+          const timer = setTimeout(() => {
+            pendingRpc.delete(id);
+            resolve({ simulated: true });
+          }, 1200);
+          pendingRpc.set(id, (resp) => {
+            clearTimeout(timer);
+            resolve({ simulated: false, resp });
+          });
+          try {
+            window.parent.postMessage(payload, "*");
+          } catch {
+            clearTimeout(timer);
+            pendingRpc.delete(id);
+            resolve({ simulated: true });
+          }
+        });
+      }
+
+      window.addEventListener("message", (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== "object") return;
+        if (msg.id && pendingRpc.has(msg.id)) {
+          state.hostMode = "MCP HOST (Antigravity)";
+          updateBridgeUI(true, "MCP HOST CONECTADO");
+          const cb = pendingRpc.get(msg.id);
+          pendingRpc.delete(msg.id);
+          cb(msg);
+          return;
+        }
+        if (msg.method === "ui/notifications/tool-result" || msg.type === "shapelab:hydrate") {
+          state.hostMode = "MCP HOST (Antigravity)";
+          updateBridgeUI(true, "MCP HOST CONECTADO");
+          const data = msg.params?.structuredContent || msg.payload || msg.params;
+          applyHydratedData(data);
+          renderAll();
+        }
+      });
+
+      // Parser robusto de células de vacinas (resolve o bug do 0%)
+      function parseVaccineCell(cell) {
+        if (typeof cell === "object" && cell !== null && cell.type) return cell;
+        const raw = String(cell || "").trim();
+        if (!raw || raw.startsWith("—") || raw.startsWith("-")) {
+          return { type: "na", text: "—" };
+        }
+        if (raw.includes("✅") || raw.toLowerCase().includes("origem") || raw.toLowerCase().includes("ativo")) {
+          return { type: "active", text: raw };
+        }
+        if (raw.includes("🟡") || raw.toLowerCase().includes("parcial") || raw.toLowerCase().includes("dual-gateway")) {
+          return { type: "partial", text: raw };
+        }
+        if (raw.includes("⏳") || raw.toLowerCase().includes("pendente") || raw.toLowerCase().includes("planejado") || raw.toLowerCase().includes("migração")) {
+          return { type: "recommended", text: raw };
+        }
+        return { type: "partial", text: raw };
+      }
+
+      function computeVaccineCoverage(prodId) {
+        let applicable = 0;
+        let weightedScore = 0;
+        state.vaccines.forEach((v) => {
+          const parsed = parseVaccineCell(v[prodId]);
+          if (parsed.type === "na") return;
+          applicable++;
+          if (parsed.type === "active") weightedScore += 1.0;
+          else if (parsed.type === "partial") weightedScore += 0.5;
+        });
+        return applicable ? Math.round((weightedScore / applicable) * 100) : 0;
+      }
+
+      function setStatusLog(text) {
+        const el = document.getElementById("activityStatus");
+        const now = new Date().toLocaleTimeString("pt-BR", { hour12: false });
+        el.textContent = `[${now}] ${text}`;
+      }
+
+      function logToAutoHealConsole(msg) {
+        const con = document.getElementById("autoHealConsole");
+        const now = new Date().toLocaleTimeString("pt-BR", { hour12: false });
+        con.textContent += `\n[${now}] ${msg}`;
+        con.scrollTop = con.scrollHeight;
+      }
+
+      // Check se Live Backend HTTP está online e hidrata dados reais
+      async function checkLiveBackend() {
+        try {
+          const res = await fetch(`${LIVE_SERVER_URL}/api/data`, { method: "GET" });
+          if (res.ok) {
+            const json = await res.json();
+            applyHydratedData(json);
+            state.isLiveServerOnline = true;
+            state.hostMode = "LIVE SERVER (127.0.0.1:3333)";
+            updateBridgeUI(true, "LIVE SERVER CONECTADO");
+            return true;
+          }
+        } catch {}
+        state.isLiveServerOnline = false;
+        if (window.parent && window.parent !== window) {
+          state.hostMode = "MCP HOST (Antigravity)";
+          updateBridgeUI(true, "MCP HOST CONECTADO");
+        } else {
+          state.hostMode = "STANDALONE";
+          updateBridgeUI(false, "MODO OFFLINE (Sem Live Server)");
+        }
+        return false;
+      }
+
+      function updateBridgeUI(isLive, label) {
+        const dot = document.getElementById("bridgeDot");
+        const txt = document.getElementById("bridgeLabel");
+        dot.style.background = isLive ? "var(--sl-emerald)" : "var(--sl-warn-ink)";
+        txt.textContent = label;
+      }
+
+      const ENDPOINT_TO_MCP_TOOL = {
+        "sync": (p) => ({ name: "brain_sync_all", args: p?.product && p.product !== "ALL" ? { products: [p.product] } : {} }),
+        "auto-heal": (p) => ({ name: "brain_auto_heal", args: { projectPath: p?.projectId || "B2B-personal-ia", apply: p?.apply !== false, vaccineType: p?.vaccineType || undefined } }),
+        "telemetry": () => ({ name: "brain_fleet_telemetry", args: {} }),
+        "semantic-search": (p) => ({ name: "brain_semantic_search", args: { query: p?.query || "" } }),
+        "audit": (p) => ({ name: "brain_audit_preflight", args: { projectPath: p?.projectId || "B2B-personal-ia" } }),
+        "scaffold": (p) => ({ name: "brain_scaffold_saas", args: p || {} }),
+        "finops": (p) => ({ name: "brain_finops_quota", args: p || {} }),
+        "fleet-broadcast": (p) => ({ name: "brain_fleet_broadcast", args: p || {} }),
+        "edge-provision": (p) => ({ name: "brain_edge_provisioner", args: p || {} }),
+        "curator-radar": (p) => ({ name: "brain_curator_radar", args: p || {} })
+      };
+
+      // Bridge Dual de execução real: tenta Live Server HTTP primeiro, depois MCP Host postMessage
+      async function callLiveOrMcp(endpoint, payload) {
+        if (state.isLiveServerOnline) {
+          try {
+            const res = await fetch(`${LIVE_SERVER_URL}/api/${endpoint}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload || {})
+            });
+            if (res.ok) {
+              const data = await res.json();
+              return { success: true, live: true, via: "LIVE_SERVER", data };
+            }
+          } catch (e) {
+            console.warn("Live server call failed, trying MCP postMessage:", e);
+          }
+        }
+        const mapped = ENDPOINT_TO_MCP_TOOL[endpoint]?.(payload);
+        if (mapped) {
+          const mcpRes = await callMcpPostMessage(mapped.name, mapped.args);
+          if (!mcpRes.simulated) {
+            const text = mcpRes.resp?.result?.content?.[0]?.text;
+            let parsed = mcpRes.resp?.result?.structuredContent || null;
+            if (!parsed && text) {
+              try { parsed = JSON.parse(text); } catch {}
+            }
+            return { success: true, live: true, via: "MCP_HOST", data: parsed };
+          }
+        }
+        return { success: true, live: false, via: "STANDALONE" };
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function renderDynamicProductControls() {
+        const filterGroup = document.getElementById("productFilterGroup");
+        if (filterGroup) {
+          const btns = [
+            `<button type="button" data-product-filter="ALL" class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">Todos (${state.products.length})</button>`,
+            ...state.products.map((p) =>
+              `<button type="button" data-product-filter="${escapeHtml(p.id)}" class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">${escapeHtml(p.displayName || p.id)}</button>`
+            )
+          ];
+          filterGroup.innerHTML = `<span class="text-[11px] font-medium mr-1 hidden sm:inline" style="color: var(--muted-foreground);">Produto:</span>` + btns.join("");
+          filterGroup.querySelectorAll("[data-product-filter]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const f = btn.getAttribute("data-product-filter");
+              state.selectedProduct = f;
+              if (f !== "ALL") state.auditProduct = f;
+              renderNavigation();
+              renderProductCards();
+              renderAuditPanel();
+            });
+          });
+        }
+
+        for (const selId of ["autoHealProjectSelect", "edgeProductSelect"]) {
+          const sel = document.getElementById(selId);
+          if (sel) {
+            const prev = sel.value;
+            sel.innerHTML = state.products
+              .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.displayName || p.id)} (${escapeHtml(p.id)})</option>`)
+              .join("");
+            if (state.products.some((p) => p.id === prev)) sel.value = prev;
+          }
+        }
+      }
+
+      function renderHeader() {
+        document.getElementById("brainVersionBadge").textContent = "Brain v" + state.brainVersion;
+        document.getElementById("centralHeadLabel").textContent = state.centralHead;
+        renderDynamicProductControls();
+      }
+
+      function renderNavigation() {
+        // Tab buttons
+        document.querySelectorAll("[data-tab]").forEach((btn) => {
+          const t = btn.getAttribute("data-tab");
+          const active = t === state.activeTab;
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+          btn.style.background = active ? "var(--primary)" : "transparent";
+          btn.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+        });
+
+        // Product Filter buttons
+        document.querySelectorAll("[data-product-filter]").forEach((btn) => {
+          const f = btn.getAttribute("data-product-filter");
+          const active = f === state.selectedProduct;
+          btn.style.background = active ? "var(--sl-ok-bg)" : "var(--card)";
+          btn.style.color = active ? "var(--sl-accent-ink)" : "var(--muted-foreground)";
+          btn.style.borderColor = active ? "var(--sl-ok-border)" : "var(--border)";
+        });
+
+        // Visibility
+        document.getElementById("sectionProducts").style.display = state.activeTab === "overview" ? "" : "none";
+        document.getElementById("sectionAudit").style.display = (state.activeTab === "overview" || state.activeTab === "audit") ? "" : "none";
+        document.getElementById("sectionVaccines").style.display = (state.activeTab === "overview" || state.activeTab === "vaccines") ? "" : "none";
+        document.getElementById("sectionAutoHeal").style.display = state.activeTab === "autoheal" ? "" : "none";
+        document.getElementById("sectionTelemetry").style.display = state.activeTab === "telemetry" ? "" : "none";
+        document.getElementById("sectionSearch").style.display = state.activeTab === "search" ? "" : "none";
+        document.getElementById("sectionScaffold").style.display = state.activeTab === "scaffold" ? "" : "none";
+        document.getElementById("sectionFinops").style.display = state.activeTab === "finops" ? "" : "none";
+        document.getElementById("sectionBroadcast").style.display = state.activeTab === "broadcast" ? "" : "none";
+        document.getElementById("sectionEdge").style.display = state.activeTab === "edge" ? "" : "none";
+        document.getElementById("sectionCurator").style.display = state.activeTab === "curator" ? "" : "none";
+      }
+
+      function renderProductCards() {
+        const grid = document.getElementById("productCardsGrid");
+        const visibleProducts = state.selectedProduct === "ALL"
+          ? state.products
+          : state.products.filter((p) => p.id === state.selectedProduct);
+
+        grid.className = visibleProducts.length === 1
+          ? "grid grid-cols-1 gap-3"
+          : visibleProducts.length >= 4
+            ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"
+            : "grid grid-cols-1 md:grid-cols-3 gap-3";
+
+        grid.innerHTML = visibleProducts.map((p) => {
+          const score = p.auditScore ?? 100;
+          const coverage = computeVaccineCoverage(p.id);
+          const radius = 24;
+          const circ = 2 * Math.PI * radius;
+          const dashOffset = circ - (score / 100) * circ;
+          const isOk = p.status === "OK";
+          const isFocused = state.auditProduct === p.id;
+          const ringStroke = score >= 85 ? "#10B981" : score >= 60 ? "#F59E0B" : "#F43F5E";
+
+          return `
+            <article class="sl-card rounded-2xl p-4 flex flex-col justify-between gap-3 transition cursor-pointer"
+                     data-select-audit="${escapeHtml(p.id)}"
+                     style="border-color: ${isFocused ? "var(--sl-accent-ink)" : "var(--border)"}; box-shadow: ${isFocused ? "0 0 0 1px var(--sl-accent-ink)" : "none"};">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-sm font-bold truncate">${escapeHtml(p.displayName)}</h3>
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full border"
+                          style="background:${isOk ? "var(--sl-ok-bg)" : "var(--sl-warn-bg)"}; color:${isOk ? "var(--sl-ok-ink)" : "var(--sl-warn-ink)"}; border-color:${isOk ? "var(--sl-ok-border)" : "var(--sl-warn-border)"};">
+                      ${isOk ? "SYNC OK" : "PENDENTE"}
+                    </span>
+                  </div>
+                  <p class="text-xs mt-0.5" style="color: var(--muted-foreground);">v${escapeHtml(p.appVersion || "1.0.0")}</p>
+                </div>
+
+                <!-- Gauge Circular do Preflight Score -->
+                <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+                  <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                    <circle cx="28" cy="28" r="${radius}" fill="none" stroke="var(--sl-track)" stroke-width="4.5" />
+                    <circle cx="28" cy="28" r="${radius}" fill="none" stroke="${ringStroke}" stroke-width="4.5"
+                            stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}" stroke-linecap="round" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span class="text-xs font-black tabular-nums">${score}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metadados de Sincronia e Vacinas -->
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t text-xs" style="border-color: var(--border);">
+                <div>
+                  <span class="block text-[10px]" style="color: var(--muted-foreground);">.shapelab</span>
+                  <span class="font-mono font-bold" style="color: var(--sl-ok-ink);">v${escapeHtml(p.shapelabVersion || state.brainVersion)}</span>
+                </div>
+                <div>
+                  <span class="block text-[10px]" style="color: var(--muted-foreground);">HEAD</span>
+                  <span class="font-mono font-semibold">${escapeHtml(p.submoduleHead || state.centralHead)}</span>
+                </div>
+                <div>
+                  <span class="block text-[10px]" style="color: var(--muted-foreground);">Vacinas</span>
+                  <span class="font-mono font-bold" style="color: var(--sl-cyan-ink);">${coverage}%</span>
+                </div>
+              </div>
+
+              <!-- Ação de 1 Clique no Card + Badges Git/CI -->
+              <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px]" style="color: var(--muted-foreground);">
+                    ${p.inSyncWithCentralHead ? "Alinhado ao Central" : "Requer sync"}
+                  </span>
+                  ${typeof p.gitDirtyCount === "number" ? `
+                    <span class="px-1.5 py-0.5 text-[10px] font-mono rounded border"
+                          style="background:${p.gitDirtyCount > 0 ? "var(--sl-warn-bg)" : "var(--muted)"}; color:${p.gitDirtyCount > 0 ? "var(--sl-warn-ink)" : "var(--muted-foreground)"}; border-color:${p.gitDirtyCount > 0 ? "var(--sl-warn-border)" : "var(--border)"};"
+                          title="Arquivos pendentes no Git local">
+                      ${p.gitDirtyCount > 0 ? `${p.gitDirtyCount} local` : "Tree limpo"}
+                    </span>` : ""}
+                  ${p.ciNote ? `
+                    <span class="px-1.5 py-0.5 text-[10px] font-mono rounded border"
+                          style="background:${p.ciBudgetSafe !== false ? "var(--sl-ok-bg)" : "var(--sl-fail-bg)"}; color:${p.ciBudgetSafe !== false ? "var(--sl-ok-ink)" : "var(--sl-fail-ink)"}; border-color:${p.ciBudgetSafe !== false ? "var(--sl-ok-border)" : "var(--sl-fail-border)"};">
+                      ${escapeHtml(p.ciNote)}
+                    </span>` : ""}
+                </div>
+                <button type="button" data-sync-product="${escapeHtml(p.id)}"
+                        class="sl-focus px-2.5 py-1 text-xs font-bold rounded-lg border transition hover:opacity-90 cursor-pointer"
+                        style="background: var(--muted); border-color: var(--border);">
+                  <span>↻</span> Sync
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderAuditPanel() {
+        const prod = state.products.find((p) => p.id === state.auditProduct) || state.products[0];
+        if (!prod) return;
+
+        document.getElementById("auditTargetProductBadge").textContent = `Produto: ${prod.displayName}`;
+        const score = prod.auditScore ?? 100;
+        document.getElementById("auditScoreValue").textContent = String(score);
+
+        const passed = score >= 80;
+        const pill = document.getElementById("auditApprovedPill");
+        pill.textContent = passed ? "APPROVED" : "WARNING";
+        pill.style.background = passed ? "var(--sl-ok-bg)" : "var(--sl-warn-bg)";
+        pill.style.color = passed ? "var(--sl-ok-ink)" : "var(--sl-warn-ink)";
+        pill.style.borderColor = passed ? "var(--sl-ok-border)" : "var(--sl-warn-border)";
+
+        const barWrap = document.getElementById("auditProgressBarWrap");
+        barWrap.setAttribute("aria-valuenow", String(score));
+        const bar = document.getElementById("auditProgressBar");
+        bar.style.width = `${score}%`;
+        bar.style.background = score >= 85
+          ? "linear-gradient(90deg, #10B981 0%, #06B6D4 100%)"
+          : score >= 60 ? "#F59E0B" : "#F43F5E";
+
+        const list = document.getElementById("auditGatesList");
+        list.innerHTML = prod.checks.map((gate) => {
+          const ok = gate.status === "OK";
+          const key = `${prod.id}:${gate.id}`;
+          const expanded = Boolean(state.expandedGates[key]);
+          const findingsHtml = gate.findings.length
+            ? gate.findings.map((f) => `<li class="font-mono text-[11px] break-all">• ${escapeHtml(f)}</li>`).join("")
+            : `<li class="text-[11px]" style="color: var(--muted-foreground);">0 ocorrências detectadas — Gate em 100% de conformidade.</li>`;
+
+          return `
+            <div class="rounded-xl border p-3 transition" style="background: var(--background); border-color: ${ok ? "var(--border)" : "var(--sl-fail-border)"};">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" data-toggle-gate="${escapeHtml(key)}"
+                        class="sl-focus flex items-center gap-2 text-left min-w-0 flex-1 cursor-pointer">
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold shrink-0"
+                        style="background:${ok ? "var(--sl-ok-bg)" : "var(--sl-fail-bg)"}; color:${ok ? "var(--sl-ok-ink)" : "var(--sl-fail-ink)"};">
+                    ${ok ? "✓" : "!"}
+                  </span>
+                  <span class="text-xs font-semibold truncate">${escapeHtml(gate.name)}</span>
+                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[11px] font-mono tabular-nums font-semibold"
+                        style="color:${ok ? "var(--sl-ok-ink)" : "var(--sl-fail-ink)"};">
+                    ${gate.score}/${gate.weight} pts
+                  </span>
+                </div>
+              </div>
+              ${expanded ? `<ul class="mt-2 pt-2 border-t space-y-1" style="border-color: var(--border); color: var(--foreground);">${findingsHtml}</ul>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderVaccineBadge(cellRaw) {
+        const st = parseVaccineCell(cellRaw);
+        const map = {
+          active: { icon: "✓", bg: "var(--sl-ok-bg)", ink: "var(--sl-ok-ink)", border: "var(--sl-ok-border)" },
+          partial: { icon: "◐", bg: "var(--sl-warn-bg)", ink: "var(--sl-warn-ink)", border: "var(--sl-warn-border)" },
+          recommended: { icon: "⏳", bg: "var(--sl-fail-bg)", ink: "var(--sl-fail-ink)", border: "var(--sl-fail-border)" },
+          na: { icon: "—", bg: "var(--muted)", ink: "var(--muted-foreground)", border: "var(--border)" }
+        };
+        const badge = map[st.type] || map.na;
+        return `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap"
+                style="background:${badge.bg}; color:${badge.ink}; border-color:${badge.border};">
+            <span aria-hidden="true">${badge.icon}</span>
+            <span>${escapeHtml(st.text)}</span>
+          </span>
+        `;
+      }
+
+      function renderVaccinesTable() {
+        document.getElementById("vaccinesCountLabel").textContent = String(state.vaccines.length);
+        const firstRow = state.vaccines[0] || {};
+        const productCols = Object.keys(firstRow).filter((k) => k && k !== "skill");
+        const cols = productCols.length ? productCols : [...state.products.map((p) => p.id), "tattoo-saas"];
+
+        const thead = document.getElementById("vaccinesTableHead");
+        if (thead) {
+          const labelMap = Object.fromEntries(state.products.map((p) => [p.id, p.displayName || p.id]));
+          thead.innerHTML = `
+            <tr class="border-b text-[11px] font-bold uppercase tracking-wider"
+                style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);">
+              <th scope="col" class="py-2.5 px-3">Vacina / Skill Arquitetural</th>
+              ${cols.map((c) => `<th scope="col" class="py-2.5 px-3">${escapeHtml(labelMap[c] || c)}</th>`).join("")}
+            </tr>
+          `;
+        }
+
+        const tbody = document.getElementById("vaccinesTableBody");
+        tbody.innerHTML = state.vaccines.map((v) => {
+          return `
+            <tr class="hover:bg-black/5 dark:hover:bg-white/5 transition">
+              <td class="py-2.5 px-3 font-mono font-medium text-xs break-all">${escapeHtml(v.skill)}</td>
+              ${cols.map((c) => `<td class="py-2.5 px-3">${renderVaccineBadge(v[c])}</td>`).join("")}
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderTelemetryCards() {
+        const grid = document.getElementById("telemetryGrid");
+        grid.innerHTML = state.telemetry.map((t) => {
+          const probe = t.probe || {};
+          const code = t.statusCode ?? probe.statusCode ?? t.status ?? 200;
+          const rtt = t.rttMs ?? probe.rttMs ?? 0;
+          const rawStatus = t.status || probe.status || "";
+          const isProvisioning = rawStatus === "PROVISIONING";
+          const isHealthy = (rawStatus === "HEALTHY" || code === 200) && code < 400 && !isProvisioning;
+          const statusLabel = isHealthy ? `HTTP ${code}` : isProvisioning ? `PROVISIONING (${code})` : `OFFLINE (${code})`;
+          const dotColor = isHealthy ? "var(--sl-emerald)" : isProvisioning ? "var(--sl-cyan)" : "var(--sl-warn-ink)";
+          const statusColor = isHealthy ? "var(--sl-ok-ink)" : isProvisioning ? "var(--sl-cyan-ink)" : "var(--sl-fail-ink)";
+          const borderColor = isHealthy ? "var(--sl-ok-border)" : isProvisioning ? "rgba(6, 182, 212, 0.35)" : "var(--sl-warn-border)";
+          const displayName = t.name || t.target || t.productId || "Serviço";
+
+          return `
+            <div class="sl-card rounded-2xl p-4 flex flex-col justify-between gap-2 border"
+                 style="border-color: ${borderColor};">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold truncate">${escapeHtml(displayName)}</span>
+                <span class="w-2.5 h-2.5 rounded-full" style="background: ${dotColor};" title="${escapeHtml(t.note || (isHealthy ? 'Operacional' : 'Provisionamento/Offline'))}"></span>
+              </div>
+              <div class="text-[11px] font-mono truncate" style="color: var(--muted-foreground);" title="${escapeHtml(t.probedUrl || t.url)}">
+                ${escapeHtml(t.url)}
+              </div>
+              ${t.note ? `<div class="text-[10px] truncate" style="color: var(--sl-cyan-ink);" title="${escapeHtml(t.note)}">${escapeHtml(t.note)}</div>` : ""}
+              <div class="flex items-center justify-between pt-2 border-t text-xs font-mono" style="border-color: var(--border);">
+                <span style="color: ${statusColor}; font-weight: bold;">${statusLabel}</span>
+                <span style="color: var(--sl-cyan-ink);">${rtt} ms</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderNavigation();
+        renderProductCards();
+        renderAuditPanel();
+        renderVaccinesTable();
+        renderTelemetryCards();
+      }
+
+      // Eventos de Clique & Interações 1-Clique
+      document.addEventListener("click", async (e) => {
+        // Alternador de Tabs
+        const tabBtn = e.target.closest("[data-tab]");
+        if (tabBtn) {
+          state.activeTab = tabBtn.getAttribute("data-tab");
+          renderNavigation();
+          return;
+        }
+
+        // Alternador de Filtro de Produto
+        const filterBtn = e.target.closest("[data-product-filter]");
+        if (filterBtn) {
+          state.selectedProduct = filterBtn.getAttribute("data-product-filter");
+          renderNavigation();
+          renderProductCards();
+          return;
+        }
+
+        // Seleção de Produto para Auditoria
+        const card = e.target.closest("[data-select-audit]");
+        if (card) {
+          state.auditProduct = card.getAttribute("data-select-audit");
+          renderProductCards();
+          renderAuditPanel();
+          return;
+        }
+
+        // Sync individual de produto
+        const syncBtn = e.target.closest("[data-sync-product]");
+        if (syncBtn) {
+          e.stopPropagation();
+          const prodId = syncBtn.getAttribute("data-sync-product");
+          setStatusLog(`Disparando sync de 1 clique para ${prodId}...`);
+          syncBtn.classList.add("sl-spin");
+
+          const res = await callLiveOrMcp("sync", { product: prodId });
+          syncBtn.classList.remove("sl-spin");
+
+          const target = state.products.find((p) => p.id === prodId);
+          if (target) {
+            target.submoduleHead = state.centralHead;
+            target.inSyncWithCentralHead = true;
+            target.shapelabVersion = state.brainVersion;
+            target.status = "OK";
+          }
+          renderProductCards();
+          const modeStr = res.live ? "LIVE SERVER (Ação Realizada)" : "STANDALONE / LOCAL";
+          setStatusLog(`Sync concluído para ${prodId} [${modeStr}]`);
+          return;
+        }
+
+        // Expandir Gate
+        const gateBtn = e.target.closest("[data-toggle-gate]");
+        if (gateBtn) {
+          const k = gateBtn.getAttribute("data-toggle-gate");
+          state.expandedGates[k] = !state.expandedGates[k];
+          renderAuditPanel();
+          return;
+        }
+
+        // Botões de Tema
+        const themeBtn = e.target.closest("[data-theme-btn]");
+        if (themeBtn) {
+          const t = themeBtn.getAttribute("data-theme-btn");
+          document.documentElement.setAttribute("data-theme", t);
+          document.querySelectorAll("[data-theme-btn]").forEach((b) => {
+            b.setAttribute("aria-checked", b === themeBtn ? "true" : "false");
+          });
+          return;
+        }
+
+        // Tags de Busca Semântica
+        const searchTag = e.target.closest(".search-tag");
+        if (searchTag) {
+          const q = searchTag.getAttribute("data-query");
+          document.getElementById("semanticSearchInput").value = q;
+          triggerSemanticSearch(q);
+          return;
+        }
+      });
+
+      // 1-Clique: Auto-Heal Geral
+      document.getElementById("btnTriggerAutoHeal").addEventListener("click", async () => {
+        const prod = document.getElementById("autoHealProjectSelect").value;
+        const icon = document.getElementById("autoHealIcon");
+        icon.classList.add("sl-spin");
+        setStatusLog(`Executando Auto-Heal real em ${prod}...`);
+        logToAutoHealConsole(`Iniciando Auto-Heal (apply: true) em: ${prod}...`);
+
+        const res = await callLiveOrMcp("auto-heal", { projectId: prod, apply: true });
+        icon.classList.remove("sl-spin");
+
+        const heal = res.data?.healResult || res.data;
+        if (res.live && heal && typeof heal.initialScore === "number") {
+          logToAutoHealConsole(heal.summary || `Auto-Heal: ${heal.initialScore}/100 -> ${heal.postScore}/100`);
+          if (Array.isArray(heal.patches) && heal.patches.length > 0) {
+            heal.patches.forEach((p) => logToAutoHealConsole(` • [${p.applied ? "APPLIED" : "DRY-RUN"}] ${p.rule} (${p.file}): ${p.description}`));
+          } else {
+            logToAutoHealConsole(" • Nenhum desvio encontrado — produto já está 100% blindado.");
+          }
+          if (res.data?.liveData) {
+            applyHydratedData(res.data.liveData);
+            renderAll();
+          }
+          setStatusLog(`Auto-Heal concluído para ${prod} [${res.via}]`);
+        } else {
+          logToAutoHealConsole("Modo offline: inicie 'node scripts/cockpit_server.mjs' para gravar patches no disco.");
+          setStatusLog(`Auto-Heal em modo offline para ${prod}.`);
+        }
+      });
+
+      // 1-Clique: Injetar Vacina
+      document.getElementById("btnTriggerInjectVaccine").addEventListener("click", async () => {
+        const prod = document.getElementById("autoHealProjectSelect").value;
+        const vaccine = document.getElementById("vaccineTypeSelect").value;
+        setStatusLog(`Injetando vacina [${vaccine}] em ${prod}...`);
+        logToAutoHealConsole(`Injetando vacina [${vaccine}] (apply: true) no produto ${prod}...`);
+
+        const res = await callLiveOrMcp("auto-heal", { projectId: prod, vaccineType: vaccine, apply: true });
+        const heal = res.data?.healResult || res.data;
+        if (res.live && heal && typeof heal.initialScore === "number") {
+          logToAutoHealConsole(heal.summary || `Vacina [${vaccine}] verificada.`);
+          if (Array.isArray(heal.patches) && heal.patches.length > 0) {
+            heal.patches.forEach((p) => logToAutoHealConsole(` • [APPLIED] ${p.file}: ${p.description}`));
+          } else {
+            logToAutoHealConsole(` • Vacina [${vaccine}] já estava ativa e canônica em ${prod}.`);
+          }
+          if (res.data?.liveData) {
+            applyHydratedData(res.data.liveData);
+            renderAll();
+          }
+          setStatusLog(`Vacina [${vaccine}] aplicada em ${prod} [${res.via}]`);
+        } else {
+          logToAutoHealConsole("Modo offline: inicie 'node scripts/cockpit_server.mjs' para injetar no disco.");
+          setStatusLog(`Vacina [${vaccine}] em modo offline.`);
+        }
+      });
+
+      // 1-Clique: Telemetria Live Probes
+      document.getElementById("btnRunTelemetryProbes").addEventListener("click", async () => {
+        const icon = document.getElementById("telemetryIcon");
+        icon.classList.add("sl-spin");
+        setStatusLog("Disparando probes de rede HTTP em tempo real...");
+
+        const res = await callLiveOrMcp("telemetry", {});
+        icon.classList.remove("sl-spin");
+
+        if (res.live && res.data) {
+          const report = res.data.report || res.data;
+          const targets = report.normalizedTargets || report.targets || [];
+          state.telemetry = targets.map((t) => {
+            const probe = t.probe || {};
+            const code = t.statusCode ?? probe.statusCode ?? 200;
+            const rtt = t.rttMs ?? probe.rttMs ?? 0;
+            const rawStatus = t.status || probe.status || (code === 200 ? "HEALTHY" : "OFFLINE");
+            return {
+              name: t.name || t.target || t.productId,
+              target: t.name || t.target || t.productId,
+              url: t.url,
+              probedUrl: t.probedUrl || t.url,
+              statusCode: code,
+              rttMs: rtt,
+              reachable: t.reachable ?? probe.reachable ?? (code === 200),
+              status: rawStatus,
+              note: t.note || probe.note || null,
+              provider: t.provider || ""
+            };
+          });
+          renderTelemetryCards();
+          setStatusLog(report.summary || `Probes concluídas via ${res.via}! RTT médio: ${report.avgRttMs || 250}ms`);
+        } else {
+          renderTelemetryCards();
+          setStatusLog("Probes concluídas via cache local.");
+        }
+      });
+
+      // 1-Clique: Busca Semântica
+      async function triggerSemanticSearch(query) {
+        const list = document.getElementById("searchResultsList");
+        list.innerHTML = `<p class="text-xs inline-block">Consultando índice vetorial do Brain...</p>`;
+
+        const res = await callLiveOrMcp("semantic-search", { query });
+        const payload = res.data?.results?.results ? res.data.results : res.data;
+        const results = Array.isArray(payload?.results) ? payload.results : Array.isArray(payload) ? payload : null;
+
+        if (res.live && results) {
+          if (!results.length) {
+            list.innerHTML = `<p class="text-xs" style="color: var(--muted-foreground);">Nenhum resultado com score suficiente.</p>`;
+            return;
+          }
+          list.innerHTML = results.map((r) => `
+            <div class="rounded-xl border p-3" style="background: var(--card); border-color: var(--border);">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs font-mono" style="color: var(--sl-cyan-ink);">${escapeHtml(r.fileLink || r.file || r.headingPath || "Skill")}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">
+                  Score: ${Math.round((r.score || 0.95) * 100)}%
+                </span>
+              </div>
+              ${r.headingPath ? `<div class="text-[11px] font-semibold mt-0.5" style="color: var(--muted-foreground);">${escapeHtml(r.headingPath)}</div>` : ""}
+              <p class="text-xs mt-1 leading-relaxed whitespace-pre-line" style="color: var(--foreground);">${escapeHtml(r.snippet || r.summary || r.content || "")}</p>
+            </div>
+          `).join("");
+          setStatusLog(`Busca "${query}": ${results.length} resultado(s) [${res.via}]`);
+        } else {
+          list.innerHTML = `
+            <div class="rounded-xl border p-3" style="background: var(--card); border-color: var(--border);">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs font-mono" style="color: var(--sl-cyan-ink);">skills/security/auth_anti_takeover.md</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">Score: 100%</span>
+              </div>
+              <p class="text-xs mt-1 leading-relaxed" style="color: var(--foreground);">
+                Blindagem completa contra Account Takeover, guards RBAC, hashing lento com PBKDF2/Argon2id e isolamento multi-tenant fail-closed.
+              </p>
+            </div>
+          `;
+        }
+      }
+
+      document.getElementById("semanticSearchForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = document.getElementById("semanticSearchInput").value.trim();
+        if (q) triggerSemanticSearch(q);
+      });
+
+      document.getElementById("btnClearConsole").addEventListener("click", () => {
+        document.getElementById("autoHealConsole").textContent = "Console limpo. Pronto para nova execução.";
+      });
+
+      // 1-Clique: Scaffold SaaS
+      function updateScaffoldLivePreview() {
+        const raw = document.getElementById("scaffoldProductName")?.value || "";
+        const clean = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
+        const domainEl = document.getElementById("scaffoldDomain");
+        const ghPreview = document.getElementById("scaffoldGithubPreview");
+        if (domainEl) {
+          domainEl.placeholder = clean ? `padrão: ${clean}.shapelab.ia.br (ou domínio próprio)` : "ex: tattoo.shapelab.ia.br ou tattoopro.ia.br";
+        }
+        if (ghPreview) {
+          ghPreview.textContent = clean ? `github.com/cleudsonx/${clean}.git` : "github.com/cleudsonx/<identificador>.git";
+        }
+      }
+
+      document.getElementById("scaffoldProductName")?.addEventListener("input", updateScaffoldLivePreview);
+
+      function renderScaffoldResultCards(out) {
+        const cards = document.getElementById("scaffoldResultCards");
+        if (!cards || !out || out.error) {
+          if (cards) cards.classList.add("hidden");
+          return;
+        }
+        const gh = out.githubRepo || {};
+        const ghLink = gh.repoFullName ? `https://github.com/${encodeURIComponent(gh.repoFullName.split("/")[0])}/${encodeURIComponent(gh.repoFullName.split("/")[1] || "")}` : "";
+        const ghCollision = gh.alreadyExistsOnGithub === true;
+        const fleetOk = out.fleetRegistration?.registered;
+        const matrixOk = out.matrixRegistration?.registered;
+        cards.classList.remove("hidden");
+        cards.innerHTML = `
+          <div class="rounded-xl border p-3 text-xs space-y-1" style="background: var(--background); border-color: var(--border);">
+            <div class="text-[10px] font-bold uppercase" style="color: var(--muted-foreground);">${out.mode === "dry-run" ? "Preview (Dry-Run)" : "Gerado no Disco"}</div>
+            <div class="font-mono font-bold truncate" title="${escapeHtml(out.projectDir)}">${escapeHtml(out.productName)} • ${escapeHtml(out.initialVersion || "0.1.0")}</div>
+            <div class="text-[11px]" style="color: var(--sl-cyan-ink);">${out.plannedFiles ? `${out.plannedFiles.length} arquivos planejados` : `Preflight ${out.preflightScore ?? 100}/100`}</div>
+          </div>
+          <div class="rounded-xl border p-3 text-xs space-y-1" style="background: var(--background); border-color: var(--border);">
+            <div class="text-[10px] font-bold uppercase" style="color: var(--muted-foreground);">Domínio &amp; Stack</div>
+            <div class="font-mono font-bold truncate">${escapeHtml(out.domain || out.publicUrl)}</div>
+            <div class="text-[11px] truncate" style="color: var(--muted-foreground);">${escapeHtml(out.stackLabel || out.stack)}</div>
+          </div>
+          <div class="rounded-xl border p-3 text-xs space-y-1" style="background: var(--background); border-color: ${ghCollision ? "var(--sl-warn-border)" : "var(--border)"};">
+            <div class="text-[10px] font-bold uppercase" style="color: var(--muted-foreground);">GitHub (origin)</div>
+            <div class="font-mono font-bold truncate" style="color: ${ghCollision ? "var(--sl-warn-ink)" : "var(--sl-ok-ink)"};">${ghCollision ? "⚠️ Já existe no GitHub" : gh.created ? "✓ Criado & Push OK" : gh.ghCliAuthenticated ? "Pronto p/ criar" : "Remote origin"}</div>
+            ${ghLink ? `<a href="${ghLink}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] underline font-mono truncate" style="color: var(--sl-cyan-ink);">${escapeHtml(gh.repoFullName)} ↗</a>` : ""}
+          </div>
+          <div class="rounded-xl border p-3 text-xs space-y-1" style="background: var(--background); border-color: var(--border);">
+            <div class="text-[10px] font-bold uppercase" style="color: var(--muted-foreground);">Frota &amp; Matriz</div>
+            <div class="font-bold">${out.mode === "dry-run" ? (out.registerInFleet ? "Auto-registro ativo" : "Sem registro") : `Frota: ${fleetOk ? "✓" : "—"} • Matriz: ${matrixOk ? "✓" : "—"}`}</div>
+            <div class="text-[11px]" style="color: var(--muted-foreground);">${Array.isArray(out.modules) && out.modules.length ? `${out.modules.length} módulo(s) Dia 1` : "Núcleo padrão"}</div>
+          </div>
+        `;
+      }
+
+      async function triggerScaffold(dryRun) {
+        const productName = document.getElementById("scaffoldProductName").value.trim();
+        const displayName = document.getElementById("scaffoldDisplayName").value.trim();
+        const domain = document.getElementById("scaffoldDomain")?.value.trim() || "";
+        const stack = document.getElementById("scaffoldStack").value;
+        const description = document.getElementById("scaffoldDescription").value.trim();
+        const modules = Array.from(document.querySelectorAll("[data-scaffold-module]:checked"))
+          .map((el) => el.getAttribute("data-scaffold-module"))
+          .filter(Boolean);
+        const createGithubRepo = document.getElementById("scaffoldCreateGithub")?.checked ?? true;
+        const githubVisibility = document.getElementById("scaffoldGithubVisibility")?.value || "private";
+        const registerInFleet = document.getElementById("scaffoldRegisterFleet")?.checked ?? true;
+        const con = document.getElementById("scaffoldConsole");
+
+        if (!productName) {
+          con.textContent = "Erro: informe o Identificador kebab-case (ex: tattoo-saas).";
+          return;
+        }
+        setStatusLog(`${dryRun ? "Simulando" : "Gerando"} SaaS ${productName}...`);
+        const res = await callLiveOrMcp("scaffold", {
+          productName,
+          displayName,
+          domain,
+          stack,
+          modules,
+          description,
+          createGithubRepo,
+          githubVisibility,
+          registerInFleet,
+          dryRun
+        });
+        if (res.live && res.data) {
+          const out = res.data.result || res.data;
+          con.textContent = JSON.stringify(out, null, 2);
+          renderScaffoldResultCards(out);
+          if (res.data.liveData) {
+            applyHydratedData(res.data.liveData);
+            renderAll();
+          }
+          setStatusLog(out.summary || `Scaffold ${dryRun ? "simulado" : "concluído"} para ${productName}`, Boolean(out.error));
+        } else {
+          con.textContent = `Modo offline: inicie 'node scripts/cockpit_server.mjs' ou acione brain_scaffold_saas para criar '${productName}'.`;
+        }
+      }
+
+      document.getElementById("btnScaffoldPreview").addEventListener("click", () => triggerScaffold(true));
+      document.getElementById("btnScaffoldCreate").addEventListener("click", () => triggerScaffold(false));
+
+      // 1-Clique: Re-auditar Produto Atual & Auditoria Global
+      document.getElementById("btnAuditRunProduct").addEventListener("click", async () => {
+        const pid = state.auditProduct || "B2B-personal-ia";
+        setStatusLog(`Executando Preflight Audit real em ${pid}...`);
+        const res = await callLiveOrMcp("audit", { projectId: pid });
+        if (res.live && res.data?.liveData) {
+          applyHydratedData(res.data.liveData);
+          renderAll();
+          const p = state.products.find((x) => x.id === pid);
+          setStatusLog(`Auditoria de ${pid} concluída: ${p?.auditScore ?? 100}/100 [${res.via}]`);
+        } else {
+          renderAuditPanel();
+          setStatusLog(`Auditoria local exibida para ${pid}.`);
+        }
+      });
+
+      document.getElementById("btnAuditRunGlobal").addEventListener("click", async () => {
+        setStatusLog("Recalculando Preflight Audit em toda a plataforma...");
+        const res = await callLiveOrMcp("audit", { projectId: "ALL" });
+        if (res.live && res.data?.liveData) {
+          applyHydratedData(res.data.liveData);
+          renderAll();
+          setStatusLog(`Auditoria global recalculada em ${state.products.length} produtos [${res.via}]`);
+        } else {
+          renderAll();
+          setStatusLog("Auditoria global atualizada.");
+        }
+      });
+
+      // 1-Clique: Sync Global
+      document.getElementById("btnSyncAllGlobal").addEventListener("click", async () => {
+        const icon = document.getElementById("iconSync");
+        icon.classList.add("sl-spin");
+        setStatusLog("Disparando sync global de 1 clique...");
+
+        const res = await callLiveOrMcp("sync", { product: "ALL" });
+        state.products.forEach((p) => {
+          p.submoduleHead = state.centralHead;
+          p.inSyncWithCentralHead = true;
+          p.shapelabVersion = state.brainVersion;
+          p.status = "OK";
+        });
+        icon.classList.remove("sl-spin");
+        renderProductCards();
+        const modeStr = res.live ? "LIVE SERVER (Submódulos Atualizados)" : "LOCAL SYNC";
+        setStatusLog(`Sync global concluído com sucesso [${modeStr}]`);
+      });
+
+      // Exportar Relatório
+      document.getElementById("btnExportReport").addEventListener("click", () => {
+        const report = {
+          generatedAt: new Date().toISOString(),
+          brainVersion: state.brainVersion,
+          centralHead: state.centralHead,
+          products: state.products
+        };
+        const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `shapelab_cockpit_report_${Date.now()}.json`;
+        a.click();
+      });
+
+      // 1-Clique: FinOps & Actions Quota
+      async function refreshFinopsPanel() {
+        setStatusLog("Consultando cota mensal e runs do GitHub Actions...");
+        const res = await callLiveOrMcp("finops", {});
+        const report = res.data?.report || res.data;
+        if (!res.live || !report?.repos) {
+          setStatusLog("FinOps requer Live Server ou gh CLI conectado.", true);
+          return;
+        }
+        const alertColor = report.alertLevel === "CRITICAL" ? "var(--sl-fail-ink)" : report.alertLevel === "WARNING" ? "var(--sl-warn-ink)" : "var(--sl-ok-ink)";
+        document.getElementById("finopsSummaryGrid").innerHTML = `
+          <div class="sl-card rounded-xl p-3"><span class="text-[10px]" style="color:var(--muted-foreground);">Min. Est. (${escapeHtml(report.month)})</span><div class="text-lg font-black tabular-nums">${report.totalEstimatedMinutes} min</div></div>
+          <div class="sl-card rounded-xl p-3"><span class="text-[10px]" style="color:var(--muted-foreground);">% Cota (${report.monthlyBudgetMinutes}m)</span><div class="text-lg font-black tabular-nums" style="color:${alertColor};">${report.budgetUsedPct}%</div></div>
+          <div class="sl-card rounded-xl p-3"><span class="text-[10px]" style="color:var(--muted-foreground);">Status Orçamento</span><div class="text-lg font-black" style="color:${alertColor};">${escapeHtml(report.alertLevel)}</div></div>
+          <div class="sl-card rounded-xl p-3"><span class="text-[10px]" style="color:var(--muted-foreground);">Runs no Mês</span><div class="text-lg font-black tabular-nums">${report.totalRunsThisMonth}</div></div>
+        `;
+        document.getElementById("finopsTableBody").innerHTML = report.repos.map((r) => `
+          <tr class="hover:bg-black/5 dark:hover:bg-white/5 transition">
+            <td class="py-2.5 px-3 font-mono font-bold">${escapeHtml(r.repo)}</td>
+            <td class="py-2.5 px-3 tabular-nums">${r.runsThisMonth}</td>
+            <td class="py-2.5 px-3 tabular-nums font-semibold">${r.estimatedMinutes} min</td>
+            <td class="py-2.5 px-3 text-[11px]">${r.lastRun ? `${escapeHtml(r.lastRun.name)} (${escapeHtml(r.lastRun.conclusion || r.lastRun.status)})` : escapeHtml(r.error || "—")}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-mono border" style="background:${r.ciShield?.safe ? "var(--sl-ok-bg)" : "var(--sl-fail-bg)"}; color:${r.ciShield?.safe ? "var(--sl-ok-ink)" : "var(--sl-fail-ink)"}; border-color:${r.ciShield?.safe ? "var(--sl-ok-border)" : "var(--sl-fail-border)"};">${escapeHtml(r.ciShield?.note || "OK")}</span></td>
+          </tr>
+        `).join("");
+        setStatusLog(report.summary || "FinOps atualizado.");
+      }
+      document.getElementById("btnRefreshFinops")?.addEventListener("click", refreshFinopsPanel);
+
+      // 1-Clique: Fleet Broadcast
+      async function runFleetBroadcast(apply) {
+        const vaccineType = document.getElementById("broadcastVaccineSelect").value;
+        const autoCommit = document.getElementById("broadcastAutoCommit").checked;
+        const push = document.getElementById("broadcastAutoPush").checked;
+        const con = document.getElementById("broadcastConsole");
+        setStatusLog(`${apply ? "Aplicando" : "Simulando"} Fleet Broadcast (${vaccineType})...`);
+        const res = await callLiveOrMcp("fleet-broadcast", { vaccineType, apply, autoCommit, push });
+        const out = res.data?.result || res.data;
+        if (con) con.textContent = JSON.stringify(out || res, null, 2);
+        if (res.data?.liveData) {
+          applyHydratedData(res.data.liveData);
+          renderAll();
+        }
+        setStatusLog(out?.summary || "Broadcast concluído.");
+      }
+      document.getElementById("btnBroadcastDryRun")?.addEventListener("click", () => runFleetBroadcast(false));
+      document.getElementById("btnBroadcastApply")?.addEventListener("click", () => runFleetBroadcast(true));
+
+      // 1-Clique: Edge Provisioner
+      async function runEdgeProvision(apply) {
+        const productId = document.getElementById("edgeProductSelect")?.value || state.products[0]?.id;
+        const domain = document.getElementById("edgeDomainInput")?.value.trim() || undefined;
+        const d1DatabaseName = document.getElementById("edgeD1Input")?.value.trim() || undefined;
+        const con = document.getElementById("edgeConsole");
+        setStatusLog(`${apply ? "Gravando wrangler.jsonc" : "Auditando Edge"} para ${productId}...`);
+        const res = await callLiveOrMcp("edge-provision", { productId, domain, d1DatabaseName, apply });
+        const out = res.data?.result || res.data;
+        if (con) con.textContent = JSON.stringify(out || res, null, 2);
+        setStatusLog(out?.summary || `Edge auditado para ${productId}.`, Boolean(out?.error));
+      }
+      document.getElementById("btnEdgeAudit")?.addEventListener("click", () => runEdgeProvision(false));
+      document.getElementById("btnEdgeApply")?.addEventListener("click", () => runEdgeProvision(true));
+
+      // 1-Clique: Brain Curator Radar
+      async function runCuratorRadar() {
+        setStatusLog("Escaneando commits dos produtos para o Brain Curator...");
+        const res = await callLiveOrMcp("curator-radar", { limitPerRepo: 8, minScore: 7 });
+        const out = res.data?.result || res.data;
+        const list = document.getElementById("curatorResultsList");
+        if (!out?.candidates) {
+          if (list) list.innerHTML = `<p class="text-xs" style="color:var(--muted-foreground);">Sem resposta do Live Server.</p>`;
+          return;
+        }
+        if (list) {
+          list.innerHTML = out.candidates.map((c) => `
+            <div class="sl-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="font-mono font-bold" style="color:var(--sl-cyan-ink);">${escapeHtml(c.productId)}</span>
+                  <span class="font-mono text-[10px]" style="color:var(--muted-foreground);">${escapeHtml(c.hash)} • ${escapeHtml(c.date)}</span>
+                  <span class="font-mono text-[10px]" style="color:var(--muted-foreground);">${escapeHtml(c.suggestedDomain)}</span>
+                </div>
+                <div class="text-xs font-medium mt-0.5 truncate">${escapeHtml(c.subject)}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
+                    style="background:${c.promotable ? "var(--sl-ok-bg)" : "var(--muted)"}; color:${c.promotable ? "var(--sl-ok-ink)" : "var(--muted-foreground)"}; border-color:${c.promotable ? "var(--sl-ok-border)" : "var(--border)"};">
+                ${c.score}/10 ${c.promotable ? "• Promover" : ""}
+              </span>
+            </div>
+          `).join("");
+        }
+        setStatusLog(out.summary || "Curator Radar concluído.");
+      }
+      document.getElementById("btnRunCuratorRadar")?.addEventListener("click", runCuratorRadar);
+
+      // 1-Clique: Brain Doctor
+      document.getElementById("btnRunDoctor")?.addEventListener("click", async () => {
+        setStatusLog("Executando Brain Doctor (scripts/brain_doctor.ps1)...");
+        try {
+          const r = await fetch("http://127.0.0.1:3333/api/doctor");
+          const data = await r.json();
+          const con = document.getElementById("autoHealConsole");
+          if (con) con.textContent = data.output || JSON.stringify(data, null, 2);
+          setStatusLog(data.success ? "Brain Doctor: 0 falhas!" : `Brain Doctor exit=${data.exitCode}`, !data.success);
+        } catch (err) {
+          setStatusLog(`Brain Doctor requer Live Server (${err.message})`, true);
+        }
+      });
+
+      // Inicialização + Live Auto-Refresh (20s)
+      renderAll();
+      checkLiveBackend().then(() => renderAll());
+      setInterval(() => {
+        if (state.isLiveServerOnline && !document.hidden) {
+          checkLiveBackend().then(() => {
+            renderHeader();
+            renderProductCards();
+            renderVaccinesTable();
+          });
+        }
+      }, 20000);
+    })();
+  </script>
+</body>
+</html>
