@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.2] - 2026-12-03
+### Adicionado & Documentado (`LL-018` e `LL-019`)
+- **Lição Aprendida `LL-018` (`memory/LESSONS_LEARNED.md`):** Blindagem de cutovers Cloud Run + Hosting contra reversões silenciosas por fallbacks de GitHub Repository Variables (`vars.*`) e mascaramento de IAM/APIs ausentes por `continue-on-error: true`.
+- **Lição Aprendida `LL-019` (`memory/LESSONS_LEARNED.md`):** Diagnóstico, recuperação sem perda de histórico e prevenção contra desidratação de `.git/objects/pack/*.pack` pelo OneDrive Files On-Demand no Windows (`fatal: unable to read tree entries HEAD`).
+
 ## [2.20.1] - 2026-12-02
 ### Adicionado
 - **`LL-017` (`memory/LESSONS_LEARNED.md`):** Registro de *fail-closed* AES-GCM + *burn-after-reading* para API keys provisionadas no checkout e liquidação financeira CAS em SQLite/D1 via `DB.batch`.
