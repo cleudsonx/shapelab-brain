@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.3] - 2026-12-07
+### Adicionado (`oraculo-virtual` + `LL-020`)
+- **Novo Produto na Frota ShapeLab (`memory/PRODUCT_MATRIX.md` & `memory/fleet_targets.json`):** Onboarding oficial do **Oráculo Virtual** (`oraculo-virtual` em `https://oraculo.shapelab.ia.br`, Cloudflare Workers + Cloud Run + Supabase).
+- **Lição Aprendida `LL-020` (`memory/LESSONS_LEARNED.md`):** Arquitetura RAG FinOps de 4 camadas (Clone 0-Token por `file_hash`, OCR Flash-Lite em micro-lotes com escalonamento automático, Cache TTL LRU + fastpath heurístico e Decision Gate compacto).
+
 ## [2.20.2] - 2026-12-03
 ### Adicionado & Documentado (`LL-018` e `LL-019`)
 - **Lição Aprendida `LL-018` (`memory/LESSONS_LEARNED.md`):** Blindagem de cutovers Cloud Run + Hosting contra reversões silenciosas por fallbacks de GitHub Repository Variables (`vars.*`) e mascaramento de IAM/APIs ausentes por `continue-on-error: true`.

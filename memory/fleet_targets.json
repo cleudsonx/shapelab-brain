@@ -53,6 +53,15 @@
       "healthEndpoint": "https://sind.shapelab.ia.br",
       "provider": "Flutter Web + Cloudflare Workers + D1 + R2",
       "stage": "provisioning"
+    },
+    {
+      "productId": "oraculo-virtual",
+      "name": "Oráculo Virtual (Memória Canônica IA)",
+      "url": "https://oraculo.shapelab.ia.br",
+      "fallbackUrl": "https://raw.githubusercontent.com/cleudsonx/oraculo-virtual/main/package.json",
+      "healthEndpoint": "https://acervo-api-orchestrator-oac33wychq-rj.a.run.app/v1/settings/public",
+      "provider": "Cloudflare Workers + Cloud Run + Supabase",
+      "stage": "production"
     }
   ]
 }
