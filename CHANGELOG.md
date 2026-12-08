@@ -2,6 +2,12 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.4] - 2026-12-08
+### Adicionado & Atualizado (`LL-021` + `PRODUCT_MATRIX`)
+- **Lição Aprendida `LL-021` (`memory/LESSONS_LEARNED.md`):** Contorno custo zero para `501 UNIMPLEMENTED` de `gcloud beta run domain-mappings create` em `southamerica-east1` usando Cloudflare Worker Reverse Proxy (`custom_domain: true`, remoção de `host` para SNI nativo e preservação de body bruto HMAC + `x-forwarded-*`).
+- **Adendo em Skill (`skills/devops/cloud_run_stateless_cutover.md`):** Documentada a restrição `501 UNIMPLEMENTED` em São Paulo e o padrão com Cloudflare Worker Proxy como alternativa ao Cloud Load Balancer.
+- **Matriz de Produtos (`memory/PRODUCT_MATRIX.md`):** Atualizado `B2B-personal-ia` para `✅` em `cloud_run_stateless_cutover.md` e deploy principal em Cloud Run (`southamerica-east1`).
+
 ## [2.20.3] - 2026-12-07
 ### Adicionado (`oraculo-virtual` + `LL-020`)
 - **Novo Produto na Frota ShapeLab (`memory/PRODUCT_MATRIX.md` & `memory/fleet_targets.json`):** Onboarding oficial do **Oráculo Virtual** (`oraculo-virtual` em `https://oraculo.shapelab.ia.br`, Cloudflare Workers + Cloud Run + Supabase).
