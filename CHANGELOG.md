@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.5] - 2026-12-08
+### Adicionado (`LL-022`)
+- **Lição Aprendida `LL-022` (`memory/LESSONS_LEARNED.md`):** Padrão serverless *fail-closed* para ingestão pesada (Cloud Tasks REST `dispatchDeadline=1800s` -> Cloud Run Worker dedicado com `X-Worker-Secret` HMAC) combinado a OCR paralelo em lotes (`8 págs x 2 workers`) com heartbeat e checkpoint retomável em JSONB.
+
 ## [2.20.4] - 2026-12-08
 ### Adicionado & Atualizado (`LL-021` + `PRODUCT_MATRIX`)
 - **Lição Aprendida `LL-021` (`memory/LESSONS_LEARNED.md`):** Contorno custo zero para `501 UNIMPLEMENTED` de `gcloud beta run domain-mappings create` em `southamerica-east1` usando Cloudflare Worker Reverse Proxy (`custom_domain: true`, remoção de `host` para SNI nativo e preservação de body bruto HMAC + `x-forwarded-*`).
