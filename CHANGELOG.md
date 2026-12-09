@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.7] - 2026-12-09
+### Adicionado & Atualizado (`LL-024` + `PRODUCT_MATRIX`)
+- **Lição Aprendida `LL-024` (`memory/LESSONS_LEARNED.md`):** Migração `client.aio.*` + singleton por `(loop, api_key)` sem vazar BYOK, liberação da sessão SQLAlchemy antes de streaming SSE e desacoplamento condicional de `pg_trgm` + `= ANY(uuid[])` em consultas híbridas Postgres/pgvector.
+- **Matriz de Produtos (`memory/PRODUCT_MATRIX.md`):** Sincronizada versão do `oraculo-virtual` para `v2.20.7`.
+
 ## [2.20.6] - 2026-12-08
 ### Adicionado & Atualizado (`LL-023` + `PRODUCT_MATRIX`)
 - **Lição Aprendida `LL-023` (`memory/LESSONS_LEARNED.md`):** Eliminação de *Head-of-Line Blocking* em filas Cloud Tasks + Cloud Run via ordenação *leves primeiro*, auto-fatiamento em lotes de 64 páginas com self-chaining e `task_id` determinístico (HTTP `409` idempotente), além de mitigação de travas `idle in transaction` deixadas por rollouts no Postgres/Supabase.
