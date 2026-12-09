@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.6] - 2026-12-08
+### Adicionado & Atualizado (`LL-023` + `PRODUCT_MATRIX`)
+- **Lição Aprendida `LL-023` (`memory/LESSONS_LEARNED.md`):** Eliminação de *Head-of-Line Blocking* em filas Cloud Tasks + Cloud Run via ordenação *leves primeiro*, auto-fatiamento em lotes de 64 páginas com self-chaining e `task_id` determinístico (HTTP `409` idempotente), além de mitigação de travas `idle in transaction` deixadas por rollouts no Postgres/Supabase.
+- **Matriz de Produtos (`memory/PRODUCT_MATRIX.md`):** Sincronizada versão do `oraculo-virtual` para `v2.20.6`.
+
 ## [2.20.5] - 2026-12-08
 ### Adicionado (`LL-022`)
 - **Lição Aprendida `LL-022` (`memory/LESSONS_LEARNED.md`):** Padrão serverless *fail-closed* para ingestão pesada (Cloud Tasks REST `dispatchDeadline=1800s` -> Cloud Run Worker dedicado com `X-Worker-Secret` HMAC) combinado a OCR paralelo em lotes (`8 págs x 2 workers`) com heartbeat e checkpoint retomável em JSONB.

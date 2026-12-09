@@ -11,7 +11,7 @@ Esta matriz acompanha em tempo real quais capacidades do `shapelab-brain` já es
 | **Mecanic Lab** | `mecanic-saas` | `v2.19.1` | `brain_sync.ps1` + `ci_preflight.yml` | Flutter Web + Cloudflare Workers + D1 |
 | **Sind Shape** | `sindico-saas` | `v2.19.2` | `brain_sync.ps1` + `ci_preflight.yml` | Flutter Web + Cloudflare Workers + D1 + R2 |
 | **Pet Loop** | `petloop-saas` | `v2.19.2` | `brain_sync.ps1` + `ci_preflight.yml` | Next.js 15 + Fastify + Supabase + R2 |
-| **Oráculo Virtual** | `oraculo-virtual` | `v2.20.3` | `brain_sync.ps1` | Cloudflare Workers + Cloud Run + Supabase |
+| **Oráculo Virtual** | `oraculo-virtual` | `v2.20.6` | `brain_sync.ps1` | Cloudflare Workers + Cloud Run + Supabase |
 | **Tattoo SaaS** | `tattoo-saas` *(Planejado)* | — | Via scaffolding inicial | A definir |
 
 ---
