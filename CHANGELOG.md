@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.8] - 2026-12-09
+### Adicionado & Atualizado (`LL-025` + `PRODUCT_MATRIX`)
+- **Lição Aprendida `LL-025` (`memory/LESSONS_LEARNED.md`):** Proteção *fail-fast* contra espera silenciosa de `Retry-After` em `HTTP 429` no `google-genai` v3 via `http_options={"retry_options": {"attempts": 1}}` + `asyncio.wait_for` na abertura de stream SSE.
+- **Matriz de Produtos (`memory/PRODUCT_MATRIX.md`):** Sincronizada versão do `oraculo-virtual` para `v2.20.8`.
+
 ## [2.20.7] - 2026-12-09
 ### Adicionado & Atualizado (`LL-024` + `PRODUCT_MATRIX`)
 - **Lição Aprendida `LL-024` (`memory/LESSONS_LEARNED.md`):** Migração `client.aio.*` + singleton por `(loop, api_key)` sem vazar BYOK, liberação da sessão SQLAlchemy antes de streaming SSE e desacoplamento condicional de `pg_trgm` + `= ANY(uuid[])` em consultas híbridas Postgres/pgvector.
