@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.10] - 2026-12-15
+### Adicionado & Atualizado (`LL-027` + `asaas_split.md`)
+- **Lição Aprendida `LL-027` (`memory/LESSONS_LEARNED.md`):** Compliance Apple/Google Play (exclusão in-app com anonimização LGPD de PII preservando Ledger WORM BCB 4893, Store-Safe nativo e `usesCleartextTraffic="false"`), consolidação estrita de RLS (`1` política por `(tabela, role, cmd)`, `(SELECT auth.*())` e isolamento `TO service_role`) e camada distribuída Redis + fallback gracioso em memória.
+- **Adendo em Skill (`skills/payments/asaas_split.md`):** Gotchas de produção cobrindo `split_applied_on_gateway` anti-double-credit, hidratação do último hash WORM no `lifespan` e saques `pending_payout` *fail-closed* sob teto diário.
+
 ## [2.20.9] - 2026-12-09
 ### Adicionado & Atualizado (`LL-026` + `PRODUCT_MATRIX`)
 - **Lição Aprendida `LL-026` (`memory/LESSONS_LEARNED.md`):** Proteção contra unmount de Workspace em `refreshMe()` silencioso (`loading && !me`), remoção de boilerplate instrucional no `websearch_to_tsquery` e janela centrada na evidência para o Decision Gate em chunks densos.

@@ -24,6 +24,9 @@ Padronizar cobranças (Pix e Cartão), Split de Pagamentos assinado (JWS), muta�
 - **Comparação de Token do Webhook:** Use `hmac.compare_digest` para validar o header `asaas-access-token`, nunca `==` simples.
 - **Anti-Double-Spend (Race Condition):** Webhooks simultâneos ou cliques duplos de saque podem creditar/debitar duas vezes. Sempre adquira lock pessimista (`SELECT ... FOR UPDATE`) na linha da carteira/fatura e registre `event_id` com `INSERT ... ON CONFLICT DO NOTHING` dentro da mesma transação.
 - **Integridade do Split (JWS):** Nunca confie em percentuais de split enviados pelo frontend sem validar a assinatura HMAC/JWS gerada pelo backend.
+- **Anti-Double-Credit (Split Gateway vs. Wallet):** Persista `split_applied_on_gateway` na fatura; se o gateway rejeitar o split em produção, falhe fechado, e na conciliação jamais credite saldo sacável na carteira interna quando `split_applied_on_gateway=True`.
+- **Hidratação WORM em Containers Stateless:** Chame `load_last_hash_from_db()` no hook de startup (`lifespan`) da API para impedir reinicialização da cadeia SHA-256 em `GENESIS` após deploys ou restarts.
+- **Saque Fail-Closed (`pending_payout`):** Inicie solicitações de saque sempre como `pending_payout` sob teto diário configurável, falhe fechado se a RPC atômica indisponibilizar em produção e promova para concluído apenas após `transfer_id` confirmado no gateway (`/transfers`).
 - **Precisão Monetária:** Converta e valide valores internamente em centavos (`amount_cents: int`) ou `Decimal`, convertendo para `float(Decimal(amount_cents) / 100)` apenas na serialização do payload para o Asaas.
 
 ## 4. Implementação Agnóstica (Boilerplate Blindado)
