@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.13] - 2026-12-16
+### Adicionado (`LL-031`)
+- **Lição Aprendida `LL-031` (`memory/LESSONS_LEARNED.md`):** Padronização de baixa latência *end-to-end*: JWKS não-bloqueante (`asyncio.to_thread`), pool `httpx.AsyncClient` mock-safe, cache curto de auth (`15s`) com invalidação explícita, `GZipMiddleware`, split `ETag 304` (`no-cache, must-revalidate` em bundles JS/fontes vs `no-store` nos entrypoints OTA) e *Stale-While-Revalidate* + `Future.wait` no Flutter.
+
 ## [2.20.12] - 2026-12-16
 ### Adicionado & Atualizado (`LL-029`, `LL-030` + `PRODUCT_MATRIX`)
 - **Lição Aprendida `LL-029` (`memory/LESSONS_LEARNED.md`):** Contorno para falha de `workerd`/Wrangler em pastas OneDrive no Windows (`%TEMP%\wrangler-cli`) e saneamento de bindings D1 órfãos no `wrangler.jsonc` (erro Cloudflare `10181`) com arquivamento do slot no `CONTROL_DB`.
