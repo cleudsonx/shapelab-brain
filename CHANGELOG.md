@@ -2,6 +2,12 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.12] - 2026-12-16
+### Adicionado & Atualizado (`LL-029`, `LL-030` + `PRODUCT_MATRIX`)
+- **Lição Aprendida `LL-029` (`memory/LESSONS_LEARNED.md`):** Contorno para falha de `workerd`/Wrangler em pastas OneDrive no Windows (`%TEMP%\wrangler-cli`) e saneamento de bindings D1 órfãos no `wrangler.jsonc` (erro Cloudflare `10181`) com arquivamento do slot no `CONTROL_DB`.
+- **Lição Aprendida `LL-030` (`memory/LESSONS_LEARNED.md`):** Padrão Flutter `360px`-first (shell em 3 breakpoints, `ConstrainedBox` + `SingleChildScrollView` em diálogos, `LongPressDraggable` mobile) e fluxo cross-platform de instalação PWA (`beforeinstallprompt` + fallback iOS Safari + `manifest.json` `shortcuts`).
+- **Matriz de Produtos (`memory/PRODUCT_MATRIX.md`):** Sincronizada versão do `mecanic-saas` (`Mecanic Lab`) para `v2.20.12`.
+
 ## [2.20.11] - 2026-12-16
 ### Adicionado & Atualizado (`LL-028` + `flutter_edge_to_edge.md`)
 - **Lição Aprendida `LL-028` (`memory/LESSONS_LEARNED.md`):** Padronização de performance 60fps em Flutter Mobile + Web/PWA via `LazyIndexedStack` (eliminação de boot request storm mantendo `0ms` entre abas), isolamento de listeners de scroll em `ValueNotifier`/throttling, guarda `kIsWeb` e opt-in em `BackdropFilter`, debounce 300ms em buscas e `cacheWidth` seguro apenas em imagens não-GIF.
