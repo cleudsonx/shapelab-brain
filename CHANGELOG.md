@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.11] - 2026-12-16
+### Adicionado & Atualizado (`LL-028` + `flutter_edge_to_edge.md`)
+- **Lição Aprendida `LL-028` (`memory/LESSONS_LEARNED.md`):** Padronização de performance 60fps em Flutter Mobile + Web/PWA via `LazyIndexedStack` (eliminação de boot request storm mantendo `0ms` entre abas), isolamento de listeners de scroll em `ValueNotifier`/throttling, guarda `kIsWeb` e opt-in em `BackdropFilter`, debounce 300ms em buscas e `cacheWidth` seguro apenas em imagens não-GIF.
+- **Adendo em Skill (`skills/ui/flutter_edge_to_edge.md`):** Nova Seção 7 (*Performance 60fps & Zero-Jank*).
+
 ## [2.20.10] - 2026-12-15
 ### Adicionado & Atualizado (`LL-027` + `asaas_split.md`)
 - **Lição Aprendida `LL-027` (`memory/LESSONS_LEARNED.md`):** Compliance Apple/Google Play (exclusão in-app com anonimização LGPD de PII preservando Ledger WORM BCB 4893, Store-Safe nativo e `usesCleartextTraffic="false"`), consolidação estrita de RLS (`1` política por `(tabela, role, cmd)`, `(SELECT auth.*())` e isolamento `TO service_role`) e camada distribuída Redis + fallback gracioso em memória.

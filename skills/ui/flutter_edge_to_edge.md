@@ -118,3 +118,10 @@ export 'package:flutter/material.dart';
 | `WillPopScope(...)` | `PopScope(canPop: ..., onPopInvokedWithResult: ...)` | Padrão oficial desde Flutter 3.22+. |
 | `MaterialStateProperty` | `WidgetStateProperty` | Padrão oficial desde Flutter 3.22+. |
 
+## 7. Performance 60fps & Zero-Jank (Mobile + Flutter Web/PWA)
+
+- **Shells Multi-Aba (`LazyIndexedStack`):** Nunca instancie todas as abas pesadas no boot com `IndexedStack` comum nem destrua o estado com `switch` puro. Monte cada aba somente na primeira seleção (`_activated[i] = true`) mantendo seu `State` vivo com `KeyedSubtree` + `const SizedBox.shrink()` nas abas ainda não visitadas.
+- **Scroll sem `setState` por Pixel:** Em headers reativos ao scroll, isole a transição em `ValueNotifier<bool>` (ou throttling por delta de progresso `>= 0.08`) dentro de `ValueListenableBuilder`, evitando reconstruir a tela inteira a cada pixel rolado.
+- **Guarda de `BackdropFilter` no Web & Listas:** `BackdropFilter` (`ImageFilter.blur`) dentro de `ListView`/cards repetidos ou no Flutter Web (`kIsWeb`) causa *saveLayer* caro na Raster Thread. Desative o blur por padrão em cards (`enableBlur = false`) e faça bypass em `kIsWeb` substituindo por superfície translúcida nítida (`alpha: 0.94`).
+- **Debounce & Decodificação Segura de Mídia:** Aplique `Timer(const Duration(milliseconds: 300), ...)` (cancelado no `dispose()`) em campos de busca conectados a APIs/DB. Em thumbnails, use `cacheWidth` apenas para imagens estáticas (`!url.toLowerCase().contains('.gif')`) para reduzir memória de GPU sem congelar GIFs animados.
+
