@@ -8,7 +8,7 @@ Esta matriz acompanha em tempo real quais capacidades do `shapelab-brain` já es
 | **Mr. Coach** | `B2B-personal-ia` | `v2.20.10` | `brain_sync.ps1` + `.github/workflows/brain_sync.yml` | Firebase Hosting + Cloud Run (`southamerica-east1`) |
 | **ReformAI** | `ReformAI` | `v2.19.0` | `brain_sync.ps1` + `.github/workflows/brain_sync.yml` | Cloudflare Pages/Workers + Docker + GH Actions Preflight Resiliente |
 | **Smart EV Hub** | `Smart-EV-Hub` | `v2.19.0` | `brain_sync.ps1` + `.github/workflows/brain_sync.yml` | FastAPI + Flutter BLE/HIL |
-| **Mecanic Lab** | `mecanic-saas` | `v2.20.12` | `brain_sync.ps1` + `ci_preflight.yml` | Flutter Web + Cloudflare Workers + D1 |
+| **Mecanic Lab** | `mecanic-saas` | `v2.20.14` | `brain_sync.ps1` + `ci_preflight.yml` | Flutter Web + Cloudflare Workers + D1 |
 | **Sind Shape** | `sindico-saas` | `v2.19.2` | `brain_sync.ps1` + `ci_preflight.yml` | Flutter Web + Cloudflare Workers + D1 + R2 |
 | **Pet Loop** | `petloop-saas` | `v2.19.2` | `brain_sync.ps1` + `ci_preflight.yml` | Next.js 15 + Fastify + Supabase + R2 |
 | **Oráculo Virtual** | `oraculo-virtual` | `v2.20.9` | `brain_sync.ps1` | Cloudflare Workers + Cloud Run + Supabase |
