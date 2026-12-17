@@ -19,6 +19,7 @@ let checkFleetTelemetry = null;
 let semanticSearch = null;
 let auditPreflight = null;
 let scaffoldSaas = null;
+let analyzeProjectSpec = null;
 let checkFinopsQuota = null;
 let broadcastFleetVaccine = null;
 let provisionEdgeTarget = null;
@@ -49,6 +50,7 @@ async function initModules() {
   try {
     const scaffoldMod = await import(pathToFileURL(path.join(PLUGIN_MCP_DIR, 'tools', 'scaffold_saas.mjs')).href);
     scaffoldSaas = scaffoldMod.scaffoldSaas;
+    analyzeProjectSpec = scaffoldMod.analyzeProjectSpec;
   } catch (e) {
     console.warn('[CockpitServer] Warning loading scaffold_saas:', e.message);
   }
@@ -477,6 +479,20 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (url.pathname === '/api/scaffold/analyze' && req.method === 'POST') {
+      const body = await readBody();
+      if (analyzeProjectSpec) {
+        const analysis = analyzeProjectSpec({
+          specContent: body.specContent || '',
+          fileName: body.fileName || ''
+        });
+        sendJson({ success: !analysis?.error, analysis });
+      } else {
+        sendJson({ success: false, message: 'analyzeProjectSpec module not loaded' }, 500);
+      }
+      return;
+    }
+
     if (url.pathname === '/api/scaffold' && req.method === 'POST') {
       const body = await readBody();
       if (scaffoldSaas) {
@@ -492,6 +508,7 @@ const server = http.createServer(async (req, res) => {
           githubVisibility: body.githubVisibility || 'private',
           githubOwner: body.githubOwner,
           registerInFleet: body.registerInFleet !== false,
+          specContent: body.specContent || '',
           dryRun: isDryRun
         });
         sendJson({

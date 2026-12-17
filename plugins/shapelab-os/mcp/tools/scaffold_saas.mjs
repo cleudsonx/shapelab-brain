@@ -10,36 +10,69 @@ import { execFileSync } from "node:child_process";
 import { autoHealProject } from "./auto_heal.mjs";
 
 export const STACK_CATALOG = {
-  "nextjs-fastify-supabase": {
-    label: "Monorepo TS: Next.js 15 + Fastify 5 + Supabase RLS + R2",
-    provider: "Next.js 15 + Fastify + Supabase + R2",
+  undecided: {
+    label: "A Definir Depois (Spec-First / Docs-Only)",
+    provider: "A definir (Spec-First)",
+    costTier: "R$ 0 (Zero Lock-In)",
+    bestFor: "Iniciar repositório, SPEC.md, ADR-001, .shapelab e CI Gate antes de travar a stack.",
+    isUndecided: true,
     hasFlutter: false,
     hasCloudflareWorker: false,
-    hasNodePkg: true,
-    hasMonorepoTs: true,
+    hasNodePkg: false,
+    hasMonorepoTs: false,
     hasPythonBackend: false,
   },
   "flutter-cloudflare": {
-    label: "Flutter Web/Mobile + Cloudflare Workers + D1",
-    provider: "Flutter Web + Cloudflare Workers + D1",
+    label: "Flutter Web/Mobile + Cloudflare Workers + D1 + R2",
+    provider: "Flutter Web + Cloudflare Workers + D1 + R2",
+    costTier: "R$ 0 (Free Tier Cloudflare)",
+    bestFor: "SaaS B2B/B2C rápido com PWA + Android/iOS, D1 SQLite na borda e R2 egress zero (padrão Mecanic Lab / Sind Shape).",
     hasFlutter: true,
     hasCloudflareWorker: true,
     hasNodePkg: false,
     hasMonorepoTs: false,
     hasPythonBackend: false,
   },
-  "flutter-fastapi": {
-    label: "Flutter + FastAPI + Supabase",
-    provider: "Firebase Hosting + Render / Supabase",
+  "flutter-cloudrun-supabase": {
+    label: "Flutter + Firebase Hosting + Cloud Run + Supabase",
+    provider: "Firebase Hosting + Cloud Run (southamerica-east1) + Supabase",
+    costTier: "R$ 0 inicial (Scale-to-Zero)",
+    bestFor: "Apps mobile/PWA com backend Python pesado/IA e Postgres/RLS Supabase (padrão Mr. Coach / Smart EV Hub).",
     hasFlutter: true,
     hasCloudflareWorker: false,
     hasNodePkg: false,
     hasMonorepoTs: false,
     hasPythonBackend: true,
+    hasDocker: true,
+  },
+  "cloudflare-cloudrun-supabase": {
+    label: "Cloudflare Workers + Cloud Run + Supabase",
+    provider: "Cloudflare Workers + Cloud Run + Supabase",
+    costTier: "R$ 0 inicial (Proxy Zero-LB LL-021)",
+    bestFor: "APIs Web/IA com borda Cloudflare sem custo de Load Balancer (~US$ 20/mês economizados) + Cloud Run (padrão Oráculo Virtual).",
+    hasFlutter: false,
+    hasCloudflareWorker: true,
+    hasNodePkg: true,
+    hasMonorepoTs: false,
+    hasPythonBackend: true,
+    hasDocker: true,
+  },
+  "nextjs-fastify-supabase": {
+    label: "Monorepo TS: Next.js 15 + Fastify 5 + Supabase RLS + R2",
+    provider: "Next.js 15 + Fastify + Supabase + R2",
+    costTier: "R$ 0 inicial (Free Tier / Turborepo)",
+    bestFor: "Plataformas SaaS completas em TypeScript end-to-end com filas/workers e RLS (padrão Pet Loop).",
+    hasFlutter: false,
+    hasCloudflareWorker: false,
+    hasNodePkg: true,
+    hasMonorepoTs: true,
+    hasPythonBackend: false,
   },
   "nextjs-cloudflare": {
     label: "Next.js + Cloudflare Pages/Workers + D1",
     provider: "Cloudflare Pages/Workers + D1",
+    costTier: "R$ 0 (Free Tier Cloudflare)",
+    bestFor: "Portais web SEO/SSR e marketplaces com baixa latência global (padrão ReformAI).",
     hasFlutter: false,
     hasCloudflareWorker: true,
     hasNodePkg: true,
@@ -49,6 +82,8 @@ export const STACK_CATALOG = {
   "nextjs-supabase": {
     label: "Next.js + Supabase + RLS",
     provider: "Vercel / Cloudflare Pages + Supabase",
+    costTier: "R$ 0 inicial (Hobby / Free Tier)",
+    bestFor: "MVPs web rápidos em React/Next com Postgres gerenciado e Auth nativo.",
     hasFlutter: false,
     hasCloudflareWorker: false,
     hasNodePkg: true,
@@ -58,6 +93,8 @@ export const STACK_CATALOG = {
   "react-vite-supabase": {
     label: "React Vite + Tailwind + Supabase",
     provider: "Cloudflare Pages + Supabase",
+    costTier: "R$ 0 (Pages Ilimitado)",
+    bestFor: "SPAs ultraleves e dashboards administrativos hospedados no Cloudflare Pages.",
     hasFlutter: false,
     hasCloudflareWorker: false,
     hasNodePkg: true,
@@ -67,15 +104,30 @@ export const STACK_CATALOG = {
   "cloudflare-edge": {
     label: "Cloudflare Workers + D1 Edge API",
     provider: "Cloudflare Workers + D1",
+    costTier: "R$ 0 (100k req/dia grátis)",
+    bestFor: "Microsserviços, webhooks, gateways B2B e APIs REST de altíssima performance.",
     hasFlutter: false,
     hasCloudflareWorker: true,
     hasNodePkg: true,
     hasMonorepoTs: false,
     hasPythonBackend: false,
   },
+  "flutter-fastapi": {
+    label: "Flutter + FastAPI + Supabase",
+    provider: "Firebase Hosting + Render / Supabase",
+    costTier: "R$ 0 inicial (Free Tier)",
+    bestFor: "Apps Flutter com API FastAPI simples em container ou PaaS.",
+    hasFlutter: true,
+    hasCloudflareWorker: false,
+    hasNodePkg: false,
+    hasMonorepoTs: false,
+    hasPythonBackend: true,
+  },
   "python-fastapi-cloudrun": {
     label: "Python FastAPI + Docker + Cloud Run",
     provider: "Google Cloud Run",
+    costTier: "R$ 0 inicial (Scale-to-Zero)",
+    bestFor: "Serviços de IA, processamento assíncrono, OCR/PDF e APIs Python puras.",
     hasFlutter: false,
     hasCloudflareWorker: false,
     hasNodePkg: false,
@@ -146,6 +198,10 @@ export const BRAIN_SCAFFOLD_SAAS_TOOL = {
       registerInFleet: {
         type: "boolean",
         description: "Se true (padrão), registra o produto em memory/fleet_targets.json e memory/PRODUCT_MATRIX.md.",
+      },
+      specContent: {
+        type: "string",
+        description: "Texto ou conteúdo Markdown de especificação inicial do projeto; quando informado, é analisado e salvo em docs/SPEC_SOURCE.md.",
       },
       dryRun: {
         type: "boolean",
@@ -222,7 +278,143 @@ function normalizeModules(rawModules) {
   return [...new Set(rawModules.filter((m) => typeof m === "string" && Boolean(MODULE_CATALOG[m])))];
 }
 
-function buildPlannedFiles(stackKey, selectedModules = []) {
+/**
+ * Deterministic zero-token-cost analyzer for uploaded/pasted project specifications (.md / .txt).
+ * Extracts metadata, selects the best ShapeLab zero-cost stack, and suggests architectural & FinOps optimizations.
+ */
+export function analyzeProjectSpec({ specContent = "", fileName = "" } = {}) {
+  const raw = String(specContent || "").trim();
+  if (!raw) {
+    return { error: "Envie ou cole uma especificação (.md/.txt) para analisar." };
+  }
+
+  const lower = raw.toLowerCase();
+  const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const headingLine = lines.find((l) => /^#\s+/.test(l));
+  const rawTitle = headingLine
+    ? headingLine.replace(/^#+\s+/, "").replace(/\([^)]*\)/g, "").replace(/[—–-].*$/, "").trim()
+    : fileName
+      ? path.basename(fileName, path.extname(fileName)).replace(/[-_]+/g, " ")
+      : "Novo SaaS ShapeLab";
+
+  const backtickSlug = raw.match(/`([a-z0-9]+(?:-[a-z0-9]+)+)`/);
+  const cleanName = (backtickSlug ? backtickSlug[1] : rawTitle)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "") || "novo-saas";
+
+  const domainMatch = raw.match(/\b([a-z0-9-]+\.(?:shapelab\.ia\.br|ia\.br|com\.br|app|io))\b/i);
+  const suggestedDomain = domainMatch ? domainMatch[1].toLowerCase() : `${cleanName}.shapelab.ia.br`;
+
+  const descLine = lines.find((l) => !l.startsWith("#") && !l.startsWith("[!") && !l.startsWith("---") && l.length > 25);
+  const suggestedDescription = descLine ? descLine.replace(/[*_`]/g, "").slice(0, 180) : `Plataforma SaaS ${rawTitle} construída no padrão ShapeLab.`;
+
+  // Stack inference tuned for zero initial cost + performance
+  const wantsFlutter = /\b(flutter|android|ios|app mobile|pwa)\b/.test(lower);
+  const wantsNext = /\b(next\.?js|react|ssr|seo|shadcn|tailwind)\b/.test(lower);
+  const wantsPython = /\b(python|fastapi|pydantic|langchain|ocr|ml|pytorch)\b/.test(lower);
+  const wantsCloudRun = /\b(cloud run|docker|container|southamerica-east1)\b/.test(lower);
+  const wantsSupabase = /\b(supabase|postgres|postgis|rls)\b/.test(lower);
+  const wantsCloudflare = /\b(cloudflare|workers|wrangler|d1|r2|pages)\b/.test(lower);
+  const wantsFastify = /\b(fastify|bullmq|drizzle|monorepo|npm workspaces)\b/.test(lower);
+
+  let recommendedStack = "flutter-cloudflare";
+  if (raw.length < 80 && !wantsFlutter && !wantsNext && !wantsPython && !wantsCloudflare) {
+    recommendedStack = "undecided";
+  } else if (wantsNext && (wantsFastify || wantsSupabase)) {
+    recommendedStack = wantsCloudflare && !wantsFastify ? "nextjs-cloudflare" : "nextjs-fastify-supabase";
+  } else if (wantsFlutter && (wantsCloudRun || wantsPython)) {
+    recommendedStack = "flutter-cloudrun-supabase";
+  } else if (wantsCloudflare && (wantsCloudRun || wantsPython)) {
+    recommendedStack = "cloudflare-cloudrun-supabase";
+  } else if (wantsFlutter) {
+    recommendedStack = "flutter-cloudflare";
+  } else if (wantsNext) {
+    recommendedStack = "nextjs-cloudflare";
+  } else if (wantsPython) {
+    recommendedStack = "python-fastapi-cloudrun";
+  } else if (wantsCloudflare) {
+    recommendedStack = "cloudflare-edge";
+  }
+
+  // Day-1 modules detection
+  const recommendedModules = [];
+  if (/\b(pix|asaas|split|pagamento|cobranca|cobrança|assinatura|fintech|bcb|escrow|boleto)\b/.test(lower)) {
+    recommendedModules.push("asaas-split");
+  }
+  if (/\b(whatsapp|meta cloud|evolution|mensageria|notificac|notificaç)\b/.test(lower)) {
+    recommendedModules.push("whatsapp-dual");
+  }
+  if (wantsSupabase || /\b(multi-tenant|multitenant|rls|tenant_id|lgpd)\b/.test(lower)) {
+    recommendedModules.push("supabase-rls");
+  }
+  if (wantsCloudflare || recommendedStack === "flutter-cloudflare" || recommendedStack === "nextjs-cloudflare") {
+    recommendedModules.push("d1-migrations");
+  }
+  if (/\b(trial|reverse trial|planos|landing|lead|saas|b2b|assinatura)\b/.test(lower)) {
+    recommendedModules.push("reverse-trial");
+  }
+
+  // Zero-cost & performance recommendations
+  const recommendations = [
+    {
+      category: "FinOps / Custo Zero",
+      priority: "HIGH",
+      title: `Stack recomendada: ${STACK_CATALOG[recommendedStack].label} (${STACK_CATALOG[recommendedStack].costTier})`,
+      detail: STACK_CATALOG[recommendedStack].bestFor,
+    },
+  ];
+
+  if (/\b(foto|imagem|arquivo|pdf|upload|storage|bucket|s3|midia|mídia)\b/.test(lower)) {
+    recommendations.push({
+      category: "Storage Custo Zero",
+      priority: "HIGH",
+      title: "Adotar Cloudflare R2 (Egress Zero)",
+      detail: "A especificação menciona uploads/mídia. Use Cloudflare R2 (10 GB grátis + zero taxa de transferência) em vez de AWS S3 ou GCS pago.",
+    });
+  }
+  if (wantsCloudRun || wantsPython) {
+    recommendations.push({
+      category: "Economia Cloud Run (LL-021)",
+      priority: "HIGH",
+      title: "Cloudflare Worker Reverse Proxy em vez de Cloud Load Balancer",
+      detail: "Economize ~US$ 18–25/mês evitando Load Balancer GCP: publique em southamerica-east1 com proxy Cloudflare Workers (custom_domain: true).",
+    });
+  }
+  if (/\b(ia|ai|gemini|llm|openai|rag|copilot|agente)\b/.test(lower)) {
+    recommendations.push({
+      category: "Token FinOps (LL-025 + Skill AI)",
+      priority: "MEDIUM",
+      title: "Roteamento Gemini Flash/Pro + Fail-Fast Retry-After 429",
+      detail: "Use Gemini Flash para triagem/extração (custo mínimo) e Pro apenas para raciocínio complexo, com tratamento imediato de HTTP 429.",
+    });
+  }
+  if (!/\b(rbac|fail-closed|auth|jwt|rls)\b/.test(lower)) {
+    recommendations.push({
+      category: "Segurança Zero-Trust",
+      priority: "HIGH",
+      title: "Incluir Guard RBAC Fail-Closed + Isolamento Multi-Tenant",
+      detail: "A especificação não detalhou RBAC explícito; o Starter já injeta guard 401/403 server-side e isolamento por tenant_id.",
+    });
+  }
+
+  return {
+    productName: cleanName,
+    displayName: rawTitle.slice(0, 60),
+    domain: suggestedDomain,
+    description: suggestedDescription,
+    recommendedStack,
+    stackMeta: STACK_CATALOG[recommendedStack],
+    recommendedModules: [...new Set(recommendedModules)],
+    recommendations,
+    summary: `Spec analisada (0 tokens de API): '${rawTitle}' (${cleanName}) -> ${STACK_CATALOG[recommendedStack].label} • ${recommendedModules.length} módulo(s) • ${recommendations.length} recomendação(ões) Custo Zero.`,
+  };
+}
+
+function buildPlannedFiles(stackKey, selectedModules = [], hasSpecSource = false) {
   const cfg = STACK_CATALOG[stackKey] || STACK_CATALOG["flutter-fastapi"];
   const modSet = new Set(selectedModules);
   const webAssetsDir = cfg.hasFlutter ? "web" : "public";
@@ -233,9 +425,11 @@ function buildPlannedFiles(stackKey, selectedModules = []) {
     "CHANGELOG.md",
     "docs/SPEC.md",
     "docs/adrs/ADR-001-architecture.md",
-    `${webAssetsDir}/theme-controller.js`,
-    `${webAssetsDir}/footer-endorsement.html`,
   ];
+  if (hasSpecSource) files.push("docs/SPEC_SOURCE.md");
+  if (!cfg.isUndecided) {
+    files.push(`${webAssetsDir}/theme-controller.js`, `${webAssetsDir}/footer-endorsement.html`);
+  }
 
   if (cfg.hasFlutter) {
     files.push("pubspec.yaml", "web/version.json", "analysis_options.yaml", "test/smoke_test.dart");
@@ -404,6 +598,7 @@ export function scaffoldSaas({
   githubVisibility = "private",
   githubOwner,
   registerInFleet = true,
+  specContent = "",
   dryRun = false,
 } = {}) {
   if (!productName || typeof productName !== "string") {
@@ -452,7 +647,9 @@ export function scaffoldSaas({
   const isoDate = new Date().toISOString().slice(0, 10);
   const todayStr = isoDate.replace(/-/g, "");
   const initialBuild = `${todayStr}01`;
-  const plannedFiles = buildPlannedFiles(stackKey, selectedModules);
+  const hasSpecSource = typeof specContent === "string" && specContent.trim().length > 0;
+  const specAnalysis = hasSpecSource ? analyzeProjectSpec({ specContent }) : null;
+  const plannedFiles = buildPlannedFiles(stackKey, selectedModules, hasSpecSource);
 
   if (dryRun) {
     const ghStatus = checkGhAuth();
@@ -473,11 +670,13 @@ export function scaffoldSaas({
       alreadyExists: fs.existsSync(projectDir),
       stack: stackKey,
       stackLabel: stackCfg.label,
+      costTier: stackCfg.costTier,
       provider: stackCfg.provider,
       modules: selectedModules,
       brainVersion: brainVer,
       initialVersion: `0.1.0+${initialBuild}`,
       plannedFiles,
+      specRecommendations: specAnalysis?.recommendations || [],
       registerInFleet: Boolean(registerInFleet),
       githubRepo: {
         requested: Boolean(createGithubRepo),
@@ -920,11 +1119,15 @@ ${envPrefix}APP_PUBLIC_URL=${publicUrl}
     );
   }
 
-  // 8b. Executable Starter Blueprints (Dual-Theme WCAG + House of Brands + Deep Health + Fail-Closed RBAC + Smoke Test)
+  // 8b. Executable Starter Blueprints (skipped when stack='undecided' until stack is chosen)
   const webAssetsDir = stackCfg.hasFlutter ? "web" : "public";
-  safeWrite(
-    path.join(projectDir, webAssetsDir, "theme-controller.js"),
-    `(function () {
+  if (hasSpecSource) {
+    safeWrite(path.join(projectDir, "docs", "SPEC_SOURCE.md"), String(specContent).trim() + "\n");
+  }
+  if (!stackCfg.isUndecided) {
+    safeWrite(
+      path.join(projectDir, webAssetsDir, "theme-controller.js"),
+      `(function () {
   const KEY = "${cleanName}_theme_mode";
   const getPref = () => { try { return localStorage.getItem(KEY) || "system"; } catch { return "system"; } };
   const sysDark = () => window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -940,14 +1143,15 @@ ${envPrefix}APP_PUBLIC_URL=${publicUrl}
   window.ShapeLabTheme = { set: (m) => { try { localStorage.setItem(KEY, m); } catch {} apply(m); }, get: getPref };
 })();
 `
-  );
-  safeWrite(
-    path.join(projectDir, webAssetsDir, "footer-endorsement.html"),
-    `<footer style="padding:1rem;text-align:center;font-size:12px;opacity:.85;">
+    );
+    safeWrite(
+      path.join(projectDir, webAssetsDir, "footer-endorsement.html"),
+      `<footer style="padding:1rem;text-align:center;font-size:12px;opacity:.85;">
   <strong>${title}</strong> &middot; Um produto <a href="https://shapelab.ia.br" target="_blank" rel="noopener noreferrer">ShapeLab &mdash; AI Venture Builder (shapelab.ia.br)</a>
 </footer>
 `
-  );
+    );
+  }
 
   if (stackCfg.hasCloudflareWorker) {
     const wBase = stackCfg.hasFlutter ? path.join(projectDir, "worker") : projectDir;

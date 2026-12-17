@@ -241,8 +241,15 @@
         </div>
       </div>
 
-      <!-- Command Palette, Live Connection & Tema -->
+      <!-- Hero CTA, Command Palette, Live Connection & Tema -->
       <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnTopNewSaaS"
+                class="sl-focus inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition cursor-pointer"
+                style="background: var(--primary); color: var(--primary-foreground);"
+                title="Abrir Venture Factory (Scaffold SaaS)">
+          <span>✨</span><span class="hidden sm:inline">Novo SaaS</span>
+        </button>
+
         <button type="button" id="btnOpenCmdK"
                 class="sl-focus hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs transition cursor-pointer"
                 style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);"
@@ -288,6 +295,29 @@
 
       <nav class="space-y-4 lg:p-2.5 lg:rounded-2xl lg:border" style="background: var(--card); border-color: var(--border);" role="tablist" aria-label="Seções do Cockpit">
         <div class="space-y-1">
+          <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider flex items-center justify-between" style="color: var(--sl-accent-ink);">
+            <span>Venture Factory</span>
+            <span class="px-1.5 py-0.2 rounded text-[9px] font-mono" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">★</span>
+          </div>
+          <button type="button" role="tab" aria-selected="false" data-tab="scaffold" class="sl-focus sl-nav-item font-semibold">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Scaffold SaaS</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="edge" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.5 19H9a7 7 0 116.71-9h1.79a4.5 4.5 0 110 9z"/></svg>
+            <span>Edge Provisioner</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="curator" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            <span>Curator Radar</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="search" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+            <span>Busca Semântica</span>
+          </button>
+        </div>
+
+        <div class="space-y-1">
           <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Visão Executiva</div>
           <button type="button" role="tab" aria-selected="true" data-tab="overview" class="sl-focus sl-nav-item">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
@@ -320,26 +350,6 @@
           <button type="button" role="tab" aria-selected="false" data-tab="broadcast" class="sl-focus sl-nav-item">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
             <span>Fleet Broadcast</span>
-          </button>
-        </div>
-
-        <div class="space-y-1">
-          <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Venture Factory</div>
-          <button type="button" role="tab" aria-selected="false" data-tab="scaffold" class="sl-focus sl-nav-item">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            <span>Scaffold SaaS</span>
-          </button>
-          <button type="button" role="tab" aria-selected="false" data-tab="edge" class="sl-focus sl-nav-item">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.5 19H9a7 7 0 116.71-9h1.79a4.5 4.5 0 110 9z"/></svg>
-            <span>Edge Provisioner</span>
-          </button>
-          <button type="button" role="tab" aria-selected="false" data-tab="curator" class="sl-focus sl-nav-item">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
-            <span>Curator Radar</span>
-          </button>
-          <button type="button" role="tab" aria-selected="false" data-tab="search" class="sl-focus sl-nav-item">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
-            <span>Busca Semântica</span>
           </button>
         </div>
       </nav>
@@ -635,19 +645,64 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
       </div>
     </section>
 
-    <!-- SEÇÃO 7: SCAFFOLD SAAS 1-CLIQUE (NOVIDADE v3.8) -->
+    <!-- SEÇÃO 7: VENTURE FACTORY / SCAFFOLD SAAS (MÓDULO PRINCIPAL) -->
     <section id="sectionScaffold" aria-labelledby="headingScaffold" class="space-y-4" style="display: none;">
-      <div>
-        <h2 id="headingScaffold" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
-            style="color: var(--sl-accent-ink);">
-          <span>🏗️</span> One-Click SaaS Generator (brain_scaffold_saas)
-        </h2>
-        <p class="text-xs" style="color: var(--muted-foreground);">
-          Crie um novo produto ShapeLab com submódulo .shapelab, trava SemVer, CI Preflight Gate e tokens Prism S Neon já blindados.
-        </p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="headingScaffold" class="text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5"
+                style="color: var(--sl-accent-ink);">
+              <span>🏗️</span> ShapeLab Venture Factory (Scaffold SaaS)
+            </h2>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border-color: var(--sl-ok-border);">
+              Módulo Principal • Custo Zero
+            </span>
+          </div>
+          <p class="text-xs mt-0.5" style="color: var(--muted-foreground);">
+            Analise uma especificação inicial (0 tokens de API), escolha a stack ShapeLab (ou defina depois) e crie repositório + CI Gate + GitHub origin em 1 clique.
+          </p>
+        </div>
       </div>
 
+      <!-- PASSO 1: ANALISADOR DE ESPECIFICAÇÃO (CUSTO ZERO) -->
+      <div class="sl-card rounded-2xl p-4 sm:p-5 space-y-3 border" style="border-color: var(--sl-ok-border);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--sl-cyan-ink);">1. Especificação Inicial (Opcional • Análise Local Custo Zero)</div>
+            <p class="text-[11px]" style="color: var(--muted-foreground);">Suba um arquivo <code>.md</code> / <code>.txt</code> ou cole a ideia/spec; o motor sugere stack Free Tier, módulos e otimizações FinOps.</p>
+          </div>
+          <label class="sl-focus px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                 style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+            <span>📄</span><span>Anexar .md / .txt</span>
+            <input type="file" id="scaffoldSpecFile" accept=".md,.txt,.markdown" class="hidden" />
+          </label>
+        </div>
+
+        <textarea id="scaffoldSpecText" rows="4"
+                  placeholder="Cole aqui sua especificação inicial (ex: # Meu SaaS ... - App Flutter + Cloudflare Workers/D1, pagamentos Pix via Asaas, upload de fotos, alertas WhatsApp)..."
+                  class="sl-focus w-full p-3 rounded-xl border text-xs font-mono leading-relaxed"
+                  style="background: var(--background); border-color: var(--border); color: var(--foreground);"></textarea>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnAnalyzeSpec"
+                  class="sl-focus px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer inline-flex items-center gap-1.5"
+                  style="background: var(--sl-ok-bg); border-color: var(--sl-ok-border); color: var(--sl-ok-ink);">
+            <span>🧠</span><span>Analisar Especificação &amp; Sugerir Melhorias (Custo Zero)</span>
+          </button>
+          <button type="button" id="btnApplySpecAnalysis"
+                  class="sl-focus px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer hidden inline-flex items-center gap-1.5"
+                  style="background: var(--primary); color: var(--primary-foreground);">
+            <span>✨</span><span>Aplicar Recomendações no Formulário</span>
+          </button>
+        </div>
+
+        <div id="specAnalysisPanel" class="hidden rounded-xl border p-3 space-y-2 text-xs"
+             style="background: var(--background); border-color: var(--border);"></div>
+      </div>
+
+      <!-- PASSO 2 & 3: CONFIGURAÇÃO, STACK E PROVISIONAMENTO -->
       <div class="sl-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--sl-accent-ink);">2. Identidade, Domínio &amp; Stack ShapeLab</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="scaffoldProductName" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Identificador (kebab-case) *</label>
@@ -668,18 +723,26 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
                    style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
           </div>
           <div>
-            <label for="scaffoldStack" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Stack Principal</label>
+            <label for="scaffoldStack" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Stack Principal (Todas as arquiteturas ShapeLab)</label>
             <select id="scaffoldStack" class="sl-focus w-full p-2.5 rounded-xl border text-xs font-semibold"
                     style="background: var(--background); border-color: var(--border); color: var(--foreground);">
-              <option value="nextjs-fastify-supabase">Monorepo TS: Next.js 15 + Fastify 5 + Supabase RLS + R2</option>
-              <option value="flutter-cloudflare">Flutter Web/Mobile + Cloudflare Workers + D1</option>
-              <option value="flutter-fastapi" selected>Flutter + FastAPI + Supabase</option>
-              <option value="nextjs-cloudflare">Next.js + Cloudflare Pages/Workers + D1</option>
-              <option value="nextjs-supabase">Next.js + Supabase + RLS</option>
-              <option value="react-vite-supabase">React Vite + Tailwind + Supabase</option>
-              <option value="cloudflare-edge">Cloudflare Workers + D1 Edge API</option>
-              <option value="python-fastapi-cloudrun">Python FastAPI + Docker + Cloud Run</option>
+              <option value="undecided">⏳ A Definir Depois (Spec-First / Docs-Only • R$ 0)</option>
+              <option value="flutter-cloudflare" selected>⚡ Flutter Web/Mobile + Cloudflare Workers + D1 + R2 (R$ 0 Free Tier)</option>
+              <option value="flutter-cloudrun-supabase">☁️ Flutter + Firebase Hosting + Cloud Run + Supabase (Mr. Coach / EV)</option>
+              <option value="cloudflare-cloudrun-supabase">🛡️ Cloudflare Workers + Cloud Run + Supabase (Oráculo • Zero-LB LL-021)</option>
+              <option value="nextjs-fastify-supabase">📦 Monorepo TS: Next.js 15 + Fastify 5 + Supabase RLS + R2 (Pet Loop)</option>
+              <option value="nextjs-cloudflare">🌐 Next.js + Cloudflare Pages/Workers + D1 (ReformAI)</option>
+              <option value="nextjs-supabase">⚛️ Next.js + Supabase + RLS</option>
+              <option value="react-vite-supabase">⚡ React Vite + Tailwind + Supabase</option>
+              <option value="cloudflare-edge">🔌 Cloudflare Workers + D1 Edge API</option>
+              <option value="flutter-fastapi">📱 Flutter + FastAPI + Supabase</option>
+              <option value="python-fastapi-cloudrun">🐍 Python FastAPI + Docker + Cloud Run</option>
             </select>
+          </div>
+          <div id="scaffoldStackMeta" class="sm:col-span-2 rounded-xl border px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2"
+               style="background: var(--muted); border-color: var(--border);">
+            <span id="scaffoldStackBestFor" style="color: var(--foreground);">SaaS B2B/B2C rápido com PWA + Android/iOS, D1 SQLite na borda e R2 egress zero.</span>
+            <span id="scaffoldStackCostBadge" class="px-2 py-0.5 rounded-full font-mono font-bold text-[10px]" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">R$ 0 (Free Tier Cloudflare)</span>
           </div>
           <div class="sm:col-span-2">
             <label for="scaffoldDescription" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Descrição / Proposta</label>
@@ -1920,12 +1983,118 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         `;
       }
 
+      const STACK_UI_META = {
+        "undecided": { cost: "R$ 0 (Zero Lock-In)", bestFor: "Cria repositório, SPEC.md, ADR-001, .shapelab e CI Gate antes de definir a stack." },
+        "flutter-cloudflare": { cost: "R$ 0 (Free Tier Cloudflare)", bestFor: "Flutter Web + Mobile, Cloudflare Workers + D1 + R2 egress zero (Mecanic Lab / Sind Shape)." },
+        "flutter-cloudrun-supabase": { cost: "R$ 0 inicial (Scale-to-Zero)", bestFor: "Flutter + Firebase Hosting + Cloud Run southamerica-east1 + Supabase (Mr. Coach / EV Hub)." },
+        "cloudflare-cloudrun-supabase": { cost: "R$ 0 inicial (Proxy Zero-LB LL-021)", bestFor: "Cloudflare Workers Proxy (sem Load Balancer pago) + Cloud Run + Supabase (Oráculo Virtual)." },
+        "nextjs-fastify-supabase": { cost: "R$ 0 inicial (Free Tier)", bestFor: "Monorepo TypeScript: Next.js 15 + Fastify 5 + Supabase RLS + R2 (Pet Loop)." },
+        "nextjs-cloudflare": { cost: "R$ 0 (Free Tier Cloudflare)", bestFor: "Next.js SSR/SEO + Cloudflare Pages/Workers + D1 (ReformAI)." },
+        "nextjs-supabase": { cost: "R$ 0 inicial (Hobby)", bestFor: "MVP Web rápido com Next.js + Supabase Postgres/RLS." },
+        "react-vite-supabase": { cost: "R$ 0 (Pages Ilimitado)", bestFor: "SPA ultraleve no Cloudflare Pages + Supabase." },
+        "cloudflare-edge": { cost: "R$ 0 (100k req/dia)", bestFor: "Microsserviços, webhooks e APIs REST na borda." },
+        "flutter-fastapi": { cost: "R$ 0 inicial", bestFor: "Flutter + API Python FastAPI + Supabase." },
+        "python-fastapi-cloudrun": { cost: "R$ 0 inicial (Scale-to-Zero)", bestFor: "APIs Python/IA/OCR em Docker no Cloud Run." }
+      };
+
+      function updateScaffoldStackMeta() {
+        const key = document.getElementById("scaffoldStack")?.value || "flutter-cloudflare";
+        const meta = STACK_UI_META[key] || STACK_UI_META["flutter-cloudflare"];
+        const bf = document.getElementById("scaffoldStackBestFor");
+        const cb = document.getElementById("scaffoldStackCostBadge");
+        if (bf) bf.textContent = meta.bestFor;
+        if (cb) cb.textContent = meta.cost;
+      }
+
+      document.getElementById("scaffoldStack")?.addEventListener("change", updateScaffoldStackMeta);
+      updateScaffoldStackMeta();
+
+      document.getElementById("btnTopNewSaaS")?.addEventListener("click", () => {
+        state.activeTab = "scaffold";
+        renderNavigation();
+        document.getElementById("scaffoldProductName")?.focus();
+      });
+
+      let lastSpecAnalysis = null;
+      let lastSpecFileName = "";
+
+      document.getElementById("scaffoldSpecFile")?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        lastSpecFileName = file.name;
+        const text = await file.text();
+        const ta = document.getElementById("scaffoldSpecText");
+        if (ta) ta.value = text;
+        showToast(`Especificação '${file.name}' carregada.`);
+      });
+
+      document.getElementById("btnAnalyzeSpec")?.addEventListener("click", async () => {
+        const specContent = document.getElementById("scaffoldSpecText")?.value.trim() || "";
+        const panel = document.getElementById("specAnalysisPanel");
+        const applyBtn = document.getElementById("btnApplySpecAnalysis");
+        if (!specContent) {
+          showToast("Cole uma especificação ou anexe um arquivo .md/.txt primeiro.", true);
+          return;
+        }
+        setStatusLog("Analisando especificação localmente (0 tokens de API)...");
+        const res = await callLiveOrMcp("scaffold/analyze", { specContent, fileName: lastSpecFileName });
+        const analysis = res.data?.analysis;
+        if (!res.live || !analysis || analysis.error) {
+          showToast(analysis?.error || "Erro ao analisar especificação.", true);
+          return;
+        }
+        lastSpecAnalysis = analysis;
+        if (applyBtn) applyBtn.classList.remove("hidden");
+        if (panel) {
+          panel.classList.remove("hidden");
+          panel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border);">
+              <div>
+                <span class="font-bold">${escapeHtml(analysis.displayName)}</span>
+                <span class="font-mono text-[11px] ml-1.5" style="color: var(--sl-cyan-ink);">${escapeHtml(analysis.productName)} • ${escapeHtml(analysis.domain)}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">${escapeHtml(analysis.recommendedStack)}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${(analysis.recommendations || []).map((r) => `
+                <div class="rounded-lg p-2 border" style="background: var(--card); border-color: var(--border);">
+                  <div class="flex items-center gap-1.5 font-bold text-[11px]">
+                    <span class="px-1.5 py-0.2 rounded text-[9px] font-mono" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">${escapeHtml(r.category)}</span>
+                    <span>${escapeHtml(r.title)}</span>
+                  </div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--muted-foreground);">${escapeHtml(r.detail)}</div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+        setStatusLog(analysis.summary || "Especificação analisada.");
+      });
+
+      document.getElementById("btnApplySpecAnalysis")?.addEventListener("click", () => {
+        if (!lastSpecAnalysis) return;
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+        setVal("scaffoldProductName", lastSpecAnalysis.productName);
+        setVal("scaffoldDisplayName", lastSpecAnalysis.displayName);
+        setVal("scaffoldDomain", lastSpecAnalysis.domain);
+        setVal("scaffoldDescription", lastSpecAnalysis.description);
+        setVal("scaffoldStack", lastSpecAnalysis.recommendedStack);
+        updateScaffoldLivePreview();
+        updateScaffoldStackMeta();
+        const modSet = new Set(lastSpecAnalysis.recommendedModules || []);
+        document.querySelectorAll("[data-scaffold-module]").forEach((cb) => {
+          cb.checked = modSet.has(cb.getAttribute("data-scaffold-module"));
+        });
+        showToast("Recomendações Custo Zero aplicadas ao formulário!");
+      });
+
       async function triggerScaffold(dryRun) {
         const productName = document.getElementById("scaffoldProductName").value.trim();
         const displayName = document.getElementById("scaffoldDisplayName").value.trim();
         const domain = document.getElementById("scaffoldDomain")?.value.trim() || "";
         const stack = document.getElementById("scaffoldStack").value;
         const description = document.getElementById("scaffoldDescription").value.trim();
+        const specContent = document.getElementById("scaffoldSpecText")?.value.trim() || "";
         const modules = Array.from(document.querySelectorAll("[data-scaffold-module]:checked"))
           .map((el) => el.getAttribute("data-scaffold-module"))
           .filter(Boolean);
@@ -1946,6 +2115,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           stack,
           modules,
           description,
+          specContent,
           createGithubRepo,
           githubVisibility,
           registerInFleet,

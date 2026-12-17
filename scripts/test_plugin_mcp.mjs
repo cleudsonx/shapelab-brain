@@ -349,6 +349,31 @@ await check("Hooks: pre_tool_firewall e session_start possuem regras v3.10.0", (
   assert.ok(ss.includes("apps\\web\\package.json") && ss.includes("pluginUpdateNote"), "session_start sem suporte monorepo/pluginUpdateNote");
 });
 
+await check("Venture Factory: analyzeProjectSpec + undecided + Cockpit UI", async () => {
+  const scMod = await import(pathToFileURL(path.join(PLUGIN_ROOT, "mcp", "tools", "scaffold_saas.mjs")).href);
+  const analysis = scMod.analyzeProjectSpec({
+    fileName: "pet-clinic-spec.md",
+    specContent: "# Pet Clinic SaaS\nApp mobile Flutter e web PWA com backend Cloudflare Workers, D1 e pagamento Asaas via WhatsApp.",
+  });
+  assert.equal(analysis.recommendedStack, "flutter-cloudflare");
+  assert.ok(Array.isArray(analysis.recommendedModules) && analysis.recommendedModules.includes("asaas-split"));
+  assert.ok(Array.isArray(analysis.recommendations) && analysis.recommendations.length >= 2);
+
+  const undecidedPlan = scMod.scaffoldSaas({
+    productName: "spec-demo",
+    stack: "undecided",
+    specContent: "# Spec Demo\nDefinir stack depois.",
+    dryRun: true,
+  });
+  assert.equal(undecidedPlan.stack, "undecided");
+  assert.ok(undecidedPlan.plannedFiles.includes("docs/SPEC_SOURCE.md"), "Falta docs/SPEC_SOURCE.md");
+
+  const cockpitHtml = fs.readFileSync(path.join(PLUGIN_ROOT, "mcp", "cockpit_app.html"), "utf8");
+  assert.ok(cockpitHtml.includes("id=\"btnTopNewSaaS\""), "Falta botao hero Novo SaaS");
+  assert.ok(cockpitHtml.includes("id=\"scaffoldSpecText\""), "Falta campo Spec Textarea");
+  assert.ok(cockpitHtml.includes("id=\"btnAnalyzeSpec\""), "Falta botao Analisar Spec");
+});
+
 console.log(`\nResumo Smoke Tests: ${passed} passou(aram), ${failed} falhou(aram).`);
 if (failed > 0) process.exit(1);
 process.exit(0);

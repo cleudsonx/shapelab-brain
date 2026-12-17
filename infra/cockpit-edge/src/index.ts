@@ -228,6 +228,61 @@ export default {
         });
       }
 
+      if (url.pathname === "/api/scaffold/analyze" && request.method === "POST") {
+        const body: any = await request.json().catch(() => ({}));
+        const raw = String(body.specContent || "").trim();
+        if (!raw) {
+          return Response.json({ success: false, analysis: { error: "Envie ou cole uma especificação (.md/.txt)." } }, { status: 400 });
+        }
+        const lower = raw.toLowerCase();
+        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const h = lines.find((l) => /^#\s+/.test(l));
+        const rawTitle = h ? h.replace(/^#+\s+/, "").replace(/\([^)]*\)/g, "").replace(/[—–-].*$/, "").trim() : "Novo SaaS";
+        const slugMatch = raw.match(/`([a-z0-9]+(?:-[a-z0-9]+)+)`/);
+        const cleanName = (slugMatch ? slugMatch[1] : rawTitle)
+          .toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "") || "novo-saas";
+        const domainMatch = raw.match(/\b([a-z0-9-]+\.(?:shapelab\.ia\.br|ia\.br|com\.br|app|io))\b/i);
+        const suggestedDomain = domainMatch ? domainMatch[1].toLowerCase() : `${cleanName}.shapelab.ia.br`;
+        const wantsFlutter = /\b(flutter|android|ios|pwa)\b/.test(lower);
+        const wantsNext = /\b(next\.?js|react|ssr|shadcn|tailwind)\b/.test(lower);
+        const wantsPython = /\b(python|fastapi|ocr|ml)\b/.test(lower);
+        const wantsCloudRun = /\b(cloud run|docker|southamerica-east1)\b/.test(lower);
+        const wantsCloudflare = /\b(cloudflare|workers|wrangler|d1|r2|pages)\b/.test(lower);
+        let recommendedStack = "flutter-cloudflare";
+        if (raw.length < 80 && !wantsFlutter && !wantsNext && !wantsPython && !wantsCloudflare) recommendedStack = "undecided";
+        else if (wantsNext && !wantsCloudflare) recommendedStack = "nextjs-fastify-supabase";
+        else if (wantsFlutter && (wantsCloudRun || wantsPython)) recommendedStack = "flutter-cloudrun-supabase";
+        else if (wantsCloudflare && (wantsCloudRun || wantsPython)) recommendedStack = "cloudflare-cloudrun-supabase";
+        else if (wantsNext) recommendedStack = "nextjs-cloudflare";
+        else if (wantsPython) recommendedStack = "python-fastapi-cloudrun";
+        const recommendedModules: string[] = [];
+        if (/\b(pix|asaas|split|pagamento|assinatura|bcb)\b/.test(lower)) recommendedModules.push("asaas-split");
+        if (/\b(whatsapp|meta cloud|evolution)\b/.test(lower)) recommendedModules.push("whatsapp-dual");
+        if (/\b(supabase|rls|multi-tenant|lgpd)\b/.test(lower)) recommendedModules.push("supabase-rls");
+        if (wantsCloudflare || recommendedStack.includes("cloudflare")) recommendedModules.push("d1-migrations");
+        if (/\b(trial|planos|landing|saas)\b/.test(lower)) recommendedModules.push("reverse-trial");
+        const recommendations = [
+          { category: "FinOps / Custo Zero", priority: "HIGH", title: `Stack recomendada: ${recommendedStack}`, detail: "Selecionada pelo perfil da especificação priorizando Free Tier / Scale-to-Zero." },
+        ];
+        if (/\b(foto|imagem|arquivo|pdf|upload|storage|s3)\b/.test(lower)) {
+          recommendations.push({ category: "Storage Custo Zero", priority: "HIGH", title: "Adotar Cloudflare R2 (Egress Zero)", detail: "Use Cloudflare R2 (10 GB grátis + zero taxa de transferência)." });
+        }
+        return Response.json({
+          success: true,
+          analysis: {
+            productName: cleanName,
+            displayName: rawTitle.slice(0, 60),
+            domain: suggestedDomain,
+            description: `Plataforma SaaS ${rawTitle} — ShapeLab Venture Factory.`,
+            recommendedStack,
+            recommendedModules: [...new Set(recommendedModules)],
+            recommendations,
+            summary: `Spec analisada no Edge: '${rawTitle}' (${cleanName}) -> ${recommendedStack}.`,
+          },
+        });
+      }
+
       if (url.pathname === "/api/scaffold" && request.method === "POST") {
         const body: any = await request.json().catch(() => ({}));
         const cleanName = String(body.productName || "")
@@ -305,6 +360,17 @@ export default {
           `docs(spec): add initial SPEC.md [skip ci]`,
           token
         );
+
+        if (typeof body.specContent === "string" && body.specContent.trim()) {
+          await ghPutFile(
+            owner,
+            cleanName,
+            "docs/SPEC_SOURCE.md",
+            body.specContent.trim() + "\n",
+            `docs(spec): attach original uploaded specification [skip ci]`,
+            token
+          );
+        }
 
         return Response.json({
           success: true,
