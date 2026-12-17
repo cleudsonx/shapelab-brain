@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.15] - 2026-12-17
+### Adicionado & Atualizado (`LL-033` + `PRODUCT_MATRIX`)
+- **Lição Aprendida `LL-033` (`memory/LESSONS_LEARNED.md`):** Ciclo LGPD para CRM multi-tenant (Art. 16, I + Art. 18): bloqueio `HTTP 409` em `DELETE` com vínculo fiscal/operacional ou sentinela, endpoints `POST .../anonymize` (scrubbing PII preservando ID/histórico fiscal) e `GET .../export`, além de rotas SSR `/privacidade` (Controladora vs. Operadora) e `/termos` protegidas em `run_worker_first`, `robots.txt` e `sitemap.xml`.
+- **Matriz de Produtos (`memory/PRODUCT_MATRIX.md`):** Sincronizada versão do `mecanic-saas` (`Mecanic Lab`) para `v2.20.15`.
+
 ## [2.20.14] - 2026-12-16
 ### Adicionado & Atualizado (`LL-032` + `PRODUCT_MATRIX`)
 - **Lição Aprendida `LL-032` (`memory/LESSONS_LEARNED.md`):** Padrão de cofre fiscal multi-tenant para Certificado Digital A1 (`.pfx`/`.p12`) e `CSC Token` com `AES-256-GCM` (`v1:<iv>:<cipher>`), validação ASN.1 `0x30`, sanitização estrita de `*_enc` (`has_certificate`/`has_csc_token`), gate de prontidão homologação vs. produção e motor dual `Focus NFe` / `Nuvem Fiscal` com suporte `<IBSCBS>`.
