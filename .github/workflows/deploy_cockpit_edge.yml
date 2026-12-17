@@ -1,0 +1,33 @@
+name: Deploy ShapeLab Cockpit Edge (cockpit.shapelab.ia.br)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'infra/cockpit-edge/**'
+    paths-ignore:
+      - '.shapelab'
+      - '.shapelab/**'
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/cockpit-edge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run Edge Unit Tests
+        run: npm test
+      - name: Deploy to Cloudflare Workers (if CLOUDFLARE_API_TOKEN configured)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: infra/cockpit-edge

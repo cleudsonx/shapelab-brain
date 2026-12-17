@@ -1,0 +1,336 @@
+/**
+ * ShapeLab Founder Cockpit Edge Worker (Option 2: GitHub-First)
+ * Serves the Cockpit UI and orchestrates live fleet telemetry, FinOps CI, Curator Radar,
+ * and remote GitHub-First SaaS scaffolding behind Cloudflare Access Zero-Trust.
+ */
+
+import { authorizeRequest, type Env } from "./core/access-guard";
+import { ghFetch, ghGetFileText, ghPutFile, parseProductMatrix } from "./core/github-client";
+
+async function loadBrainSnapshot(env: Env) {
+  const owner = env.GITHUB_OWNER || "cleudsonx";
+  const brainRepo = env.BRAIN_REPO || "shapelab-brain";
+  const token = env.GITHUB_TOKEN;
+
+  const [versionRaw, targetsRaw, matrixRaw, headRes] = await Promise.all([
+    ghGetFileText(owner, brainRepo, "VERSION", token),
+    ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token),
+    ghGetFileText(owner, brainRepo, "memory/PRODUCT_MATRIX.md", token),
+    ghFetch(`/repos/${owner}/${brainRepo}/commits/main`, token),
+  ]);
+
+  const centralVersion = (versionRaw || "2.20.15").trim();
+  const centralHead = headRes.ok && headRes.data?.sha ? String(headRes.data.sha).slice(0, 7) : "unknown";
+  let targets: any[] = [];
+  try {
+    targets = JSON.parse(targetsRaw || "{}").targets || [];
+  } catch {
+    targets = [];
+  }
+
+  const products = await Promise.all(
+    targets.map(async (t) => {
+      const pid = t.productId;
+      const [subRes, verText] = await Promise.all([
+        ghFetch(`/repos/${owner}/${pid}/contents/.shapelab`, token),
+        ghGetFileText(owner, pid, ".shapelab/VERSION", token).catch(() => null),
+      ]);
+      const subSha = subRes.ok && subRes.data?.sha ? String(subRes.data.sha).slice(0, 7) : "unknown";
+      const inSync = subSha !== "unknown" && centralHead !== "unknown" && subSha === centralHead;
+      return {
+        id: pid,
+        displayName: t.name || pid,
+        path: `github.com/${owner}/${pid}`,
+        exists: subRes.ok || subRes.status !== 404,
+        status: inSync ? "OK" : "PENDING_SYNC",
+        appVersion: "live",
+        shapelabVersion: (verText || centralVersion).trim(),
+        submoduleHead: subSha,
+        inSyncWithCentralHead: inSync,
+        ciBudgetSafe: true,
+        ciNote: "GitHub-First",
+        auditScore: inSync ? 100 : 90,
+        checks: [],
+      };
+    })
+  );
+
+  const vaccines = matrixRaw ? parseProductMatrix(matrixRaw) : [];
+
+  return {
+    brain: { root: `https://github.com/${owner}/${brainRepo}`, version: centralVersion, head: centralHead, totalSkills: 12 },
+    centralVersion,
+    centralHead,
+    totalSkills: 12,
+    products,
+    vaccines,
+    hostMode: "CLOUDFLARE EDGE (GitHub-First)",
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    // Public liveness probe (zero sensitive data)
+    if (url.pathname === "/api/health") {
+      return Response.json({ status: "ok", service: "shapelab-cockpit-edge", mode: "github-first" });
+    }
+
+    // Fail-Closed Zero-Trust Guard for UI & all API routes
+    const auth = authorizeRequest(request, env);
+    if (!auth.ok) return auth.response;
+
+    const owner = env.GITHUB_OWNER || "cleudsonx";
+    const brainRepo = env.BRAIN_REPO || "shapelab-brain";
+    const token = env.GITHUB_TOKEN;
+
+    try {
+      if (url.pathname === "/" || url.pathname === "/cockpit") {
+        const assetReq = new Request(new URL("/index.html", url.origin), request);
+        if (!env.ASSETS) {
+          return new Response("ASSETS binding missing", { status: 500 });
+        }
+        const assetRes = await env.ASSETS.fetch(assetReq);
+        if (!assetRes.ok) return assetRes;
+        let html = await assetRes.text();
+        if (token) {
+          const snapshot = await loadBrainSnapshot(env);
+          const injection = `<script id="shapelab-live-data">window.__SHAPELAB_COCKPIT_DATA__ = ${JSON.stringify(snapshot)};</script>`;
+          html = html.replace("</head>", `${injection}\n</head>`);
+        }
+        return new Response(html, {
+          status: 200,
+          headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
+
+      if (url.pathname === "/api/status") {
+        const snap = await loadBrainSnapshot(env);
+        return Response.json({
+          online: true,
+          mode: "github-first",
+          actor: auth.actor,
+          version: snap.centralVersion,
+          centralHead: snap.centralHead,
+          timestamp: new Date().toISOString(),
+        });
+      }
+
+      if (url.pathname === "/api/data") {
+        const snap = await loadBrainSnapshot(env);
+        return Response.json(snap);
+      }
+
+      if (url.pathname === "/api/telemetry") {
+        const targetsRaw = await ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token);
+        const targets = JSON.parse(targetsRaw || '{"targets":[]}').targets || [];
+        const probed = await Promise.all(
+          targets.map(async (t: any) => {
+            const started = Date.now();
+            try {
+              const r = await fetch(t.url || t.healthEndpoint);
+              const rttMs = Date.now() - started;
+              return {
+                ...t,
+                statusCode: r.status,
+                rttMs,
+                status: r.status < 400 ? "HEALTHY" : t.stage === "provisioning" ? "PROVISIONING" : "OFFLINE",
+              };
+            } catch {
+              return { ...t, statusCode: 503, rttMs: Date.now() - started, status: t.stage === "provisioning" ? "PROVISIONING" : "OFFLINE" };
+            }
+          })
+        );
+        return Response.json({ success: true, report: { targets: probed, normalizedTargets: probed } });
+      }
+
+      if (url.pathname === "/api/finops") {
+        const targetsRaw = await ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token);
+        const targets = JSON.parse(targetsRaw || '{"targets":[]}').targets || [];
+        const repos = [brainRepo, ...targets.map((t: any) => t.productId)];
+        const month = new Date().toISOString().slice(0, 7);
+        let totalEstimatedMinutes = 0;
+        let totalRunsThisMonth = 0;
+
+        const repoStats = await Promise.all(
+          repos.map(async (repo: string) => {
+            const res = await ghFetch(`/repos/${owner}/${repo}/actions/runs?per_page=20`, token);
+            const runs = res.ok && Array.isArray(res.data?.workflow_runs) ? res.data.workflow_runs : [];
+            const monthRuns = runs.filter((r: any) => String(r.created_at || "").startsWith(month));
+            let estMins = 0;
+            for (const r of monthRuns) {
+              const ms = r.created_at && r.updated_at ? Math.max(0, Date.parse(r.updated_at) - Date.parse(r.created_at)) : 60000;
+              estMins += Math.max(1, Math.ceil(ms / 60000));
+            }
+            totalEstimatedMinutes += estMins;
+            totalRunsThisMonth += monthRuns.length;
+            const latest = runs[0];
+            return {
+              repo,
+              runsThisMonth: monthRuns.length,
+              estimatedMinutes: estMins,
+              lastRun: latest ? { name: latest.name, status: latest.status, conclusion: latest.conclusion } : null,
+              ciShield: { safe: true, note: "GitHub API" },
+            };
+          })
+        );
+
+        const budgetUsedPct = Number(((totalEstimatedMinutes / 2000) * 100).toFixed(1));
+        const alertLevel = budgetUsedPct >= 80 ? "CRITICAL" : budgetUsedPct >= 60 ? "WARNING" : "OK";
+        return Response.json({
+          success: true,
+          report: {
+            month,
+            monthlyBudgetMinutes: 2000,
+            totalEstimatedMinutes,
+            totalRunsThisMonth,
+            budgetUsedPct,
+            alertLevel,
+            repos: repoStats,
+            summary: `FinOps Edge (${month}): ${totalEstimatedMinutes} min (${budgetUsedPct}%) em ${repos.length} repos.`,
+          },
+        });
+      }
+
+      if (url.pathname === "/api/curator-radar") {
+        const targetsRaw = await ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token);
+        const targets = JSON.parse(targetsRaw || '{"targets":[]}').targets || [];
+        const candidates: any[] = [];
+        for (const t of targets) {
+          const res = await ghFetch(`/repos/${owner}/${t.productId}/commits?per_page=6`, token);
+          if (!res.ok || !Array.isArray(res.data)) continue;
+          for (const c of res.data) {
+            const subject = String(c.commit?.message || "").split(/\r?\n/)[0];
+            if (!subject || /^chore\(shapelab\): sync/i.test(subject)) continue;
+            const score = /^(feat|fix|security|perf)\(/.test(subject.toLowerCase()) ? 8 : 5;
+            candidates.push({
+              productId: t.productId,
+              hash: String(c.sha || "").slice(0, 7),
+              date: String(c.commit?.author?.date || "").slice(0, 10),
+              subject,
+              score,
+              promotable: score >= 7,
+              suggestedDomain: "skills/",
+            });
+          }
+        }
+        candidates.sort((a, b) => b.score - a.score);
+        return Response.json({
+          success: true,
+          result: {
+            scannedRepos: targets.length,
+            promotableCount: candidates.filter((c) => c.promotable).length,
+            candidates: candidates.slice(0, 15),
+            summary: `Curator Radar Edge: ${candidates.length} commit(s) analisados via GitHub API.`,
+          },
+        });
+      }
+
+      if (url.pathname === "/api/scaffold" && request.method === "POST") {
+        const body: any = await request.json().catch(() => ({}));
+        const cleanName = String(body.productName || "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-+|-+$/g, "");
+        if (!cleanName) {
+          return Response.json({ success: false, result: { error: "Identificador 'productName' obrigatório." } }, { status: 400 });
+        }
+        const title = body.displayName || cleanName;
+        const cleanDomain = String(body.domain || `${cleanName}.shapelab.ia.br`).replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+        const publicUrl = `https://${cleanDomain}`;
+        const stack = body.stack || "nextjs-fastify-supabase";
+        const isDryRun = body.dryRun !== false;
+
+        if (isDryRun) {
+          const checkRepo = await ghFetch(`/repos/${owner}/${cleanName}`, token);
+          return Response.json({
+            success: true,
+            result: {
+              mode: "dry-run",
+              productName: cleanName,
+              displayName: title,
+              domain: cleanDomain,
+              publicUrl,
+              stack,
+              stackLabel: stack,
+              plannedFiles: ["README.md", "docs/SPEC.md", "CHANGELOG.md", ".github/workflows/ci_preflight.yml", "public/theme-controller.js"],
+              githubRepo: {
+                requested: true,
+                repoFullName: `${owner}/${cleanName}`,
+                originUrl: `https://github.com/${owner}/${cleanName}.git`,
+                alreadyExistsOnGithub: checkRepo.ok,
+                ghCliAuthenticated: Boolean(token),
+              },
+              summary: `Preview Edge (GitHub-First): '${title}' (${cleanName}) pronto para criação em github.com/${owner}/${cleanName}.`,
+            },
+          });
+        }
+
+        if (!token) {
+          return Response.json({ success: false, result: { error: "Secret GITHUB_TOKEN não configurada no Worker." } }, { status: 500 });
+        }
+
+        const createRes = await ghFetch("/user/repos", token, {
+          method: "POST",
+          body: JSON.stringify({
+            name: cleanName,
+            description: body.description || `Produto SaaS ShapeLab (${cleanDomain})`,
+            homepage: publicUrl,
+            private: body.githubVisibility !== "public",
+            auto_init: false,
+          }),
+        });
+        if (!createRes.ok) {
+          return Response.json({ success: false, result: { error: `GitHub API (${createRes.status}): ${createRes.data?.message || "Erro ao criar repo"}` } }, { status: 400 });
+        }
+
+        await ghPutFile(
+          owner,
+          cleanName,
+          "README.md",
+          `# ${title} (\`${cleanName}\`)\n\n- **Domínio:** ${publicUrl}\n- **Stack:** \`${stack}\`\n- **Venture Builder:** Um produto ShapeLab — AI Venture Builder (shapelab.ia.br)\n`,
+          `chore(init): bootstrap ${cleanName} via ShapeLab Cockpit Edge [skip ci]`,
+          token
+        );
+
+        await ghPutFile(
+          owner,
+          cleanName,
+          "docs/SPEC.md",
+          `# SPEC Técnica v0.1.0 — ${title}\n\n- Domínio: \`${publicUrl}\`\n- Stack: \`${stack}\`\n`,
+          `docs(spec): add initial SPEC.md [skip ci]`,
+          token
+        );
+
+        return Response.json({
+          success: true,
+          result: {
+            mode: "github-first",
+            productName: cleanName,
+            displayName: title,
+            domain: cleanDomain,
+            publicUrl,
+            stack,
+            githubRepo: {
+              requested: true,
+              created: true,
+              pushed: true,
+              repoFullName: `${owner}/${cleanName}`,
+              originUrl: `https://github.com/${owner}/${cleanName}.git`,
+            },
+            summary: `Repositório '${owner}/${cleanName}' criado direto no GitHub! No PC, rode: git clone https://github.com/${owner}/${cleanName}.git`,
+          },
+          liveData: await loadBrainSnapshot(env),
+        });
+      }
+
+      return Response.json({ success: false, message: `Rota '${url.pathname}' disponível apenas no Cockpit Local ou via GitHub CLI.` }, { status: 501 });
+    } catch (err: any) {
+      return Response.json({ success: false, error: err?.message || String(err) }, { status: 500 });
+    }
+  },
+};

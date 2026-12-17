@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shapelab-cockpit-edge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "GITHUB_OWNER": "cleudsonx",
+    "BRAIN_REPO": "shapelab-brain",
+    "REQUIRE_ACCESS_AUTH": "true",
+    "APP_PUBLIC_URL": "https://cockpit.shapelab.ia.br"
+  },
+  "routes": [
+    {
+      "pattern": "cockpit.shapelab.ia.br",
+      "custom_domain": true
+    }
+  ]
+}

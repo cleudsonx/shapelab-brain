@@ -994,7 +994,9 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
     (function () {
       "use strict";
 
-      const LIVE_SERVER_URL = "http://127.0.0.1:3333";
+      const LIVE_SERVER_URL = (window.location.protocol.startsWith("http") && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")
+        ? window.location.origin
+        : "http://127.0.0.1:3333";
 
       // Estado padrão caso não haja injeção prévia
       const defaultState = {
