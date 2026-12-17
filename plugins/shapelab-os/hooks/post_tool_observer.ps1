@@ -41,7 +41,7 @@ try {
             }
         }
     } elseif ($toolName -in @("write_file", "edit_file")) {
-        if ($argsJson -match 'pubspec\.yaml|package\.json|pyproject\.toml|app_changelog\.dart|version\.json|app_config\.dart') {
+        if ($argsJson -match 'pubspec\.yaml|package\.json|pyproject\.toml|app_changelog\.dart|version\.json|app_config\.dart|wrangler\.jsonc|migrations[/\\].+\.sql') {
             $trigger = "file:$toolName"
         }
     }

@@ -1005,7 +1005,7 @@ rl.on("line", async (line) => {
             tools: {},
             resources: { subscribe: false, listChanged: false },
           },
-          serverInfo: { name: "shapelab-brain-mcp", version: "3.9.0" },
+          serverInfo: { name: "shapelab-brain-mcp", version: "3.10.0" },
         },
       });
     }

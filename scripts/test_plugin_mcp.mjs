@@ -250,10 +250,10 @@ const rpcRequests = [
 
 const responses = await runMcpRpcSequence(rpcRequests);
 
-await check("MCP initialize retorna serverInfo v3.9.0", () => {
+await check("MCP initialize retorna serverInfo v3.10.0", () => {
   const r = responses.get(1)?.result;
   assert.equal(r?.serverInfo?.name, "shapelab-brain-mcp");
-  assert.equal(r?.serverInfo?.version, "3.9.0");
+  assert.equal(r?.serverInfo?.version, "3.10.0");
 });
 
 await check("MCP resources/list expõe 6 resources oficiais", () => {
@@ -340,6 +340,13 @@ await check("fleet_telemetry.mjs carrega memory/fleet_targets.json (6 produtos)"
   assert.ok(targets.some((t) => t.productId === "petloop-saas"));
   assert.ok(targets.some((t) => t.productId === "sindico-saas"));
   assert.equal(targets[2].stage, "provisioning");
+});
+
+await check("Hooks: pre_tool_firewall e session_start possuem regras v3.10.0", () => {
+  const fw = fs.readFileSync(path.join(PLUGIN_ROOT, "hooks", "pre_tool_firewall.ps1"), "utf8");
+  const ss = fs.readFileSync(path.join(PLUGIN_ROOT, "hooks", "session_start.ps1"), "utf8");
+  assert.ok(fw.includes("github_pat_") && fw.includes("DELETE\\s+FROM"), "Firewall sem regras v3.10.0");
+  assert.ok(ss.includes("apps\\web\\package.json") && ss.includes("pluginUpdateNote"), "session_start sem suporte monorepo/pluginUpdateNote");
 });
 
 console.log(`\nResumo Smoke Tests: ${passed} passou(aram), ${failed} falhou(aram).`);

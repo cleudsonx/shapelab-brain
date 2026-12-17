@@ -19,8 +19,20 @@ try {
             Write-Output $out
             exit 0
         }
+        if ($cmd -match '(?i)\bDELETE\s+FROM\s+[a-zA-Z0-9_."`]+\s*(;|$)' -and $cmd -notmatch '(?i)\bWHERE\b') {
+            $out = @{ decision = "deny"; reason = "[ShapeLab Firewall] DELETE FROM sem clausula WHERE bloqueado por seguranca." } | ConvertTo-Json -Compress
+            Write-Output $out
+            exit 0
+        }
         if ($cmd -match '(?i)\bgit\s+push\b.*(--force|-f\b)' -or $cmd -match '(?i)\bgit\s+reset\s+--hard\b') {
             $out = @{ decision = "deny"; reason = "[ShapeLab Firewall] Operacao Git destrutiva (--force / reset --hard) bloqueada por seguranca." } | ConvertTo-Json -Compress
+            Write-Output $out
+            exit 0
+        }
+        # LL-029: evitar spawn do workerd/wrangler direto em pasta OneDrive sem temp dir fora do OneDrive
+        $cwdStr = if ($inputObj.PSObject.Properties['cwd']) { [string]$inputObj.cwd } else { "" }
+        if ($cwdStr -match 'OneDrive' -and $cmd -match '(?i)\bwrangler(\.cmd)?\s+(deploy|dev|d1)\b' -and $cmd -notmatch '(?i)wrangler-cli|TEMP|TMP') {
+            $out = @{ decision = "deny"; reason = "[ShapeLab Firewall LL-029] Execute wrangler fora do OneDrive (ex: %TEMP%\wrangler-cli) para evitar falha de spawn do workerd no Windows." } | ConvertTo-Json -Compress
             Write-Output $out
             exit 0
         }
@@ -32,9 +44,9 @@ try {
         if ($argsObj.PSObject.Properties['Content']) { $bodyText += [string]$argsObj.Content }
         if ($argsObj.PSObject.Properties['Replacement']) { $bodyText += [string]$argsObj.Replacement }
 
-        if ($targetPath -notmatch '\.md$' -and $bodyText) {
-            if ($bodyText -match '(sk_live_[0-9A-Za-z]{16,}|AIza[0-9A-Za-z_-]{35}|\$aact_prod_[0-9A-Za-z_]{16,}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----)') {
-                $out = @{ decision = "deny"; reason = "[ShapeLab Firewall] Segredo ou chave privada literal detectada no codigo. Use variaveis de ambiente (.env)." } | ConvertTo-Json -Compress
+        if ($targetPath -notmatch '\.(md|txt)$' -and $targetPath -notmatch 'test_|_test\.|\.test\.' -and $bodyText) {
+            if ($bodyText -match '(sk_live_[0-9A-Za-z]{16,}|AIza[0-9A-Za-z_-]{35}|\$aact_prod_[0-9A-Za-z_]{16,}|gh[pous]_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{22,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----)') {
+                $out = @{ decision = "deny"; reason = "[ShapeLab Firewall] Segredo, token GitHub/Cloud ou chave privada literal detectada no codigo. Use variaveis de ambiente (.env / Secrets)." } | ConvertTo-Json -Compress
                 Write-Output $out
                 exit 0
             }

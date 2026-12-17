@@ -1,8 +1,8 @@
 {
   "name": "shapelab-os",
   "displayName": "ShapeLab OS",
-  "description": "ShapeLab Engineering Squad & Self-Evolving Agent OS (v3.9): 5 subagentes especialistas, 8 skills universais, Servidor MCP nativo com Cockpit Visual Dual-Bridge (11 abas, MCP App SEP-1865 + Live API Server), Auto-Heal Engine (brain_auto_heal com 5 healers), Fleet Broadcast (brain_fleet_broadcast), FinOps CI Quota (brain_finops_quota), Edge Provisioner (brain_edge_provisioner), Brain Curator Radar (brain_curator_radar), Fleet Telemetry, One-Click SaaS Generator (brain_scaffold_saas com Starters Executáveis) e Busca Semântica Híbrida.",
-  "version": "3.9.0",
+  "description": "ShapeLab Engineering Squad & Self-Evolving Agent OS (v3.10): 5 subagentes especialistas, 8 skills universais, Firewall Diário Blindado (GitHub/AWS/Cloudflare tokens, DELETE sem WHERE, LL-029 OneDrive/Wrangler), Session Bootstrap Monorepo/Flutter, Servidor MCP nativo com Cockpit Visual Dual-Bridge (11 abas + Command Palette Ctrl+K), Auto-Heal Engine, Fleet Broadcast, FinOps CI, Edge Provisioner, Curator Radar e Venture Factory.",
+  "version": "3.10.0",
   "author": "Cleudson Cavalcante",
   "homepage": "https://shapelab.ia.br",
   "repository": "https://github.com/cleudsonx/shapelab-brain",
