@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090D16" />
-  <title>ShapeLab OS — Founder Cockpit v2.19.0</title>
+  <title>ShapeLab OS — Founder Cockpit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -132,8 +135,12 @@
     body {
       background-color: var(--background);
       color: var(--foreground);
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    code, pre, .font-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     .sl-focus:focus-visible {
@@ -144,6 +151,41 @@
     .sl-card {
       background: var(--card);
       border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .sl-card:hover {
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+    }
+
+    [data-theme-btn][aria-checked="true"] {
+      background: var(--card);
+      color: var(--foreground);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    [data-theme-btn][aria-checked="false"] {
+      color: var(--muted-foreground);
+    }
+
+    .sl-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.625rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .sl-nav-item:hover {
+      background: var(--muted);
+      color: var(--foreground);
     }
 
     .sl-badge-cyan {
@@ -158,17 +200,30 @@
     .sl-spin {
       animation: slSpin 0.9s linear infinite;
     }
+
+    @keyframes slFadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sl-toast {
+      animation: slFadeSlide 0.2s ease-out;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- CABEÇALHO FIXO DO FUNDADOR -->
+  <!-- CABEÇALHO FIXO MINIMALISTA (ESTILO LINEAR / VERCEL) -->
   <header class="sticky top-0 z-30 border-b backdrop-blur-md"
           style="background: var(--sl-glass); border-color: var(--border);">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
       
-      <!-- Brand & Versão -->
+      <!-- Brand, Drawer Mobile & Versão -->
       <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="btnMobileSidebar" aria-label="Abrir menu lateral"
+                class="lg:hidden sl-focus p-1.5 rounded-lg border transition cursor-pointer"
+                style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
         <div class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm tracking-tight shrink-0 shadow-sm"
              style="background: linear-gradient(135deg, #10B981 0%, #06B6D4 100%); color: #042F2E;">
           S
@@ -177,7 +232,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm font-extrabold tracking-tight truncate">SHAPELAB OS</h1>
             <span id="brainVersionBadge" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded-full sl-badge-cyan">
-              Brain v2.20.0
+              Brain v2.20.9
             </span>
           </div>
           <p class="text-[11px] truncate" style="color: var(--muted-foreground);">
@@ -186,10 +241,19 @@
         </div>
       </div>
 
-      <!-- Live Connection Status & Tema -->
+      <!-- Command Palette, Live Connection & Tema -->
       <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnOpenCmdK"
+                class="sl-focus hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs transition cursor-pointer"
+                style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);"
+                title="Abrir Command Palette (Ctrl+K / ⌘K)">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+          <span>Comando rápido...</span>
+          <kbd class="px-1.5 py-0.5 text-[10px] font-mono rounded border" style="background: var(--card); border-color: var(--border);">⌘K</kbd>
+        </button>
+
         <!-- Live Server Status Indicator -->
-        <span id="bridgeModeBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-medium rounded-md border"
+        <span id="bridgeModeBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-medium rounded-md border"
               style="background: var(--muted); border-color: var(--border);">
           <span id="bridgeDot" class="w-2 h-2 rounded-full" style="background: var(--sl-warn-ink);"></span>
           <span id="bridgeLabel">Detectando Backend...</span>
@@ -199,89 +263,129 @@
         <div class="flex items-center rounded-lg p-0.5 border text-xs"
              style="background: var(--muted); border-color: var(--border);"
              role="radiogroup" aria-label="Seletor de tema">
-          <button type="button" data-theme-btn="auto" class="sl-focus px-2 py-0.5 rounded font-medium transition" aria-checked="true">Auto</button>
-          <button type="button" data-theme-btn="dark" class="sl-focus px-2 py-0.5 rounded font-medium transition" aria-checked="false">Dark</button>
-          <button type="button" data-theme-btn="light" class="sl-focus px-2 py-0.5 rounded font-medium transition" aria-checked="false">Light</button>
+          <button type="button" data-theme-btn="auto" class="sl-focus px-2 py-0.5 rounded font-medium transition cursor-pointer" aria-checked="true">Auto</button>
+          <button type="button" data-theme-btn="dark" class="sl-focus px-2 py-0.5 rounded font-medium transition cursor-pointer" aria-checked="false">Dark</button>
+          <button type="button" data-theme-btn="light" class="sl-focus px-2 py-0.5 rounded font-medium transition cursor-pointer" aria-checked="false">Light</button>
         </div>
-      </div>
-    </div>
-
-    <!-- Barra de Navegação: Tabs + Alternador de Produto -->
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 pb-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <!-- Tabs Expandidas com 1-Clique -->
-      <nav class="flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Seções do Cockpit">
-        <button type="button" role="tab" aria-selected="true" data-tab="overview"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          Visão Geral
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="audit"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          Preflight Audit
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="vaccines"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          Matriz de Vacinas
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="autoheal"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition flex items-center gap-1"
-                style="color: var(--sl-accent-ink);">
-          <span>⚡</span> Auto-Heal (1-Clique)
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="telemetry"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
-          <span>📡</span> Telemetria Live
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="search"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
-          <span>🔍</span> Busca Semântica
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="scaffold"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
-          <span>🏗️</span> Scaffold SaaS
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="finops"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
-          <span>📊</span> FinOps CI
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="broadcast"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
-          <span>🚀</span> Fleet Broadcast
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="edge"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
-          <span>☁️</span> Edge Provisioner
-        </button>
-        <button type="button" role="tab" aria-selected="false" data-tab="curator"
-                class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center gap-1">
-          <span>🧠</span> Curator Radar
-        </button>
-      </nav>
-
-      <!-- Alternador de Produto (Dinâmico) -->
-      <div id="productFilterGroup" class="flex items-center gap-1 overflow-x-auto" role="group" aria-label="Filtrar produto">
-        <span class="text-[11px] font-medium mr-1 hidden sm:inline" style="color: var(--muted-foreground);">Produto:</span>
-        <button type="button" data-product-filter="ALL"
-                class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">
-          Todos (4)
-        </button>
       </div>
     </div>
   </header>
 
-  <!-- CONTEÚDO PRINCIPAL -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 pb-24 space-y-5">
+  <!-- BACKDROP MOBILE DA SIDEBAR -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-black/50 backdrop-blur-xs hidden lg:hidden"></div>
 
-    <!-- SEÇÃO 1: GAUGES / CARDS DOS 3 PRODUTOS -->
-    <section id="sectionProducts" aria-labelledby="headingProducts">
-      <div class="flex items-center justify-between gap-2 mb-2.5">
-        <div>
-          <h2 id="headingProducts" class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
-            Sincronia & Saúde por Produto (.shapelab)
-          </h2>
+  <!-- WORKSPACE SHELL: SIDEBAR AGRUPADA + CONTEÚDO -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 pb-24 flex gap-5 items-start">
+
+    <!-- SIDEBAR ESQUERDA AGRUPADA -->
+    <aside id="cockpitSidebar"
+           class="fixed lg:sticky top-0 lg:top-16 left-0 z-40 lg:z-10 h-full lg:h-auto w-64 lg:w-56 shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-200 p-4 lg:p-0 border-r lg:border-r-0 overflow-y-auto"
+           style="background: var(--card); border-color: var(--border);">
+      <div class="lg:hidden flex items-center justify-between pb-3 mb-3 border-b" style="border-color: var(--border);">
+        <span class="text-xs font-extrabold uppercase tracking-wider">Navegação</span>
+        <button type="button" id="btnCloseMobileSidebar" class="p-1 rounded-md text-xs" style="color: var(--muted-foreground);">✕</button>
+      </div>
+
+      <nav class="space-y-4 lg:p-2.5 lg:rounded-2xl lg:border" style="background: var(--card); border-color: var(--border);" role="tablist" aria-label="Seções do Cockpit">
+        <div class="space-y-1">
+          <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Visão Executiva</div>
+          <button type="button" role="tab" aria-selected="true" data-tab="overview" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Visão Geral</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="telemetry" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>Telemetria Live</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="finops" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg>
+            <span>FinOps CI</span>
+          </button>
         </div>
-        <div class="text-xs font-mono" style="color: var(--muted-foreground);">
-          Central HEAD: <span id="centralHeadLabel" class="font-bold" style="color: var(--foreground);">c361e97</span>
+
+        <div class="space-y-1">
+          <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Governança &amp; Segurança</div>
+          <button type="button" role="tab" aria-selected="false" data-tab="audit" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Preflight Audit</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="vaccines" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Matriz de Vacinas</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="autoheal" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span>Auto-Heal (1-Clique)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="broadcast" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            <span>Fleet Broadcast</span>
+          </button>
         </div>
+
+        <div class="space-y-1">
+          <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Venture Factory</div>
+          <button type="button" role="tab" aria-selected="false" data-tab="scaffold" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Scaffold SaaS</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="edge" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.5 19H9a7 7 0 116.71-9h1.79a4.5 4.5 0 110 9z"/></svg>
+            <span>Edge Provisioner</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="curator" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            <span>Curator Radar</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="search" class="sl-focus sl-nav-item">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+            <span>Busca Semântica</span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 min-w-0 space-y-5">
+
+      <!-- Barra de Filtro de Produtos (Dinâmica) -->
+      <div id="productFilterGroup" class="flex items-center gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Filtrar produto">
+        <span class="text-[11px] font-medium mr-1 hidden sm:inline" style="color: var(--muted-foreground);">Produto:</span>
+        <button type="button" data-product-filter="ALL"
+                class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">
+          Todos (6)
+        </button>
+      </div>
+
+    <!-- SEÇÃO 1: KPI STRIP EXECUTIVO + GAUGES / CARDS DOS PRODUTOS -->
+    <section id="sectionProducts" aria-labelledby="headingProducts" class="space-y-4">
+      <div id="executiveKpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="sl-card rounded-xl p-3.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Frota Ativa</div>
+          <div id="kpiFleetCount" class="text-xl font-black tabular-nums mt-1">6/6</div>
+          <div class="text-[11px] mt-0.5" style="color: var(--sl-ok-ink);">Produtos conectados</div>
+        </div>
+        <div class="sl-card rounded-xl p-3.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Score Preflight Médio</div>
+          <div id="kpiAvgScore" class="text-xl font-black tabular-nums mt-1">100<span class="text-xs font-semibold" style="color: var(--muted-foreground);">/100</span></div>
+          <div class="text-[11px] mt-0.5" style="color: var(--sl-ok-ink);">Zero-Trust &amp; SemVer</div>
+        </div>
+        <div class="sl-card rounded-xl p-3.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Cobertura Vacinas</div>
+          <div id="kpiAvgVaccines" class="text-xl font-black tabular-nums mt-1" style="color: var(--sl-cyan-ink);">—%</div>
+          <div class="text-[11px] mt-0.5" style="color: var(--muted-foreground);">Polinização Brain</div>
+        </div>
+        <div class="sl-card rounded-xl p-3.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Central HEAD</div>
+          <div id="centralHeadLabel" class="text-xl font-black font-mono mt-1">f49cd7a</div>
+          <div class="text-[11px] mt-0.5" style="color: var(--muted-foreground);">shapelab-brain</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="headingProducts" class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
+          Sincronia &amp; Saúde por Produto (.shapelab)
+        </h2>
       </div>
 
       <!-- Grid dos 3 Cards -->
@@ -826,17 +930,34 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
     </section>
 
   </main>
+  </div>
+
+  <!-- COMMAND PALETTE (Ctrl+K / ⌘K) -->
+  <div id="cmdkModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-start justify-center pt-20 p-4" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden" style="background: var(--card); border-color: var(--border);">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b" style="border-color: var(--border);">
+        <svg class="w-4 h-4 shrink-0" style="color: var(--muted-foreground);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+        <input id="cmdkInput" type="text" placeholder="Ir para seção, filtrar produto ou executar ação..."
+               class="w-full bg-transparent text-xs font-medium focus:outline-none" style="color: var(--foreground);" />
+        <kbd class="px-1.5 py-0.5 text-[10px] font-mono rounded border shrink-0" style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);">ESC</kbd>
+      </div>
+      <div id="cmdkList" class="max-h-72 overflow-y-auto p-2 space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- TOASTS FLUTUANTES -->
+  <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
   <!-- RODAPÉ FIXO DE AÇÃO RÁPIDA -->
   <footer class="fixed bottom-0 left-0 right-0 z-30 border-t backdrop-blur-md"
           style="background: var(--sl-glass); border-color: var(--border);">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
       
       <!-- Status da Última Atividade -->
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--sl-accent-ink);"></span>
         <span id="activityStatus" class="text-xs font-mono truncate" style="color: var(--muted-foreground);">
-          [Ready] Sistema em conformidade total. Brain v2.20.0
+          [Ready] Sistema em conformidade total. Brain v2.20.9
         </span>
       </div>
 
@@ -1257,7 +1378,26 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         document.getElementById("sectionCurator").style.display = state.activeTab === "curator" ? "" : "none";
       }
 
+      function renderExecutiveKpis() {
+        const prods = state.products || [];
+        const total = prods.length;
+        const synced = prods.filter((p) => p.inSyncWithCentralHead || p.status === "OK").length;
+        const avgScore = total
+          ? Math.round(prods.reduce((acc, p) => acc + (p.auditScore ?? 100), 0) / total)
+          : 100;
+        const avgVac = total
+          ? Math.round(prods.reduce((acc, p) => acc + computeVaccineCoverage(p.id), 0) / total)
+          : 0;
+        const fleetEl = document.getElementById("kpiFleetCount");
+        const scoreEl = document.getElementById("kpiAvgScore");
+        const vacEl = document.getElementById("kpiAvgVaccines");
+        if (fleetEl) fleetEl.textContent = `${synced}/${total}`;
+        if (scoreEl) scoreEl.innerHTML = `${avgScore}<span class="text-xs font-semibold" style="color: var(--muted-foreground);">/100</span>`;
+        if (vacEl) vacEl.textContent = `${avgVac}%`;
+      }
+
       function renderProductCards() {
+        renderExecutiveKpis();
         const grid = document.getElementById("productCardsGrid");
         const visibleProducts = state.selectedProduct === "ALL"
           ? state.products
@@ -1266,7 +1406,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         grid.className = visibleProducts.length === 1
           ? "grid grid-cols-1 gap-3"
           : visibleProducts.length >= 4
-            ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"
+            ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
             : "grid grid-cols-1 md:grid-cols-3 gap-3";
 
         grid.innerHTML = visibleProducts.map((p) => {
@@ -1507,6 +1647,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         if (tabBtn) {
           state.activeTab = tabBtn.getAttribute("data-tab");
           renderNavigation();
+          setMobileSidebar(false);
           return;
         }
 
@@ -1564,11 +1705,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         // Botões de Tema
         const themeBtn = e.target.closest("[data-theme-btn]");
         if (themeBtn) {
-          const t = themeBtn.getAttribute("data-theme-btn");
-          document.documentElement.setAttribute("data-theme", t);
-          document.querySelectorAll("[data-theme-btn]").forEach((b) => {
-            b.setAttribute("aria-checked", b === themeBtn ? "true" : "false");
-          });
+          applyCockpitTheme(themeBtn.getAttribute("data-theme-btn"));
           return;
         }
 
@@ -1998,6 +2135,150 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           setStatusLog(data.success ? "Brain Doctor: 0 falhas!" : `Brain Doctor exit=${data.exitCode}`, !data.success);
         } catch (err) {
           setStatusLog(`Brain Doctor requer Live Server (${err.message})`, true);
+        }
+      });
+
+      function showToast(msg, isError = false) {
+        const container = document.getElementById("toastContainer");
+        if (!container) return;
+        const el = document.createElement("div");
+        el.className = "sl-toast pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-lg flex items-center gap-2 backdrop-blur-md";
+        el.style.background = isError ? "var(--sl-fail-bg)" : "var(--card)";
+        el.style.borderColor = isError ? "var(--sl-fail-border)" : "var(--sl-ok-border)";
+        el.style.color = isError ? "var(--sl-fail-ink)" : "var(--foreground)";
+        el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${isError ? "var(--sl-fail-ink)" : "var(--sl-emerald)"};"></span><span class="truncate">${escapeHtml(msg)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.2s ease";
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      // Override setStatusLog to also trigger clean toast on completion messages
+      const _origSetStatusLog = setStatusLog;
+      setStatusLog = function (msg, isError = false) {
+        _origSetStatusLog(msg, isError);
+        if (isError || /concluíd|sucesso|PASS|0 falhas|atualizado|criado|escaneou/i.test(msg)) {
+          showToast(msg, isError);
+        }
+      };
+
+      // Mobile Sidebar Drawer
+      function setMobileSidebar(open) {
+        const sb = document.getElementById("cockpitSidebar");
+        const bd = document.getElementById("sidebarBackdrop");
+        if (!sb || !bd) return;
+        sb.classList.toggle("-translate-x-full", !open);
+        bd.classList.toggle("hidden", !open);
+      }
+      document.getElementById("btnMobileSidebar")?.addEventListener("click", () => setMobileSidebar(true));
+      document.getElementById("btnCloseMobileSidebar")?.addEventListener("click", () => setMobileSidebar(false));
+      document.getElementById("sidebarBackdrop")?.addEventListener("click", () => setMobileSidebar(false));
+
+      // Theme Persistence (localStorage)
+      function applyCockpitTheme(t) {
+        const mode = ["auto", "dark", "light"].includes(t) ? t : "auto";
+        document.documentElement.setAttribute("data-theme", mode);
+        try { localStorage.setItem("shapelab_cockpit_theme", mode); } catch {}
+        document.querySelectorAll("[data-theme-btn]").forEach((b) => {
+          b.setAttribute("aria-checked", b.getAttribute("data-theme-btn") === mode ? "true" : "false");
+        });
+      }
+      try {
+        const savedTheme = localStorage.getItem("shapelab_cockpit_theme");
+        if (savedTheme) applyCockpitTheme(savedTheme);
+      } catch {}
+
+      // Command Palette (Ctrl+K / ⌘K)
+      const CMDK_TABS = [
+        { id: "overview", label: "Visão Geral", group: "Visão Executiva" },
+        { id: "telemetry", label: "Telemetria Live", group: "Visão Executiva" },
+        { id: "finops", label: "FinOps CI", group: "Visão Executiva" },
+        { id: "audit", label: "Preflight Audit", group: "Governança" },
+        { id: "vaccines", label: "Matriz de Vacinas", group: "Governança" },
+        { id: "autoheal", label: "Auto-Heal (1-Clique)", group: "Governança" },
+        { id: "broadcast", label: "Fleet Broadcast", group: "Governança" },
+        { id: "scaffold", label: "Scaffold SaaS", group: "Venture Factory" },
+        { id: "edge", label: "Edge Provisioner", group: "Venture Factory" },
+        { id: "curator", label: "Curator Radar", group: "Venture Factory" },
+        { id: "search", label: "Busca Semântica", group: "Venture Factory" }
+      ];
+
+      function renderCmdkItems(query = "") {
+        const q = query.trim().toLowerCase();
+        const list = document.getElementById("cmdkList");
+        if (!list) return;
+        const items = [
+          ...CMDK_TABS.map((t) => ({
+            kind: "Seção",
+            title: t.label,
+            sub: t.group,
+            run: () => { state.activeTab = t.id; renderNavigation(); }
+          })),
+          ...state.products.map((p) => ({
+            kind: "Produto",
+            title: p.displayName || p.id,
+            sub: `Filtrar ${p.id}`,
+            run: () => { state.selectedProduct = p.id; state.auditProduct = p.id; state.activeTab = "overview"; renderNavigation(); renderProductCards(); renderAuditPanel(); }
+          })),
+          { kind: "Ação", title: "Disparar Sync Global (1-Clique)", sub: "Atualizar .shapelab da frota", run: () => document.getElementById("btnSyncAllGlobal")?.click() },
+          { kind: "Ação", title: "Recalcular Auditoria Global", sub: "Preflight em todos os produtos", run: () => document.getElementById("btnAuditRunGlobal")?.click() },
+          { kind: "Ação", title: "Executar Brain Doctor", sub: "Validar plugin, hooks e frota", run: () => document.getElementById("btnRunDoctor")?.click() },
+          { kind: "Tema", title: "Alternar Tema (Dark / Light / Auto)", sub: "Ciclo visual", run: () => {
+            const cur = document.documentElement.getAttribute("data-theme") || "auto";
+            applyCockpitTheme(cur === "auto" ? "dark" : cur === "dark" ? "light" : "auto");
+          } }
+        ].filter((it) => !q || `${it.kind} ${it.title} ${it.sub}`.toLowerCase().includes(q));
+
+        list.innerHTML = items.slice(0, 12).map((it, idx) => `
+          <button type="button" data-cmdk-idx="${idx}" class="sl-focus w-full text-left px-3 py-2 rounded-lg flex items-center justify-between gap-2 hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.5 text-[10px] font-mono rounded border shrink-0" style="background: var(--muted); border-color: var(--border); color: var(--sl-cyan-ink);">${escapeHtml(it.kind)}</span>
+              <span class="font-semibold truncate">${escapeHtml(it.title)}</span>
+            </div>
+            <span class="text-[11px] truncate" style="color: var(--muted-foreground);">${escapeHtml(it.sub)}</span>
+          </button>
+        `).join("") || `<div class="p-3 text-center" style="color: var(--muted-foreground);">Nenhum comando encontrado.</div>`;
+
+        list.querySelectorAll("[data-cmdk-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = items[Number(btn.getAttribute("data-cmdk-idx"))];
+            closeCmdk();
+            if (item) item.run();
+          });
+        });
+      }
+
+      function openCmdk() {
+        const m = document.getElementById("cmdkModal");
+        const inp = document.getElementById("cmdkInput");
+        if (!m || !inp) return;
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+        inp.value = "";
+        renderCmdkItems("");
+        setTimeout(() => inp.focus(), 20);
+      }
+      function closeCmdk() {
+        const m = document.getElementById("cmdkModal");
+        if (!m) return;
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      }
+
+      document.getElementById("btnOpenCmdK")?.addEventListener("click", openCmdk);
+      document.getElementById("cmdkModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "cmdkModal") closeCmdk();
+      });
+      document.getElementById("cmdkInput")?.addEventListener("input", (e) => renderCmdkItems(e.target.value));
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          openCmdk();
+        } else if (e.key === "Escape") {
+          closeCmdk();
+          setMobileSidebar(false);
         }
       });
 
