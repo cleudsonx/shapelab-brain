@@ -439,10 +439,14 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
         <h2 id="headingProducts" class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
           Sincronia &amp; Saúde por Produto (.shapelab)
         </h2>
+        <div class="inline-flex items-center rounded-lg border p-0.5 text-[11px] font-semibold" style="background: var(--card); border-color: var(--border);" role="group" aria-label="Modo de visualização">
+          <button type="button" id="btnViewCards" data-view-mode="cards" class="sl-focus px-2.5 py-1 rounded-md transition cursor-pointer">⊞ Cards</button>
+          <button type="button" id="btnViewTable" data-view-mode="table" class="sl-focus px-2.5 py-1 rounded-md transition cursor-pointer">☰ Tabela</button>
+        </div>
       </div>
 
       <!-- Grid dos 3 Cards -->
@@ -736,6 +740,36 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
         </div>
       </div>
 
+      <!-- RECEITAS PRONTAS EM 1 CLIQUE (BLUEPRINTS SHAPELAB) -->
+      <div class="rounded-2xl border p-3.5 space-y-2" style="background: var(--card); border-color: var(--border);">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--muted-foreground);">⚡ Blueprints 1-Clique (Pré-preenchimento Custo Zero)</span>
+          <span class="text-[10px]" style="color: var(--muted-foreground);">Clique em um modelo para preencher stack e módulos</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <button type="button" data-blueprint="b2b-cloudflare" class="sl-focus rounded-xl border p-2.5 text-left transition hover:opacity-90 cursor-pointer" style="background: var(--background); border-color: var(--border);">
+            <div class="text-xs font-bold">📱 Flutter + Edge D1/R2</div>
+            <div class="text-[10px] mt-0.5" style="color: var(--muted-foreground);">R$ 0 • PWA + Mobile + WhatsApp</div>
+          </button>
+          <button type="button" data-blueprint="marketplace-asaas" class="sl-focus rounded-xl border p-2.5 text-left transition hover:opacity-90 cursor-pointer" style="background: var(--background); border-color: var(--border);">
+            <div class="text-xs font-bold">💳 Marketplace + Split</div>
+            <div class="text-[10px] mt-0.5" style="color: var(--muted-foreground);">Next.js + Fastify + Asaas BCB</div>
+          </button>
+          <button type="button" data-blueprint="ai-gemini" class="sl-focus rounded-xl border p-2.5 text-left transition hover:opacity-90 cursor-pointer" style="background: var(--background); border-color: var(--border);">
+            <div class="text-xs font-bold">🧠 Micro-SaaS IA Gemini</div>
+            <div class="text-[10px] mt-0.5" style="color: var(--muted-foreground);">Cloudflare Proxy + Cloud Run</div>
+          </button>
+          <button type="button" data-blueprint="nextjs-seo" class="sl-focus rounded-xl border p-2.5 text-left transition hover:opacity-90 cursor-pointer" style="background: var(--background); border-color: var(--border);">
+            <div class="text-xs font-bold">🌐 SaaS Web SSR/SEO</div>
+            <div class="text-[10px] mt-0.5" style="color: var(--muted-foreground);">Next.js + Cloudflare + D1</div>
+          </button>
+          <button type="button" data-blueprint="spec-first" class="sl-focus rounded-xl border p-2.5 text-left transition hover:opacity-90 cursor-pointer" style="background: var(--background); border-color: var(--border);">
+            <div class="text-xs font-bold">📐 Spec-First (Depois)</div>
+            <div class="text-[10px] mt-0.5" style="color: var(--muted-foreground);">Repo + SPEC + CI sem lock-in</div>
+          </button>
+        </div>
+      </div>
+
       <!-- PASSO 1: ANALISADOR DE ESPECIFICAÇÃO (CUSTO ZERO) -->
       <div class="sl-card rounded-2xl p-4 sm:p-5 space-y-3 border" style="border-color: var(--sl-ok-border);">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -816,6 +850,8 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
             <span id="scaffoldStackBestFor" style="color: var(--foreground);">SaaS B2B/B2C rápido com PWA + Android/iOS, D1 SQLite na borda e R2 egress zero.</span>
             <span id="scaffoldStackCostBadge" class="px-2 py-0.5 rounded-full font-mono font-bold text-[10px]" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">R$ 0 (Free Tier Cloudflare)</span>
           </div>
+          <div id="scaffoldQuotaPanel" class="sm:col-span-2 rounded-xl border p-2.5 flex flex-wrap items-center gap-2 text-[11px]"
+               style="background: var(--background); border-color: var(--border);"></div>
           <div class="sm:col-span-2">
             <label for="scaffoldDescription" class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Descrição / Proposta</label>
             <input type="text" id="scaffoldDescription" placeholder="Plataforma SaaS B2B2C multi-tenant..."
@@ -893,6 +929,7 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
         </div>
 
         <div id="scaffoldResultCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 hidden"></div>
+        <div id="scaffoldFileTree" class="hidden rounded-xl border p-3 space-y-2 text-xs" style="background: var(--background); border-color: var(--border);"></div>
 
         <pre id="scaffoldConsole" class="p-3 rounded-xl font-mono text-[11px] leading-relaxed overflow-x-auto max-h-56 border"
              style="background: var(--background); border-color: var(--border); color: var(--foreground);">
@@ -1080,6 +1117,35 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
     </div>
   </div>
 
+  <!-- SLIDE-OVER DRAWER DO PRODUTO -->
+  <div id="productDrawerOverlay" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden justify-end" role="dialog" aria-modal="true" aria-label="Detalhes do Produto">
+    <aside id="productDrawerPanel" class="w-full max-w-md h-full border-l shadow-2xl p-5 overflow-y-auto flex flex-col justify-between gap-4"
+           style="background: var(--card); border-color: var(--border);">
+      <div id="productDrawerBody" class="space-y-4"></div>
+      <div class="pt-3 border-t flex items-center justify-between gap-2" style="border-color: var(--border);">
+        <span class="text-[11px] font-mono" style="color: var(--muted-foreground);">ESC para fechar</span>
+        <button type="button" id="btnCloseProductDrawer" class="sl-focus px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">Fechar</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODAL DE ATALHOS DE TECLADO (?) -->
+  <div id="shortcutsModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Atalhos de Teclado">
+    <div class="w-full max-w-md rounded-2xl border shadow-2xl p-5 space-y-3" style="background: var(--card); border-color: var(--border);">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">⌨️ Atalhos do Founder Cockpit</h3>
+        <button type="button" id="btnCloseShortcuts" class="sl-focus px-2 py-1 rounded-lg text-xs border cursor-pointer" style="background: var(--muted); border-color: var(--border);">ESC</button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <div class="flex items-center justify-between py-1 border-b" style="border-color: var(--border);"><span>Command Palette</span><kbd class="px-2 py-0.5 rounded border font-mono text-[10px]" style="background: var(--muted); border-color: var(--border);">Ctrl / ⌘ + K</kbd></div>
+        <div class="flex items-center justify-between py-1 border-b" style="border-color: var(--border);"><span>Seletor de Produtos</span><kbd class="px-2 py-0.5 rounded border font-mono text-[10px]" style="background: var(--muted); border-color: var(--border);">P</kbd></div>
+        <div class="flex items-center justify-between py-1 border-b" style="border-color: var(--border);"><span>Abrir Novo SaaS</span><kbd class="px-2 py-0.5 rounded border font-mono text-[10px]" style="background: var(--muted); border-color: var(--border);">N</kbd></div>
+        <div class="flex items-center justify-between py-1 border-b" style="border-color: var(--border);"><span>Alternar Cards / Tabela</span><kbd class="px-2 py-0.5 rounded border font-mono text-[10px]" style="background: var(--muted); border-color: var(--border);">V</kbd></div>
+        <div class="flex items-center justify-between py-1"><span>Abrir este guia</span><kbd class="px-2 py-0.5 rounded border font-mono text-[10px]" style="background: var(--muted); border-color: var(--border);">?</kbd></div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOASTS FLUTUANTES -->
   <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
@@ -1116,10 +1182,14 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           <span>Disparar Sync (1-Clique)</span>
         </button>
         <button type="button" id="btnExportReport"
-                class="sl-focus px-2.5 py-1.5 rounded-lg text-xs font-medium border transition hidden md:inline-flex items-center gap-1"
+                class="sl-focus px-2.5 py-1.5 rounded-lg text-xs font-medium border transition hidden md:inline-flex items-center gap-1 cursor-pointer"
                 style="background: var(--card); border-color: var(--border); color: var(--muted-foreground);">
           <span>↓</span> Exportar
         </button>
+        <button type="button" id="btnOpenShortcuts"
+                class="sl-focus px-2 py-1.5 rounded-lg text-xs font-mono font-bold border transition hidden sm:inline-flex items-center cursor-pointer"
+                style="background: var(--card); border-color: var(--border); color: var(--muted-foreground);"
+                title="Atalhos de teclado (?)">?</button>
       </div>
     </div>
   </footer>
@@ -1782,6 +1852,67 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           return;
         }
 
+        const viewMode = state.productViewMode || "cards";
+        const btnCards = document.getElementById("btnViewCards");
+        const btnTable = document.getElementById("btnViewTable");
+        if (btnCards && btnTable) {
+          btnCards.style.background = viewMode === "cards" ? "var(--sl-ok-bg)" : "transparent";
+          btnCards.style.color = viewMode === "cards" ? "var(--sl-ok-ink)" : "var(--muted-foreground)";
+          btnTable.style.background = viewMode === "table" ? "var(--sl-ok-bg)" : "transparent";
+          btnTable.style.color = viewMode === "table" ? "var(--sl-ok-ink)" : "var(--muted-foreground)";
+        }
+
+        if (viewMode === "table") {
+          grid.className = "sl-card rounded-2xl overflow-x-auto border";
+          grid.innerHTML = `
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b text-[10px] uppercase tracking-wider" style="border-color: var(--border); color: var(--muted-foreground);">
+                  <th class="py-2.5 px-3">Produto</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3">.shapelab</th>
+                  <th class="py-2.5 px-3">HEAD</th>
+                  <th class="py-2.5 px-3">Vacinas</th>
+                  <th class="py-2.5 px-3">Score</th>
+                  <th class="py-2.5 px-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${visibleProducts.map((p) => {
+                  const score = p.auditScore ?? 100;
+                  const cov = computeVaccineCoverage(p.id);
+                  const isOk = p.status === "OK";
+                  const initials = getProductInitials(p.displayName || p.id);
+                  return `
+                    <tr class="border-b hover:bg-black/5 dark:hover:bg-white/5 transition cursor-pointer" data-select-audit="${escapeHtml(p.id)}" style="border-color: var(--border);">
+                      <td class="py-2.5 px-3">
+                        <div class="flex items-center gap-2">
+                          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-extrabold shrink-0" style="background: var(--muted); border: 1px solid var(--border);">${escapeHtml(initials)}</span>
+                          <div class="min-w-0">
+                            <div class="font-bold truncate">${escapeHtml(p.displayName)}</div>
+                            <div class="text-[10px] font-mono" style="color: var(--muted-foreground);">${escapeHtml(p.id)} • v${escapeHtml(p.appVersion || "1.0.0")}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-2.5 px-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full border" style="background:${isOk ? "var(--sl-ok-bg)" : "var(--sl-warn-bg)"}; color:${isOk ? "var(--sl-ok-ink)" : "var(--sl-warn-ink)"}; border-color:${isOk ? "var(--sl-ok-border)" : "var(--sl-warn-border)"};">${isOk ? "SYNC OK" : "PENDENTE"}</span></td>
+                      <td class="py-2.5 px-3 font-mono font-bold" style="color: var(--sl-ok-ink);">v${escapeHtml(p.shapelabVersion || state.brainVersion)}</td>
+                      <td class="py-2.5 px-3 font-mono">${escapeHtml(p.submoduleHead || state.centralHead)}</td>
+                      <td class="py-2.5 px-3 font-mono font-bold" style="color: var(--sl-cyan-ink);">${cov}%</td>
+                      <td class="py-2.5 px-3 font-mono font-extrabold">${score}/100</td>
+                      <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                          <button type="button" data-quick-audit="${escapeHtml(p.id)}" class="sl-focus px-2 py-1 text-[10px] font-semibold rounded border cursor-pointer" style="background: var(--background); border-color: var(--border);">Auditar</button>
+                          <button type="button" data-quick-edge="${escapeHtml(p.id)}" class="sl-focus px-2 py-1 text-[10px] font-semibold rounded border cursor-pointer" style="background: var(--background); border-color: var(--border);">Edge</button>
+                          <button type="button" data-sync-product="${escapeHtml(p.id)}" class="sl-focus px-2 py-1 text-[10px] font-bold rounded border cursor-pointer" style="background: var(--muted); border-color: var(--border);">↻ Sync</button>
+                        </div>
+                      </td>
+                    </tr>`;
+                }).join("")}
+              </tbody>
+            </table>`;
+          return;
+        }
+
         grid.className = visibleProducts.length === 1
           ? "grid grid-cols-1 gap-3"
           : visibleProducts.length >= 4
@@ -2060,12 +2191,14 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           return;
         }
 
-        // Seleção de Produto para Auditoria
+        // Seleção de Produto -> Foca Auditoria + Abre Slide-Over Drawer
         const card = e.target.closest("[data-select-audit]");
         if (card) {
-          state.auditProduct = card.getAttribute("data-select-audit");
+          const pid = card.getAttribute("data-select-audit");
+          state.auditProduct = pid;
           renderProductCards();
           renderAuditPanel();
+          openProductDrawer(pid);
           return;
         }
 
@@ -2341,7 +2474,61 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
             <div class="text-[11px]" style="color: var(--muted-foreground);">${Array.isArray(out.modules) && out.modules.length ? `${out.modules.length} módulo(s) Dia 1` : "Núcleo padrão"}</div>
           </div>
         `;
+
+        const treeEl = document.getElementById("scaffoldFileTree");
+        if (treeEl && Array.isArray(out.plannedFiles) && out.plannedFiles.length) {
+          const groups = {};
+          for (const f of out.plannedFiles) {
+            const parts = String(f).split("/");
+            const folder = parts.length > 1 ? parts[0] + "/" : "(raiz)";
+            if (!groups[folder]) groups[folder] = [];
+            groups[folder].push(f);
+          }
+          treeEl.classList.remove("hidden");
+          treeEl.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--sl-cyan-ink);">🗂️ Árvore de Arquivos Planejada (${out.plannedFiles.length})</span>
+              <span class="text-[10px] font-mono" style="color: var(--muted-foreground);">${escapeHtml(out.productName || "")}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${Object.entries(groups).map(([dir, files]) => `
+                <div class="rounded-lg border p-2 space-y-1" style="background: var(--card); border-color: var(--border);">
+                  <div class="text-[11px] font-mono font-bold flex items-center justify-between">
+                    <span>📁 ${escapeHtml(dir)}</span>
+                    <span class="text-[10px]" style="color: var(--muted-foreground);">${files.length}</span>
+                  </div>
+                  <div class="space-y-0.5 text-[10px] font-mono" style="color: var(--muted-foreground);">
+                    ${files.map((fp) => `<div class="truncate">• ${escapeHtml(fp)}</div>`).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>`;
+        } else if (treeEl) {
+          treeEl.classList.add("hidden");
+        }
       }
+
+      const STACK_QUOTAS = {
+        "undecided": ["GitHub Actions: 2.000 min/mês grátis", "Sem lock-in de infra (R$ 0)"],
+        "flutter-cloudflare": ["Cloudflare Pages: bandwidth ilimitado", "Workers: 100k req/dia grátis", "D1 SQLite: 5 GB grátis", "R2 Storage: 10 GB + Egress R$ 0"],
+        "flutter-cloudrun-supabase": ["Firebase Hosting: 10 GB grátis", "Cloud Run: 2M req/mês grátis", "Supabase: 500 MB + 50k MAU grátis"],
+        "cloudflare-cloudrun-supabase": ["Workers Proxy (Zero-LB): 100k req/dia", "Cloud Run: 2M req/mês grátis", "Supabase: 500 MB Postgres + RLS"],
+        "nextjs-fastify-supabase": ["Cloudflare Pages/Workers: Free Tier", "Supabase: 500 MB + Auth grátis", "R2 Storage: 10 GB egress zero"],
+        "nextjs-cloudflare": ["Cloudflare Pages/Workers: 100k req/dia", "D1 SQLite: 5 GB grátis", "R2: 10 GB egress zero"],
+        "nextjs-supabase": ["Vercel/Pages Hobby: R$ 0", "Supabase: 500 MB Postgres + Auth"],
+        "react-vite-supabase": ["Cloudflare Pages: builds & bandwidth grátis", "Supabase: 500 MB Postgres + RLS"],
+        "cloudflare-edge": ["Cloudflare Workers: 100k req/dia grátis", "D1: 5 GB + KV: 100k reads/dia"],
+        "flutter-fastapi": ["Firebase/Pages: R$ 0", "Cloud Run/Supabase: Free Tier"],
+        "python-fastapi-cloudrun": ["Cloud Run: 2M req/mês + 180k vCPU-s grátis", "Supabase: 500 MB grátis"]
+      };
+
+      const BLUEPRINTS = {
+        "b2b-cloudflare": { stack: "flutter-cloudflare", modules: ["whatsapp-dual", "d1-migrations", "reverse-trial"], desc: "App Flutter PWA/Mobile com Cloudflare Workers + D1 SQLite na borda e WhatsApp Dual-Channel." },
+        "marketplace-asaas": { stack: "nextjs-fastify-supabase", modules: ["asaas-split", "supabase-rls", "whatsapp-dual"], desc: "Marketplace multi-tenant Next.js + Fastify + Supabase RLS com split financeiro Asaas BCB 4893." },
+        "ai-gemini": { stack: "cloudflare-cloudrun-supabase", modules: ["supabase-rls"], desc: "Micro-SaaS de IA Gemini Flash/Pro com Cloudflare Proxy (Zero-LB) + Cloud Run + Supabase." },
+        "nextjs-seo": { stack: "nextjs-cloudflare", modules: ["d1-migrations", "reverse-trial"], desc: "Plataforma Web SSR/SEO em Next.js na borda Cloudflare + D1 + Reverse Trial 14 dias." },
+        "spec-first": { stack: "undecided", modules: [], desc: "Repositório inicial Docs-as-Code (SPEC.md, ADR-001, .shapelab e CI Gate) para definir stack depois." }
+      };
 
       const STACK_UI_META = {
         "undecided": { cost: "R$ 0 (Zero Lock-In)", bestFor: "Cria repositório, SPEC.md, ADR-001, .shapelab e CI Gate antes de definir a stack." },
@@ -2364,7 +2551,30 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         const cb = document.getElementById("scaffoldStackCostBadge");
         if (bf) bf.textContent = meta.bestFor;
         if (cb) cb.textContent = meta.cost;
+        const qp = document.getElementById("scaffoldQuotaPanel");
+        if (qp) {
+          const quotas = STACK_QUOTAS[key] || STACK_QUOTAS["flutter-cloudflare"];
+          qp.innerHTML = `<span class="text-[10px] font-bold uppercase mr-1" style="color: var(--sl-ok-ink);">Cotas Free Tier:</span>` +
+            quotas.map((q) => `<span class="px-2 py-0.5 rounded-md border font-mono text-[10px]" style="background: var(--card); border-color: var(--border);">${escapeHtml(q)}</span>`).join("");
+        }
       }
+
+      document.querySelectorAll("[data-blueprint]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const bp = BLUEPRINTS[btn.getAttribute("data-blueprint")];
+          if (!bp) return;
+          const stackEl = document.getElementById("scaffoldStack");
+          const descEl = document.getElementById("scaffoldDescription");
+          if (stackEl) stackEl.value = bp.stack;
+          if (descEl && !descEl.value.trim()) descEl.value = bp.desc;
+          document.querySelectorAll("[data-scaffold-module]").forEach((cb) => {
+            cb.checked = bp.modules.includes(cb.getAttribute("data-scaffold-module"));
+          });
+          updateScaffoldStackMeta();
+          showToast("Blueprint aplicado! Preencha o identificador e simule.");
+          document.getElementById("scaffoldProductName")?.focus();
+        });
+      });
 
       document.getElementById("scaffoldStack")?.addEventListener("change", updateScaffoldStackMeta);
       updateScaffoldStackMeta();
@@ -2799,6 +3009,116 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         m.classList.remove("flex");
       }
 
+      // Slide-over Drawer do Produto
+      function openProductDrawer(prodId) {
+        const p = state.products.find((x) => x.id === prodId);
+        const overlay = document.getElementById("productDrawerOverlay");
+        const body = document.getElementById("productDrawerBody");
+        if (!p || !overlay || !body) return;
+        const score = p.auditScore ?? 100;
+        const cov = computeVaccineCoverage(p.id);
+        const isOk = p.status === "OK";
+        const vacs = state.vaccines || [];
+        body.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-sm font-extrabold shrink-0" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border: 1px solid var(--sl-ok-border);">${escapeHtml(getProductInitials(p.displayName || p.id))}</span>
+              <div class="min-w-0">
+                <h3 class="text-base font-extrabold truncate">${escapeHtml(p.displayName || p.id)}</h3>
+                <div class="text-xs font-mono" style="color: var(--muted-foreground);">${escapeHtml(p.id)} • v${escapeHtml(p.appVersion || "1.0.0")}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border shrink-0" style="background:${isOk ? "var(--sl-ok-bg)" : "var(--sl-warn-bg)"}; color:${isOk ? "var(--sl-ok-ink)" : "var(--sl-warn-ink)"}; border-color:${isOk ? "var(--sl-ok-border)" : "var(--sl-warn-border)"};">${isOk ? "SYNC OK" : "PENDENTE"}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-xl border p-2.5 text-center" style="background: var(--background); border-color: var(--border);">
+              <div class="text-[10px]" style="color: var(--muted-foreground);">Score</div>
+              <div class="text-lg font-black tabular-nums">${score}</div>
+            </div>
+            <div class="rounded-xl border p-2.5 text-center" style="background: var(--background); border-color: var(--border);">
+              <div class="text-[10px]" style="color: var(--muted-foreground);">Vacinas</div>
+              <div class="text-lg font-black tabular-nums" style="color: var(--sl-cyan-ink);">${cov}%</div>
+            </div>
+            <div class="rounded-xl border p-2.5 text-center" style="background: var(--background); border-color: var(--border);">
+              <div class="text-[10px]" style="color: var(--muted-foreground);">.shapelab</div>
+              <div class="text-sm font-mono font-bold mt-1" style="color: var(--sl-ok-ink);">v${escapeHtml(p.shapelabVersion || state.brainVersion)}</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Ações Rápidas</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-drawer-action="sync" data-pid="${escapeHtml(p.id)}" class="sl-focus px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer" style="background: var(--primary); color: var(--primary-foreground); border-color: transparent;">↻ Sync 1-Clique</button>
+              <button type="button" data-drawer-action="audit" data-pid="${escapeHtml(p.id)}" class="sl-focus px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">🛡️ Preflight Audit</button>
+              <button type="button" data-drawer-action="edge" data-pid="${escapeHtml(p.id)}" class="sl-focus px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">☁️ Edge Provisioner</button>
+              <button type="button" data-drawer-action="autoheal" data-pid="${escapeHtml(p.id)}" class="sl-focus px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">⚡ Auto-Heal</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Vacinas (${vacs.length})</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${vacs.map((v) => {
+                const ok = !!(v.statusByProduct && v.statusByProduct[p.id]);
+                return `<span class="px-2 py-0.5 rounded-md border text-[10px] font-mono" style="background:${ok ? "var(--sl-ok-bg)" : "var(--background)"}; color:${ok ? "var(--sl-ok-ink)" : "var(--muted-foreground)"}; border-color:${ok ? "var(--sl-ok-border)" : "var(--border)"};">${ok ? "✓" : "○"} ${escapeHtml(v.id)}</span>`;
+              }).join("")}
+            </div>
+          </div>`;
+
+        body.querySelectorAll("[data-drawer-action]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.getAttribute("data-drawer-action");
+            const id = btn.getAttribute("data-pid");
+            closeProductDrawer();
+            if (act === "sync") {
+              document.querySelector(`[data-sync-product="${id}"]`)?.click();
+            } else if (act === "audit") {
+              state.selectedProduct = id; state.auditProduct = id; state.activeTab = "audit"; renderNavigation(); renderProductCards(); renderAuditPanel();
+            } else if (act === "edge") {
+              state.selectedProduct = id; state.activeTab = "edge"; const s = document.getElementById("edgeProductSelect"); if (s) s.value = id; renderNavigation();
+            } else if (act === "autoheal") {
+              state.selectedProduct = id; state.activeTab = "autoheal"; const s = document.getElementById("autoHealProjectSelect"); if (s) s.value = id; renderNavigation();
+            }
+          });
+        });
+
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+      }
+      function closeProductDrawer() {
+        const overlay = document.getElementById("productDrawerOverlay");
+        if (!overlay) return;
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+      }
+      document.getElementById("btnCloseProductDrawer")?.addEventListener("click", closeProductDrawer);
+      document.getElementById("productDrawerOverlay")?.addEventListener("click", (e) => {
+        if (e.target.id === "productDrawerOverlay") closeProductDrawer();
+      });
+
+      // Toggle Cards / Tabela
+      document.querySelectorAll("[data-view-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.productViewMode = btn.getAttribute("data-view-mode") || "cards";
+          renderProductCards();
+        });
+      });
+
+      // Shortcuts Modal (?)
+      function toggleShortcutsModal(forceOpen) {
+        const m = document.getElementById("shortcutsModal");
+        if (!m) return;
+        const willOpen = typeof forceOpen === "boolean" ? forceOpen : m.classList.contains("hidden");
+        m.classList.toggle("hidden", !willOpen);
+        m.classList.toggle("flex", willOpen);
+      }
+      document.getElementById("btnOpenShortcuts")?.addEventListener("click", () => toggleShortcutsModal(true));
+      document.getElementById("btnCloseShortcuts")?.addEventListener("click", () => toggleShortcutsModal(false));
+      document.getElementById("shortcutsModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "shortcutsModal") toggleShortcutsModal(false);
+      });
+
       // Product Switcher Popover
       function toggleProductSwitcher(forceOpen) {
         const menu = document.getElementById("productSwitcherMenu");
@@ -2842,9 +3162,23 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         } else if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "p") {
           e.preventDefault();
           toggleProductSwitcher();
+        } else if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "n") {
+          e.preventDefault();
+          state.activeTab = "scaffold";
+          renderNavigation();
+          document.getElementById("scaffoldProductName")?.focus();
+        } else if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "v") {
+          e.preventDefault();
+          state.productViewMode = state.productViewMode === "table" ? "cards" : "table";
+          renderProductCards();
+        } else if (!isTyping && e.key === "?") {
+          e.preventDefault();
+          toggleShortcutsModal();
         } else if (e.key === "Escape") {
           closeCmdk();
           toggleProductSwitcher(false);
+          closeProductDrawer();
+          toggleShortcutsModal(false);
           setMobileSidebar(false);
         }
       });
