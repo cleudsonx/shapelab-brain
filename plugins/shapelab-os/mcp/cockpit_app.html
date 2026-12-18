@@ -697,20 +697,20 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
           <div class="rounded-xl border p-2.5" style="background: var(--background); border-color: var(--border);">
-            <div class="font-bold">mecanic-saas</div>
-            <div class="font-mono mt-0.5" style="color: var(--sl-ok-ink);">✓ SDK + HMAC Secret</div>
+            <div class="font-bold">mecanic-saas • sindico-saas</div>
+            <div class="font-mono mt-0.5" style="color: var(--sl-ok-ink);">✓ SDK + HMAC Secret (Workers)</div>
           </div>
           <div class="rounded-xl border p-2.5" style="background: var(--background); border-color: var(--border);">
-            <div class="font-bold">sindico-saas</div>
-            <div class="font-mono mt-0.5" style="color: var(--sl-ok-ink);">✓ SDK + HMAC Secret</div>
+            <div class="font-bold">B2B-personal-ia</div>
+            <div class="font-mono mt-0.5" style="color: var(--sl-ok-ink);">✓ SDK + HMAC Secret (Cloud Run)</div>
           </div>
           <div class="rounded-xl border p-2.5" style="background: var(--background); border-color: var(--border);">
-            <div class="font-bold">B2B-personal-ia • ReformAI • Smart-EV-Hub</div>
-            <div class="font-mono mt-0.5" style="color: var(--sl-warn-ink);">⚡ SDK OK • Secret em prod pendente</div>
+            <div class="font-bold">ReformAI • petloop-saas</div>
+            <div class="font-mono mt-0.5" style="color: var(--sl-ok-ink);">✓ SDK + HMAC Secret (CF + GH)</div>
           </div>
           <div class="rounded-xl border p-2.5" style="background: var(--background); border-color: var(--border);">
-            <div class="font-bold">petloop-saas • oraculo-virtual</div>
-            <div class="font-mono mt-0.5" style="color: var(--sl-warn-ink);">⚡ SDK OK • Secret em prod pendente</div>
+            <div class="font-bold">Smart-EV-Hub • oraculo-virtual</div>
+            <div class="font-mono mt-0.5" style="color: var(--sl-warn-ink);">⚡ GH Secret OK • Runtime GCP pendente</div>
           </div>
         </div>
       </div>
@@ -3374,11 +3374,11 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
       }
 
       const PRODUCT_LIVE_META = {
-        "B2B-personal-ia": { url: "https://mrcoach.shapelab.ia.br", growthHmac: "pending" },
-        "ReformAI": { url: "https://reformai.ia.br", growthHmac: "pending" },
+        "B2B-personal-ia": { url: "https://mrcoach.shapelab.ia.br", growthHmac: "active" },
+        "ReformAI": { url: "https://reformai.ia.br", growthHmac: "active" },
         "Smart-EV-Hub": { url: "https://smart-ev-hub.shapelab.ia.br", growthHmac: "pending" },
         "mecanic-saas": { url: "https://mecanic.shapelab.ia.br", growthHmac: "active" },
-        "petloop-saas": { url: "https://petloop.shapelab.ia.br", growthHmac: "pending" },
+        "petloop-saas": { url: "https://petloop.shapelab.ia.br", growthHmac: "active" },
         "sindico-saas": { url: "https://sindico.shapelab.ia.br", growthHmac: "active" },
         "oraculo-virtual": { url: "https://oraculo.shapelab.ia.br", growthHmac: "pending" },
         "growth-core": { url: "https://growth-core.shapelab.ia.br/health", growthHmac: "hub" }
