@@ -503,27 +503,56 @@
 
     <!-- SEÇÃO 3: MATRIZ DE VACINAS -->
     <section id="sectionVaccines" aria-labelledby="headingVaccines" class="space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <h2 id="headingVaccines" class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
-          Matriz de Vacinas & Imunização Cruzada (Brain vs Produtos)
-        </h2>
-        <span class="text-xs" style="color: var(--muted-foreground);">
-          Total: <span id="vaccinesCountLabel" class="font-bold">11</span> vacinas mapeadas
-        </span>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="headingVaccines" class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
+            Matriz de Vacinas &amp; Imunização Cruzada (Brain vs Produtos)
+          </h2>
+          <p class="text-[11px]" style="color: var(--muted-foreground);">
+            Acompanhe a adoção de cada vacina/skill na frota. Clique em qualquer célula pendente para corrigir no Auto-Heal.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs" style="color: var(--muted-foreground);">
+            Total: <span id="vaccinesCountLabel" class="font-bold">11</span> vacinas
+          </span>
+          <div class="inline-flex items-center rounded-lg border p-0.5 text-[11px] font-semibold" style="background: var(--card); border-color: var(--border);" role="group" aria-label="Modo da matriz">
+            <button type="button" id="btnVacViewHeatmap" data-vac-view="heatmap" class="sl-focus px-2.5 py-1 rounded-md transition cursor-pointer">⊞ Heatmap</button>
+            <button type="button" id="btnVacViewCards" data-vac-view="cards" class="sl-focus px-2.5 py-1 rounded-md transition cursor-pointer">☰ Detalhes</button>
+          </div>
+        </div>
       </div>
 
-      <div class="sl-card rounded-2xl overflow-hidden">
+      <!-- KPIs da Matriz de Vacinas -->
+      <div id="vaccinesSummaryStrip" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+      <!-- Barra de Busca e Filtro de Vacinas -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <input type="text" id="vaccineSearchInput" placeholder="Filtrar vacina/skill (ex: rls, ota, asaas, dual-theme)..."
+               class="sl-focus flex-1 min-w-[220px] px-3 py-1.5 rounded-xl border text-xs"
+               style="background: var(--card); border-color: var(--border); color: var(--foreground);" />
+        <div id="vaccineFilterChips" class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-vac-filter="ALL" class="sl-focus px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer">Todas</button>
+          <button type="button" data-vac-filter="GAPS" class="sl-focus px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer">Com Pendências</button>
+          <button type="button" data-vac-filter="FULL" class="sl-focus px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer">100% Imunizadas</button>
+        </div>
+      </div>
+
+      <!-- Legenda Compacta -->
+      <div class="flex flex-wrap items-center gap-3 text-[11px]" style="color: var(--muted-foreground);">
+        <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded-md font-bold border" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border-color: var(--sl-ok-border);">✓</span> Ativa</span>
+        <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded-md font-bold border" style="background: var(--sl-warn-bg); color: var(--sl-warn-ink); border-color: var(--sl-warn-border);">◐</span> Parcial</span>
+        <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded-md font-bold border" style="background: var(--sl-fail-bg); color: var(--sl-fail-ink); border-color: var(--sl-fail-border);">⏳</span> Pendente (clique p/ curar)</span>
+        <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded-md font-bold border" style="background: var(--muted); color: var(--muted-foreground); border-color: var(--border);">—</span> N/A</span>
+      </div>
+
+      <div id="vaccinesTableCard" class="sl-card rounded-2xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
             <thead id="vaccinesTableHead">
               <tr class="border-b text-[11px] font-bold uppercase tracking-wider"
                   style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);">
                 <th scope="col" class="py-2.5 px-3">Vacina / Skill Arquitetural</th>
-                <th scope="col" class="py-2.5 px-3">Mr. Coach</th>
-                <th scope="col" class="py-2.5 px-3">ReformAI</th>
-                <th scope="col" class="py-2.5 px-3">Smart EV Hub</th>
-                <th scope="col" class="py-2.5 px-3">Mecanic Lab</th>
-                <th scope="col" class="py-2.5 px-3">Tattoo SaaS</th>
               </tr>
             </thead>
             <tbody id="vaccinesTableBody" class="divide-y" style="border-color: var(--border);">
@@ -532,6 +561,8 @@
           </table>
         </div>
       </div>
+
+      <div id="vaccinesDetailCards" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
     <!-- SEÇÃO 4: AUTO-HEAL & VACINAS 1-CLIQUE (NOVIDADE) -->
@@ -1823,6 +1854,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
 
       function renderProductCards() {
         renderExecutiveKpis();
+        if (typeof renderVaccinesTable === "function") renderVaccinesTable();
         const grid = document.getElementById("productCardsGrid");
         const statusFilter = state.fleetStatusFilter || "ALL";
         const visibleProducts = state.selectedProduct === "ALL"
@@ -2098,33 +2130,211 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         `;
       }
 
+      function renderVaccineCompactCell(cellRaw, productId) {
+        const st = parseVaccineCell(cellRaw);
+        const map = {
+          active: { icon: "✓", bg: "var(--sl-ok-bg)", ink: "var(--sl-ok-ink)", border: "var(--sl-ok-border)", clickable: false },
+          partial: { icon: "◐", bg: "var(--sl-warn-bg)", ink: "var(--sl-warn-ink)", border: "var(--sl-warn-border)", clickable: true },
+          recommended: { icon: "⏳", bg: "var(--sl-fail-bg)", ink: "var(--sl-fail-ink)", border: "var(--sl-fail-border)", clickable: true },
+          na: { icon: "—", bg: "var(--muted)", ink: "var(--muted-foreground)", border: "var(--border)", clickable: false }
+        };
+        const b = map[st.type] || map.na;
+        const tip = `${productId}: ${st.text}`;
+        if (b.clickable) {
+          return `
+            <button type="button" data-vac-heal-pid="${escapeHtml(productId)}" title="${escapeHtml(tip)} (Clique para Auto-Heal)"
+                    class="sl-focus inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold border transition hover:scale-105 cursor-pointer"
+                    style="background:${b.bg}; color:${b.ink}; border-color:${b.border};">
+              ${b.icon}
+            </button>`;
+        }
+        return `
+          <span title="${escapeHtml(tip)}"
+                class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold border"
+                style="background:${b.bg}; color:${b.ink}; border-color:${b.border};">
+            ${b.icon}
+          </span>`;
+      }
+
       function renderVaccinesTable() {
         document.getElementById("vaccinesCountLabel").textContent = String(state.vaccines.length);
         const firstRow = state.vaccines[0] || {};
         const productCols = Object.keys(firstRow).filter((k) => k && k !== "skill");
-        const cols = productCols.length ? productCols : [...state.products.map((p) => p.id), "tattoo-saas"];
+        const allCols = productCols.length ? productCols : [...state.products.map((p) => p.id)];
+        const cols = (state.selectedProduct && state.selectedProduct !== "ALL" && allCols.includes(state.selectedProduct))
+          ? [state.selectedProduct]
+          : allCols;
+        const labelMap = Object.fromEntries(state.products.map((p) => [p.id, p.displayName || p.id]));
+
+        // Compute KPIs
+        let totalActive = 0, totalPartial = 0, totalPending = 0, totalApplicable = 0;
+        const enriched = state.vaccines.map((v) => {
+          let active = 0, partial = 0, pending = 0, applicable = 0;
+          for (const c of cols) {
+            const st = parseVaccineCell(v[c]);
+            if (st.type === "na") continue;
+            applicable++;
+            if (st.type === "active") active++;
+            else if (st.type === "partial") partial++;
+            else if (st.type === "recommended") pending++;
+          }
+          totalActive += active;
+          totalPartial += partial;
+          totalPending += pending;
+          totalApplicable += applicable;
+          const pct = applicable ? Math.round(((active + partial * 0.5) / applicable) * 100) : 100;
+          return { row: v, active, partial, pending, applicable, pct };
+        });
+
+        const globalPct = totalApplicable ? Math.round(((totalActive + totalPartial * 0.5) / totalApplicable) * 100) : 100;
+        const summaryEl = document.getElementById("vaccinesSummaryStrip");
+        if (summaryEl) {
+          summaryEl.innerHTML = `
+            <div class="sl-card rounded-xl p-3">
+              <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Cobertura da Matriz</div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span class="text-lg font-black tabular-nums" style="color: var(--sl-ok-ink);">${globalPct}%</span>
+                <span class="text-[11px] font-mono" style="color: var(--muted-foreground);">${totalActive}/${totalApplicable} ativas</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full mt-1.5 overflow-hidden" style="background: var(--sl-track);">
+                <div class="h-full rounded-full" style="width:${globalPct}%; background: var(--sl-emerald);"></div>
+              </div>
+            </div>
+            <div class="sl-card rounded-xl p-3">
+              <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Distribuição de Estados</div>
+              <div class="flex items-center gap-2 mt-1.5 text-xs font-mono font-bold flex-wrap">
+                <span class="px-2 py-0.5 rounded-md border" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border-color: var(--sl-ok-border);">✓ ${totalActive}</span>
+                <span class="px-2 py-0.5 rounded-md border" style="background: var(--sl-warn-bg); color: var(--sl-warn-ink); border-color: var(--sl-warn-border);">◐ ${totalPartial}</span>
+                <span class="px-2 py-0.5 rounded-md border" style="background: var(--sl-fail-bg); color: var(--sl-fail-ink); border-color: var(--sl-fail-border);">⏳ ${totalPending}</span>
+              </div>
+            </div>
+            <div class="sl-card rounded-xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Gaps Prioritários</div>
+                <div class="text-lg font-black tabular-nums mt-0.5" style="color: ${totalPending + totalPartial > 0 ? "var(--sl-warn-ink)" : "var(--sl-ok-ink)"};">${totalPending + totalPartial}</div>
+              </div>
+              <button type="button" id="btnVacGoAutoHeal" class="sl-focus px-3 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer" style="background: var(--primary); color: var(--primary-foreground); border-color: transparent;">⚡ Auto-Heal</button>
+            </div>`;
+          document.getElementById("btnVacGoAutoHeal")?.addEventListener("click", () => {
+            state.activeTab = "autoheal";
+            renderNavigation();
+          });
+        }
+
+        // Filter & Search
+        const q = (document.getElementById("vaccineSearchInput")?.value || "").trim().toLowerCase();
+        const fMode = state.vaccineFilter || "ALL";
+        document.querySelectorAll("[data-vac-filter]").forEach((btn) => {
+          const active = btn.getAttribute("data-vac-filter") === fMode;
+          btn.style.background = active ? "var(--sl-ok-bg)" : "var(--card)";
+          btn.style.color = active ? "var(--sl-accent-ink)" : "var(--muted-foreground)";
+          btn.style.borderColor = active ? "var(--sl-ok-border)" : "var(--border)";
+        });
+
+        const viewMode = state.vaccineViewMode || "heatmap";
+        const btnHeat = document.getElementById("btnVacViewHeatmap");
+        const btnCards = document.getElementById("btnVacViewCards");
+        if (btnHeat && btnCards) {
+          btnHeat.style.background = viewMode === "heatmap" ? "var(--sl-ok-bg)" : "transparent";
+          btnHeat.style.color = viewMode === "heatmap" ? "var(--sl-ok-ink)" : "var(--muted-foreground)";
+          btnCards.style.background = viewMode === "cards" ? "var(--sl-ok-bg)" : "transparent";
+          btnCards.style.color = viewMode === "cards" ? "var(--sl-ok-ink)" : "var(--muted-foreground)";
+        }
+
+        const filtered = enriched.filter((item) => {
+          if (q && !String(item.row.skill || "").toLowerCase().includes(q)) return false;
+          if (fMode === "GAPS") return item.pending + item.partial > 0;
+          if (fMode === "FULL") return item.pending + item.partial === 0;
+          return true;
+        });
+
+        const tableCard = document.getElementById("vaccinesTableCard");
+        const detailCards = document.getElementById("vaccinesDetailCards");
+
+        if (viewMode === "cards") {
+          tableCard?.classList.add("hidden");
+          if (detailCards) {
+            detailCards.classList.remove("hidden");
+            detailCards.innerHTML = filtered.map(({ row, pct, pending, partial }) => `
+              <div class="sl-card rounded-2xl p-4 space-y-3 border" style="border-color: var(--border);">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-mono text-xs font-bold break-all">${escapeHtml(row.skill)}</div>
+                    <div class="text-[11px] mt-0.5" style="color: var(--muted-foreground);">Adoção na frota: <strong style="color: var(--foreground);">${pct}%</strong></div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0"
+                        style="background:${pending + partial === 0 ? "var(--sl-ok-bg)" : "var(--sl-warn-bg)"}; color:${pending + partial === 0 ? "var(--sl-ok-ink)" : "var(--sl-warn-ink)"}; border-color:${pending + partial === 0 ? "var(--sl-ok-border)" : "var(--sl-warn-border)"};">
+                    ${pending + partial === 0 ? "100% OK" : `${pending + partial} gap(s)`}
+                  </span>
+                </div>
+                <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--sl-track);">
+                  <div class="h-full rounded-full" style="width:${pct}%; background:${pct >= 80 ? "var(--sl-emerald)" : pct >= 50 ? "#F59E0B" : "#F43F5E"};"></div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${cols.map((c) => {
+                    const st = parseVaccineCell(row[c]);
+                    const lbl = labelMap[c] || c;
+                    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px]" style="background: var(--background); border-color: var(--border);"><strong>${escapeHtml(getProductInitials(lbl))}</strong> ${renderVaccineBadge(row[c])}</span>`;
+                  }).join("")}
+                </div>
+              </div>
+            `).join("") || `<div class="sl-card rounded-2xl p-6 text-center text-xs col-span-full" style="color: var(--muted-foreground);">Nenhuma vacina corresponde ao filtro atual.</div>`;
+          }
+          return;
+        }
+
+        tableCard?.classList.remove("hidden");
+        detailCards?.classList.add("hidden");
 
         const thead = document.getElementById("vaccinesTableHead");
         if (thead) {
-          const labelMap = Object.fromEntries(state.products.map((p) => [p.id, p.displayName || p.id]));
           thead.innerHTML = `
-            <tr class="border-b text-[11px] font-bold uppercase tracking-wider"
+            <tr class="border-b text-[10px] font-bold uppercase tracking-wider"
                 style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);">
-              <th scope="col" class="py-2.5 px-3">Vacina / Skill Arquitetural</th>
-              ${cols.map((c) => `<th scope="col" class="py-2.5 px-3">${escapeHtml(labelMap[c] || c)}</th>`).join("")}
+              <th scope="col" class="py-2.5 px-3 sticky left-0 z-10" style="background: var(--muted);">Vacina / Skill</th>
+              ${cols.map((c) => {
+                const name = labelMap[c] || c;
+                return `<th scope="col" class="py-2.5 px-2 text-center" title="${escapeHtml(name)}">
+                  <span class="inline-flex flex-col items-center">
+                    <span class="font-extrabold">${escapeHtml(getProductInitials(name))}</span>
+                    <span class="text-[9px] font-normal lowercase opacity-75 max-w-[64px] truncate">${escapeHtml(c)}</span>
+                  </span>
+                </th>`;
+              }).join("")}
+              <th scope="col" class="py-2.5 px-3 text-right">Adoção</th>
             </tr>
           `;
         }
 
         const tbody = document.getElementById("vaccinesTableBody");
-        tbody.innerHTML = state.vaccines.map((v) => {
+        tbody.innerHTML = filtered.map(({ row, pct }) => {
           return `
             <tr class="hover:bg-black/5 dark:hover:bg-white/5 transition">
-              <td class="py-2.5 px-3 font-mono font-medium text-xs break-all">${escapeHtml(v.skill)}</td>
-              ${cols.map((c) => `<td class="py-2.5 px-3">${renderVaccineBadge(v[c])}</td>`).join("")}
+              <td class="py-2.5 px-3 font-mono font-medium text-xs break-all sticky left-0" style="background: var(--card);">${escapeHtml(row.skill)}</td>
+              ${cols.map((c) => `<td class="py-2 px-2 text-center">${renderVaccineCompactCell(row[c], c)}</td>`).join("")}
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <div class="w-12 h-1.5 rounded-full overflow-hidden hidden sm:block" style="background: var(--sl-track);">
+                    <div class="h-full rounded-full" style="width:${pct}%; background:${pct >= 80 ? "var(--sl-emerald)" : pct >= 50 ? "#F59E0B" : "#F43F5E"};"></div>
+                  </div>
+                  <span class="font-mono text-[11px] font-bold" style="color:${pct >= 80 ? "var(--sl-ok-ink)" : pct >= 50 ? "var(--sl-warn-ink)" : "var(--sl-fail-ink)"};">${pct}%</span>
+                </div>
+              </td>
             </tr>
           `;
-        }).join("");
+        }).join("") || `<tr><td colspan="${cols.length + 2}" class="p-6 text-center text-xs" style="color: var(--muted-foreground);">Nenhuma vacina corresponde ao filtro atual.</td></tr>`;
+
+        tbody.querySelectorAll("[data-vac-heal-pid]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pid = btn.getAttribute("data-vac-heal-pid");
+            state.selectedProduct = pid;
+            state.activeTab = "autoheal";
+            const sel = document.getElementById("autoHealProjectSelect");
+            if (sel) sel.value = pid;
+            renderNavigation();
+            showToast(`Auto-Heal focado em ${pid}. Escolha a vacina ou rode Dry-Run.`);
+          });
+        });
       }
 
       function renderTelemetryCards() {
@@ -3095,6 +3305,21 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
       document.getElementById("btnCloseProductDrawer")?.addEventListener("click", closeProductDrawer);
       document.getElementById("productDrawerOverlay")?.addEventListener("click", (e) => {
         if (e.target.id === "productDrawerOverlay") closeProductDrawer();
+      });
+
+      // Controles da Matriz de Vacinas (Busca, Filtro e Heatmap/Detalhes)
+      document.getElementById("vaccineSearchInput")?.addEventListener("input", () => renderVaccinesTable());
+      document.querySelectorAll("[data-vac-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.vaccineFilter = btn.getAttribute("data-vac-filter") || "ALL";
+          renderVaccinesTable();
+        });
+      });
+      document.querySelectorAll("[data-vac-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.vaccineViewMode = btn.getAttribute("data-vac-view") || "heatmap";
+          renderVaccinesTable();
+        });
       });
 
       // Toggle Cards / Tabela
