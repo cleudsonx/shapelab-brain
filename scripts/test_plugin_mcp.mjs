@@ -357,16 +357,19 @@ await check("Venture Factory: analyzeProjectSpec + undecided + Cockpit UI", asyn
   });
   assert.equal(analysis.recommendedStack, "flutter-cloudflare");
   assert.ok(Array.isArray(analysis.recommendedModules) && analysis.recommendedModules.includes("asaas-split"));
+  assert.ok(analysis.recommendedModules.includes("growth-core"), "Deveria recomendar growth-core por padrão");
   assert.ok(Array.isArray(analysis.recommendations) && analysis.recommendations.length >= 2);
 
   const undecidedPlan = scMod.scaffoldSaas({
     productName: "spec-demo",
     stack: "undecided",
+    modules: ["growth-core"],
     specContent: "# Spec Demo\nDefinir stack depois.",
     dryRun: true,
   });
   assert.equal(undecidedPlan.stack, "undecided");
   assert.ok(undecidedPlan.plannedFiles.includes("docs/SPEC_SOURCE.md"), "Falta docs/SPEC_SOURCE.md");
+  assert.ok(undecidedPlan.plannedFiles.includes("src/modules/growth/growth-client.ts"), "Falta growth-client.ts");
 
   const cockpitHtml = fs.readFileSync(path.join(PLUGIN_ROOT, "mcp", "cockpit_app.html"), "utf8");
   assert.ok(cockpitHtml.includes("id=\"btnTopNewSaaS\""), "Falta botao hero Novo SaaS");

@@ -143,6 +143,7 @@ export const MODULE_CATALOG = {
   "supabase-rls": "Supabase RLS Multi-Tenant (SECURITY DEFINER anti-recursão)",
   "d1-migrations": "Cloudflare D1 Multi-Tenant Schema & Audit Migrations",
   "reverse-trial": "Landing Growth & Reverse Trial 14d (Planos + Lead Capture)",
+  "growth-core": "Growth Core Telemetry HMAC (/v1/events)",
 };
 
 export const BRAIN_SCAFFOLD_SAAS_TOOL = {
@@ -180,7 +181,7 @@ export const BRAIN_SCAFFOLD_SAAS_TOOL = {
       modules: {
         type: "array",
         items: { type: "string", enum: Object.keys(MODULE_CATALOG) },
-        description: "Módulos opcionais de Dia 1: 'asaas-split', 'whatsapp-dual', 'supabase-rls', 'd1-migrations', 'reverse-trial'.",
+        description: "Módulos opcionais de Dia 1: 'asaas-split', 'whatsapp-dual', 'supabase-rls', 'd1-migrations', 'reverse-trial', 'growth-core'.",
       },
       createGithubRepo: {
         type: "boolean",
@@ -341,7 +342,7 @@ export function analyzeProjectSpec({ specContent = "", fileName = "" } = {}) {
   }
 
   // Day-1 modules detection
-  const recommendedModules = [];
+  const recommendedModules = ["growth-core"];
   if (/\b(pix|asaas|split|pagamento|cobranca|cobrança|assinatura|fintech|bcb|escrow|boleto)\b/.test(lower)) {
     recommendedModules.push("asaas-split");
   }
@@ -493,6 +494,12 @@ function buildPlannedFiles(stackKey, selectedModules = [], hasSpecSource = false
   if (modSet.has("reverse-trial")) {
     files.push(`${webAssetsDir}/planos.html`);
   }
+  if (modSet.has("growth-core")) {
+    if (cfg.hasPythonBackend) files.push("backend/growth/growth_client.py");
+    else if (cfg.hasMonorepoTs) files.push("packages/shared/src/growth-client.ts");
+    else if (cfg.hasFlutter && cfg.hasCloudflareWorker) files.push("worker/src/modules/growth-client.ts");
+    else files.push("src/modules/growth/growth-client.ts");
+  }
 
   files.push(
     "scripts/brain_sync.ps1",
@@ -566,6 +573,7 @@ function registerProductInMatrix({ productId, displayName, provider, brainVersio
         let val = "⏳ Pendente";
         if (l.includes("asaas_split.md") && modSet.has("asaas-split")) val = "✅ (Starter BCB 4893)";
         else if (l.includes("whatsapp_dual_channel.md") && modSet.has("whatsapp-dual")) val = "✅ (Starter Dual)";
+        else if (l.includes("growth_core_integration.md") && modSet.has("growth-core")) val = "✅ (Starter HMAC)";
         else if (l.includes("supabase_rls.md") && modSet.has("supabase-rls")) val = "✅ (Starter RLS)";
         else if (l.includes("auth_anti_takeover.md)") || l.includes("observability_crash_shield")) val = "🟡 (Starter)";
         else if (
@@ -1423,6 +1431,99 @@ CREATE TABLE IF NOT EXISTS worm_audit_log (
 </html>
 `
     );
+  }
+
+  if (modSet.has("growth-core")) {
+    if (stackCfg.hasPythonBackend) {
+      safeWrite(
+        path.join(projectDir, "backend", "growth", "growth_client.py"),
+        `import hashlib
+import hmac
+import json
+import os
+import time
+import urllib.request
+from typing import Any
+
+def emit_growth_event(event_name: str, payload: dict[str, Any]) -> dict[str, Any]:
+    secret = os.getenv("GROWTH_CORE_HMAC_SECRET", "").strip()
+    if not secret:
+        return {"skipped": True, "reason": "GROWTH_CORE_HMAC_SECRET not configured"}
+    url = os.getenv("GROWTH_CORE_URL", "https://growth-core.shapelab.ia.br/v1/events").strip()
+    ts = str(int(time.time()))
+    body = json.dumps({"event_name": event_name, **payload}, separators=(",", ":"))
+    sig = hmac.new(secret.encode("utf-8"), f"{ts}.{body}".encode("utf-8"), hashlib.sha256).hexdigest()
+    req = urllib.request.Request(
+        url,
+        data=body.encode("utf-8"),
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "X-Product-Id": "${cleanName}",
+            "X-Timestamp": ts,
+            "X-Signature": sig,
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            return {"ok": resp.status < 400, "status": resp.status}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+`
+      );
+    } else {
+      const targetGrowthPath = stackCfg.hasMonorepoTs
+        ? path.join(projectDir, "packages", "shared", "src", "growth-client.ts")
+        : stackCfg.hasFlutter && stackCfg.hasCloudflareWorker
+          ? path.join(projectDir, "worker", "src", "modules", "growth-client.ts")
+          : path.join(projectDir, "src", "modules", "growth", "growth-client.ts");
+      safeWrite(
+        targetGrowthPath,
+        `export interface GrowthEventInput {
+  event_id: string;
+  event_name: string;
+  tenant_id?: string;
+  user_id?: string;
+  properties?: Record<string, unknown>;
+}
+
+async function signHmacSha256Hex(secret: string, message: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function emitGrowthEvent(
+  input: GrowthEventInput,
+  env: { GROWTH_CORE_URL?: string; GROWTH_CORE_HMAC_SECRET?: string } = {}
+): Promise<{ ok: boolean; skipped?: boolean; status?: number }> {
+  const secret = (env.GROWTH_CORE_HMAC_SECRET || "").trim();
+  if (!secret) return { ok: true, skipped: true };
+  const url = (env.GROWTH_CORE_URL || "https://growth-core.shapelab.ia.br/v1/events").trim();
+  const ts = String(Math.floor(Date.now() / 1000));
+  const rawBody = JSON.stringify({ ...input, occurred_at: new Date().toISOString() });
+  const signature = await signHmacSha256Hex(secret, \`\${ts}.\${rawBody}\`);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Product-Id": "${cleanName}",
+        "X-Timestamp": ts,
+        "X-Signature": signature,
+      },
+      body: rawBody,
+      signal: AbortSignal.timeout(2500),
+    });
+    return { ok: res.ok, status: res.status };
+  } catch {
+    return { ok: false };
+  }
+}
+`
+      );
+    }
   }
 
   // 9. scripts/brain_sync.ps1

@@ -62,6 +62,15 @@
       "healthEndpoint": "https://acervo-api-orchestrator-oac33wychq-rj.a.run.app/v1/settings/public",
       "provider": "Cloudflare Workers + Cloud Run + Supabase",
       "stage": "production"
+    },
+    {
+      "productId": "growth-core",
+      "name": "Growth Core (Motor de Escala & Telemetria)",
+      "url": "https://growth-core.shapelab.ia.br/api/health",
+      "fallbackUrl": "https://raw.githubusercontent.com/cleudsonx/growth-core/main/package.json",
+      "healthEndpoint": "https://growth-core.shapelab.ia.br/api/health",
+      "provider": "Cloudflare Workers + D1 Edge API",
+      "stage": "production"
     }
   ]
 }

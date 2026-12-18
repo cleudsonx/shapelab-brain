@@ -918,6 +918,10 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
               <input type="checkbox" data-scaffold-module="reverse-trial" class="rounded accent-emerald-500 cursor-pointer" />
               <span>🚀 Reverse Trial 14d + Planos</span>
             </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer" title="Integrado por padrão ao motor Growth Core (desmarque para optar por não integrar)">
+              <input type="checkbox" data-scaffold-module="growth-core" checked class="rounded accent-emerald-500 cursor-pointer" />
+              <span>📈 Growth Core (HMAC)</span>
+            </label>
           </div>
         </div>
 
@@ -2733,11 +2737,11 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
       };
 
       const BLUEPRINTS = {
-        "b2b-cloudflare": { stack: "flutter-cloudflare", modules: ["whatsapp-dual", "d1-migrations", "reverse-trial"], desc: "App Flutter PWA/Mobile com Cloudflare Workers + D1 SQLite na borda e WhatsApp Dual-Channel." },
-        "marketplace-asaas": { stack: "nextjs-fastify-supabase", modules: ["asaas-split", "supabase-rls", "whatsapp-dual"], desc: "Marketplace multi-tenant Next.js + Fastify + Supabase RLS com split financeiro Asaas BCB 4893." },
-        "ai-gemini": { stack: "cloudflare-cloudrun-supabase", modules: ["supabase-rls"], desc: "Micro-SaaS de IA Gemini Flash/Pro com Cloudflare Proxy (Zero-LB) + Cloud Run + Supabase." },
-        "nextjs-seo": { stack: "nextjs-cloudflare", modules: ["d1-migrations", "reverse-trial"], desc: "Plataforma Web SSR/SEO em Next.js na borda Cloudflare + D1 + Reverse Trial 14 dias." },
-        "spec-first": { stack: "undecided", modules: [], desc: "Repositório inicial Docs-as-Code (SPEC.md, ADR-001, .shapelab e CI Gate) para definir stack depois." }
+        "b2b-cloudflare": { stack: "flutter-cloudflare", modules: ["whatsapp-dual", "d1-migrations", "reverse-trial", "growth-core"], desc: "App Flutter PWA/Mobile com Cloudflare Workers + D1 SQLite na borda e WhatsApp Dual-Channel." },
+        "marketplace-asaas": { stack: "nextjs-fastify-supabase", modules: ["asaas-split", "supabase-rls", "whatsapp-dual", "growth-core"], desc: "Marketplace multi-tenant Next.js + Fastify + Supabase RLS com split financeiro Asaas BCB 4893." },
+        "ai-gemini": { stack: "cloudflare-cloudrun-supabase", modules: ["supabase-rls", "growth-core"], desc: "Micro-SaaS de IA Gemini Flash/Pro com Cloudflare Proxy (Zero-LB) + Cloud Run + Supabase." },
+        "nextjs-seo": { stack: "nextjs-cloudflare", modules: ["d1-migrations", "reverse-trial", "growth-core"], desc: "Plataforma Web SSR/SEO em Next.js na borda Cloudflare + D1 + Reverse Trial 14 dias." },
+        "spec-first": { stack: "undecided", modules: ["growth-core"], desc: "Repositório inicial Docs-as-Code (SPEC.md, ADR-001, .shapelab e CI Gate) para definir stack depois." }
       };
 
       const STACK_UI_META = {
