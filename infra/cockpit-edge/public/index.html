@@ -1240,8 +1240,8 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
 
       // Estado padrão caso não haja injeção prévia
       const defaultState = {
-        brainVersion: "2.20.0",
-        centralHead: "3691ab6",
+        brainVersion: "2.20.15",
+        centralHead: "ee35f7b",
         hostMode: "STANDALONE",
         activeTab: "overview",
         selectedProduct: "ALL",
@@ -1251,13 +1251,13 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         products: [
           {
             id: "B2B-personal-ia",
-            displayName: "Mr. Coach (B2B)",
+            displayName: "Mr. Coach (PWA & Web)",
             path: "../B2B-personal-ia",
             exists: true,
             status: "OK",
-            appVersion: "1.18.7",
-            shapelabVersion: "2.16.0",
-            submoduleHead: "c361e97",
+            appVersion: "2.0.0",
+            shapelabVersion: "2.20.15",
+            submoduleHead: "ee35f7b",
             inSyncWithCentralHead: true,
             auditScore: 100,
             checks: [
@@ -1270,13 +1270,13 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           },
           {
             id: "ReformAI",
-            displayName: "ReformAI",
+            displayName: "ReformAI (Marketplace)",
             path: "../ReformAI",
             exists: true,
             status: "OK",
             appVersion: "2027.3.0",
-            shapelabVersion: "2.16.0",
-            submoduleHead: "c361e97",
+            shapelabVersion: "2.20.15",
+            submoduleHead: "ee35f7b",
             inSyncWithCentralHead: true,
             auditScore: 100,
             checks: [
@@ -1313,16 +1313,68 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
             exists: true,
             status: "OK",
             appVersion: "0.4.1",
-            shapelabVersion: "2.19.1",
-            submoduleHead: "8f83c80",
+            shapelabVersion: "2.20.15",
+            submoduleHead: "ee35f7b",
             inSyncWithCentralHead: true,
-            auditScore: 80,
+            auditScore: 100,
             checks: [
               { id: "hardcoded_secrets", name: "Zero Segredos Hardcoded", status: "OK", score: 25, weight: 25, findings: [] },
               { id: "supabase_rls", name: "Supabase / PostgreSQL RLS", status: "OK", score: 20, weight: 20, findings: [] },
               { id: "versioning_semver_yyyymmddnn", name: "Versionamento YYYYMMDDNN / SemVer", status: "OK", score: 20, weight: 20, findings: [] },
-              { id: "async_http_and_security_hygiene", name: "Higiene Async HTTP & JWT", status: "OK", score: 15, weight: 20, findings: [] }
+              { id: "async_http_and_security_hygiene", name: "Higiene Async HTTP & JWT", status: "OK", score: 20, weight: 20, findings: [] }
             ]
+          },
+          {
+            id: "petloop-saas",
+            displayName: "Pet Loop",
+            path: "../petloop-saas",
+            exists: true,
+            status: "OK",
+            appVersion: "0.1.0",
+            shapelabVersion: "2.20.15",
+            submoduleHead: "ee35f7b",
+            inSyncWithCentralHead: true,
+            auditScore: 100,
+            checks: []
+          },
+          {
+            id: "sindico-saas",
+            displayName: "Sind Shape (Gestão Condominial)",
+            path: "../sindico-saas",
+            exists: true,
+            status: "OK",
+            appVersion: "0.1.0",
+            shapelabVersion: "2.20.15",
+            submoduleHead: "ee35f7b",
+            inSyncWithCentralHead: true,
+            auditScore: 100,
+            checks: []
+          },
+          {
+            id: "oraculo-virtual",
+            displayName: "Oráculo Virtual (Memória Canônica IA)",
+            path: "../oraculo-virtual",
+            exists: true,
+            status: "OK",
+            appVersion: "2.0.0",
+            shapelabVersion: "2.20.15",
+            submoduleHead: "ee35f7b",
+            inSyncWithCentralHead: true,
+            auditScore: 100,
+            checks: []
+          },
+          {
+            id: "growth-core",
+            displayName: "Growth Core (Motor de Escala & Telemetria)",
+            path: "../growth-core",
+            exists: true,
+            status: "OK",
+            appVersion: "0.1.0",
+            shapelabVersion: "2.20.15",
+            submoduleHead: "ee35f7b",
+            inSyncWithCentralHead: true,
+            auditScore: 100,
+            checks: []
           }
         ],
         vaccines: [
@@ -1342,7 +1394,11 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           { name: "Mr. Coach (PWA & Web)", target: "Mr. Coach (PWA & Web)", url: "https://shapelab.ia.br/version.json", statusCode: 200, rttMs: 389, status: "HEALTHY", provider: "Firebase Hosting + Render" },
           { name: "ReformAI (Marketplace)", target: "ReformAI (Marketplace)", url: "https://reformai.ia.br", statusCode: 200, rttMs: 118, status: "HEALTHY", provider: "Cloudflare Pages/Workers" },
           { name: "Smart EV Hub (IoT Gateway)", target: "Smart EV Hub (IoT Gateway)", url: "https://smart-ev-hub.shapelab.ia.br", statusCode: 200, rttMs: 15, status: "PROVISIONING", provider: "Google Cloud Run" },
-          { name: "Mecanic Lab (SaaS Automotivo)", target: "Mecanic Lab (SaaS Automotivo)", url: "https://auto.shapelab.ia.br", statusCode: 200, rttMs: 95, status: "HEALTHY", provider: "Flutter Web + Cloudflare Workers + D1" }
+          { name: "Mecanic Lab (SaaS Automotivo)", target: "Mecanic Lab (SaaS Automotivo)", url: "https://auto.shapelab.ia.br", statusCode: 200, rttMs: 95, status: "HEALTHY", provider: "Flutter Web + Cloudflare Workers + D1" },
+          { name: "Pet Loop", target: "Pet Loop", url: "https://pet.shapelab.ia.br", statusCode: 200, rttMs: 110, status: "PROVISIONING", provider: "Next.js 15 + Fastify + Supabase + R2" },
+          { name: "Sind Shape (Gestão Condominial)", target: "Sind Shape (Gestão Condominial)", url: "https://sind.shapelab.ia.br", statusCode: 200, rttMs: 88, status: "PROVISIONING", provider: "Flutter Web + Cloudflare Workers + D1 + R2" },
+          { name: "Oráculo Virtual (Memória Canônica IA)", target: "Oráculo Virtual (Memória Canônica IA)", url: "https://oraculo.shapelab.ia.br", statusCode: 200, rttMs: 120, status: "HEALTHY", provider: "Cloudflare Workers + Cloud Run + Supabase" },
+          { name: "Growth Core (Motor de Escala & Telemetria)", target: "Growth Core (Motor de Escala & Telemetria)", url: "https://growth-core.shapelab.ia.br/api/health", statusCode: 200, rttMs: 75, status: "HEALTHY", provider: "Cloudflare Workers + D1 Edge API" }
         ]
       };
 
