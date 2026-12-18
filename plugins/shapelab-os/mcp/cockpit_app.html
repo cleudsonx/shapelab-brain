@@ -259,12 +259,12 @@
           <kbd class="px-1.5 py-0.5 text-[10px] font-mono rounded border" style="background: var(--card); border-color: var(--border);">⌘K</kbd>
         </button>
 
-        <!-- Live Server Status Indicator -->
-        <span id="bridgeModeBadge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-medium rounded-md border"
-              style="background: var(--muted); border-color: var(--border);">
+        <!-- Live Server / Edge Status Indicator -->
+        <button type="button" id="bridgeModeBadge" class="sl-focus hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono font-medium rounded-md border cursor-pointer transition hover:opacity-90"
+              style="background: var(--muted); border-color: var(--border);" title="Status da conexão / Autenticar Edge">
           <span id="bridgeDot" class="w-2 h-2 rounded-full" style="background: var(--sl-warn-ink);"></span>
           <span id="bridgeLabel">Detectando Backend...</span>
-        </span>
+        </button>
 
         <!-- Seletor de Tema -->
         <div class="flex items-center rounded-lg p-0.5 border text-xs"
@@ -681,6 +681,38 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
 
       <div id="telemetryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <!-- Injetado dinamicamente via JS -->
+      </div>
+
+      <!-- Painel Growth Core Telemetry -->
+      <div class="sl-card rounded-2xl p-4 sm:p-5 border space-y-3" style="border-color: var(--sl-ok-border);">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">📈</span>
+            <div>
+              <h3 class="text-sm font-bold">Growth Core — Motor de Escala & Eventos Canônicos</h3>
+              <p class="text-[11px] font-mono" style="color: var(--muted-foreground);">https://growth-core.shapelab.ia.br/v1/events • HMAC-SHA256</p>
+            </div>
+          </div>
+          <span id="growthCoreBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border-color: var(--sl-ok-border);">7/7 SDK INTEGRADO</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+          <div class="rounded-xl border p-2.5" style="background: var(--background); border-color: var(--border);">
+            <div class="font-bold">mecanic-saas</div>
+            <div class="font-mono mt-0.5" style="color: var(--sl-ok-ink);">✓ SDK + HMAC Secret</div>
+          </div>
+          <div class="rounded-xl border p-2.5" style="background: var(--background); border-color: var(--border);">
+            <div class="font-bold">sindico-saas</div>
+            <div class="font-mono mt-0.5" style="color: var(--sl-ok-ink);">✓ SDK + HMAC Secret</div>
+          </div>
+          <div class="rounded-xl border p-2.5" style="background: var(--background); border-color: var(--border);">
+            <div class="font-bold">B2B-personal-ia • ReformAI • Smart-EV-Hub</div>
+            <div class="font-mono mt-0.5" style="color: var(--sl-warn-ink);">⚡ SDK OK • Secret em prod pendente</div>
+          </div>
+          <div class="rounded-xl border p-2.5" style="background: var(--background); border-color: var(--border);">
+            <div class="font-bold">petloop-saas • oraculo-virtual</div>
+            <div class="font-mono mt-0.5" style="color: var(--sl-warn-ink);">⚡ SDK OK • Secret em prod pendente</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1181,6 +1213,30 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
     </div>
   </div>
 
+  <!-- MODAL DE AUTENTICAÇÃO CLOUDFLARE EDGE -->
+  <div id="edgeAuthModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Autenticação Edge Zero-Trust">
+    <div class="w-full max-w-md rounded-2xl border shadow-2xl p-5 space-y-4" style="background: var(--card); border-color: var(--border);">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">🔐 Conectar ao ShapeLab Edge</h3>
+          <p class="text-[11px]" style="color: var(--muted-foreground);">Informe o Bearer Token (<code class="font-mono">COCKPIT_ADMIN_TOKEN</code>) para liberar dados ao vivo do GitHub.</p>
+        </div>
+        <button type="button" id="btnCloseEdgeAuth" class="sl-focus px-2 py-1 rounded-lg text-xs border cursor-pointer" style="background: var(--muted); border-color: var(--border);">ESC</button>
+      </div>
+      <div class="space-y-2">
+        <label for="edgeTokenInput" class="block text-[11px] font-semibold" style="color: var(--muted-foreground);">Token de Administração</label>
+        <input id="edgeTokenInput" type="password" autocomplete="off" placeholder="Cole o COCKPIT_ADMIN_TOKEN..."
+               class="w-full text-xs font-mono px-3 py-2 rounded-xl border sl-focus"
+               style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+        <p id="edgeAuthFeedback" class="text-[11px] hidden" style="color: var(--sl-fail-ink);"></p>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="btnClearEdgeToken" class="sl-focus px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">Limpar Token</button>
+        <button type="button" id="btnSaveEdgeToken" class="sl-focus px-4 py-2 rounded-xl text-xs font-bold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Autenticar & Sincronizar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOASTS FLUTUANTES -->
   <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
@@ -1518,20 +1574,55 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         con.scrollTop = con.scrollHeight;
       }
 
+      function getEdgeToken() {
+        try { return sessionStorage.getItem("shapelab_edge_token") || ""; } catch { return ""; }
+      }
+      function getAuthHeaders(extra = {}) {
+        const tok = getEdgeToken();
+        return tok ? { ...extra, Authorization: `Bearer ${tok}` } : { ...extra };
+      }
+      function toggleEdgeAuthModal(forceOpen, errMsg = "") {
+        const m = document.getElementById("edgeAuthModal");
+        const inp = document.getElementById("edgeTokenInput");
+        const fb = document.getElementById("edgeAuthFeedback");
+        if (!m) return;
+        const open = typeof forceOpen === "boolean" ? forceOpen : m.classList.contains("hidden");
+        m.classList.toggle("hidden", !open);
+        m.classList.toggle("flex", open);
+        if (fb) {
+          fb.textContent = errMsg || "";
+          fb.classList.toggle("hidden", !errMsg);
+        }
+        if (open && inp) {
+          inp.value = getEdgeToken();
+          setTimeout(() => inp.focus(), 20);
+        }
+      }
+
       // Check se Live Backend HTTP está online e hidrata dados reais
       async function checkLiveBackend() {
         try {
-          const res = await fetch(`${LIVE_SERVER_URL}/api/data`, { method: "GET" });
+          const res = await fetch(`${LIVE_SERVER_URL}/api/data`, { method: "GET", headers: getAuthHeaders() });
           if (res.ok) {
             const json = await res.json();
             applyHydratedData(json);
             state.isLiveServerOnline = true;
-            state.hostMode = "LIVE SERVER (127.0.0.1:3333)";
-            updateBridgeUI(true, "LIVE SERVER CONECTADO");
+            state.isEdgeLocked = false;
+            state.hostMode = json.hostMode || "LIVE SERVER (127.0.0.1:3333)";
+            const isEdge = String(state.hostMode).toUpperCase().includes("EDGE");
+            updateBridgeUI(true, isEdge ? "EDGE LIVE CONECTADO" : "LIVE SERVER CONECTADO");
             return true;
+          }
+          if (res.status === 401 || res.status === 403) {
+            state.isLiveServerOnline = false;
+            state.isEdgeLocked = true;
+            state.hostMode = "CLOUDFLARE EDGE (Locked)";
+            updateBridgeUI(false, "EDGE LOCKED • Autenticar");
+            return false;
           }
         } catch {}
         state.isLiveServerOnline = false;
+        state.isEdgeLocked = false;
         if (window.parent && window.parent !== window) {
           state.hostMode = "MCP HOST (Antigravity)";
           updateBridgeUI(true, "MCP HOST CONECTADO");
@@ -1568,9 +1659,12 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           try {
             const res = await fetch(`${LIVE_SERVER_URL}/api/${endpoint}`, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: getAuthHeaders({ "Content-Type": "application/json" }),
               body: JSON.stringify(payload || {})
             });
+            if (res.status === 401 || res.status === 403) {
+              toggleEdgeAuthModal(true, "Sessão Edge não autenticada. Informe o COCKPIT_ADMIN_TOKEN.");
+            }
             if (res.ok) {
               const data = await res.json();
               return { success: true, live: true, via: "LIVE_SERVER", data };
@@ -3279,6 +3373,17 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         m.classList.remove("flex");
       }
 
+      const PRODUCT_LIVE_META = {
+        "B2B-personal-ia": { url: "https://mrcoach.shapelab.ia.br", growthHmac: "pending" },
+        "ReformAI": { url: "https://reformai.ia.br", growthHmac: "pending" },
+        "Smart-EV-Hub": { url: "https://smart-ev-hub.shapelab.ia.br", growthHmac: "pending" },
+        "mecanic-saas": { url: "https://mecanic.shapelab.ia.br", growthHmac: "active" },
+        "petloop-saas": { url: "https://petloop.shapelab.ia.br", growthHmac: "pending" },
+        "sindico-saas": { url: "https://sindico.shapelab.ia.br", growthHmac: "active" },
+        "oraculo-virtual": { url: "https://oraculo.shapelab.ia.br", growthHmac: "pending" },
+        "growth-core": { url: "https://growth-core.shapelab.ia.br/health", growthHmac: "hub" }
+      };
+
       // Slide-over Drawer do Produto
       function openProductDrawer(prodId) {
         const p = state.products.find((x) => x.id === prodId);
@@ -3289,6 +3394,13 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         const cov = computeVaccineCoverage(p.id);
         const isOk = p.status === "OK";
         const vacs = state.vaccines || [];
+        const meta = PRODUCT_LIVE_META[p.id] || { url: "", growthHmac: "pending" };
+        const repoUrl = `https://github.com/cleudsonx/${encodeURIComponent(p.id)}`;
+        const growthBadge = meta.growthHmac === "hub"
+          ? { text: "Hub Central", bg: "var(--sl-ok-bg)", ink: "var(--sl-ok-ink)", border: "var(--sl-ok-border)" }
+          : meta.growthHmac === "active"
+            ? { text: "SDK + HMAC Ativo", bg: "var(--sl-ok-bg)", ink: "var(--sl-ok-ink)", border: "var(--sl-ok-border)" }
+            : { text: "SDK OK • Secret Pendente", bg: "var(--sl-warn-bg)", ink: "var(--sl-warn-ink)", border: "var(--sl-warn-border)" };
         body.innerHTML = `
           <div class="flex items-start justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -3323,6 +3435,19 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
               <button type="button" data-drawer-action="audit" data-pid="${escapeHtml(p.id)}" class="sl-focus px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">🛡️ Preflight Audit</button>
               <button type="button" data-drawer-action="edge" data-pid="${escapeHtml(p.id)}" class="sl-focus px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">☁️ Edge Provisioner</button>
               <button type="button" data-drawer-action="autoheal" data-pid="${escapeHtml(p.id)}" class="sl-focus px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">⚡ Auto-Heal</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Observabilidade & Links 360°</div>
+            <div class="rounded-xl border p-2.5 flex items-center justify-between gap-2 text-xs" style="background: var(--background); border-color: var(--border);">
+              <span class="font-semibold">Growth Core</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border" style="background:${growthBadge.bg}; color:${growthBadge.ink}; border-color:${growthBadge.border};">${growthBadge.text}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px]">
+              ${meta.url ? `<a href="${escapeHtml(meta.url)}" target="_blank" rel="noopener noreferrer" class="sl-focus text-center px-2 py-1.5 rounded-lg border font-semibold hover:opacity-85" style="background: var(--muted); border-color: var(--border);">🌐 App</a>` : `<span class="text-center px-2 py-1.5 rounded-lg border opacity-50" style="border-color: var(--border);">🌐 N/A</span>`}
+              <a href="${repoUrl}" target="_blank" rel="noopener noreferrer" class="sl-focus text-center px-2 py-1.5 rounded-lg border font-semibold hover:opacity-85" style="background: var(--muted); border-color: var(--border);">🐙 Repo</a>
+              <a href="${repoUrl}/actions" target="_blank" rel="noopener noreferrer" class="sl-focus text-center px-2 py-1.5 rounded-lg border font-semibold hover:opacity-85" style="background: var(--muted); border-color: var(--border);">⚙️ Actions</a>
             </div>
           </div>
 
@@ -3464,7 +3589,33 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           toggleProductSwitcher(false);
           closeProductDrawer();
           toggleShortcutsModal(false);
+          toggleEdgeAuthModal(false);
           setMobileSidebar(false);
+        }
+      });
+
+      document.getElementById("bridgeModeBadge")?.addEventListener("click", () => toggleEdgeAuthModal(true));
+      document.getElementById("btnCloseEdgeAuth")?.addEventListener("click", () => toggleEdgeAuthModal(false));
+      document.getElementById("edgeAuthModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "edgeAuthModal") toggleEdgeAuthModal(false);
+      });
+      document.getElementById("btnClearEdgeToken")?.addEventListener("click", async () => {
+        try { sessionStorage.removeItem("shapelab_edge_token"); } catch {}
+        toggleEdgeAuthModal(false);
+        await checkLiveBackend();
+        renderAll();
+      });
+      document.getElementById("btnSaveEdgeToken")?.addEventListener("click", async () => {
+        const val = (document.getElementById("edgeTokenInput")?.value || "").trim();
+        if (!val) { toggleEdgeAuthModal(true, "Informe um token válido."); return; }
+        try { sessionStorage.setItem("shapelab_edge_token", val); } catch {}
+        const ok = await checkLiveBackend();
+        if (ok) {
+          toggleEdgeAuthModal(false);
+          renderAll();
+          showToast("Edge autenticado e sincronizado ao vivo.", "ok");
+        } else {
+          toggleEdgeAuthModal(true, "Token rejeitado pelo Edge (401/403) ou backend offline.");
         }
       });
 

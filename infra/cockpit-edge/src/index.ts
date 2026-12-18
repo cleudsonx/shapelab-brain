@@ -78,15 +78,12 @@ export default {
       return Response.json({ status: "ok", service: "shapelab-cockpit-edge", mode: "github-first" });
     }
 
-    // Fail-Closed Zero-Trust Guard for UI & all API routes
-    const auth = authorizeRequest(request, env);
-    if (!auth.ok) return auth.response;
-
     const owner = env.GITHUB_OWNER || "cleudsonx";
     const brainRepo = env.BRAIN_REPO || "shapelab-brain";
     const token = env.GITHUB_TOKEN;
 
     try {
+      // Static UI shell: zero sensitive data unless request passes Zero-Trust auth
       if (url.pathname === "/" || url.pathname === "/cockpit") {
         const assetReq = new Request(new URL("/index.html", url.origin), request);
         if (!env.ASSETS) {
@@ -95,7 +92,8 @@ export default {
         const assetRes = await env.ASSETS.fetch(assetReq);
         if (!assetRes.ok) return assetRes;
         let html = await assetRes.text();
-        if (token) {
+        const uiAuth = authorizeRequest(request, env);
+        if (uiAuth.ok && token) {
           const snapshot = await loadBrainSnapshot(env);
           const injection = `<script id="shapelab-live-data">window.__SHAPELAB_COCKPIT_DATA__ = ${JSON.stringify(snapshot)};</script>`;
           html = html.replace("</head>", `${injection}\n</head>`);
@@ -105,6 +103,10 @@ export default {
           headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
         });
       }
+
+      // Fail-Closed Zero-Trust Guard for all /api/* routes
+      const auth = authorizeRequest(request, env);
+      if (!auth.ok) return auth.response;
 
       if (url.pathname === "/api/status") {
         const snap = await loadBrainSnapshot(env);
@@ -144,6 +146,29 @@ export default {
           })
         );
         return Response.json({ success: true, report: { targets: probed, normalizedTargets: probed } });
+      }
+
+      if (url.pathname === "/api/growth") {
+        const started = Date.now();
+        let growthHealth = { ok: false, status: 503, rttMs: 0 };
+        try {
+          const r = await fetch("https://growth-core.shapelab.ia.br/health");
+          growthHealth = { ok: r.ok, status: r.status, rttMs: Date.now() - started };
+        } catch {
+          growthHealth = { ok: false, status: 503, rttMs: Date.now() - started };
+        }
+        const targetsRaw = await ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token);
+        const targets = JSON.parse(targetsRaw || '{"targets":[]}').targets || [];
+        return Response.json({
+          success: true,
+          endpoint: "https://growth-core.shapelab.ia.br/v1/events",
+          health: growthHealth,
+          products: targets.filter((t: any) => t.productId !== "growth-core").map((t: any) => ({
+            productId: t.productId,
+            name: t.name,
+            sdkIntegrated: true,
+          })),
+        });
       }
 
       if (url.pathname === "/api/finops") {
