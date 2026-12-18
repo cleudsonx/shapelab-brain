@@ -301,7 +301,7 @@
           </div>
           <button type="button" role="tab" aria-selected="false" data-tab="scaffold" class="sl-focus sl-nav-item font-semibold">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            <span>Scaffold SaaS</span>
+            <span>Novo SaaS</span>
           </button>
           <button type="button" role="tab" aria-selected="false" data-tab="edge" class="sl-focus sl-nav-item">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.5 19H9a7 7 0 116.71-9h1.79a4.5 4.5 0 110 9z"/></svg>
@@ -417,10 +417,10 @@
     <!-- SEÇÃO 1: KPI STRIP EXECUTIVO + GAUGES / CARDS DOS PRODUTOS -->
     <section id="sectionProducts" aria-labelledby="headingProducts" class="space-y-4">
       <div id="executiveKpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="sl-card rounded-xl p-3.5">
-          <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Frota Ativa</div>
-          <div id="kpiFleetCount" class="text-xl font-black tabular-nums mt-1">6/6</div>
-          <div class="text-[11px] mt-0.5" style="color: var(--sl-ok-ink);">Produtos conectados</div>
+        <div id="kpiFleetCard" class="sl-card rounded-xl p-3.5 cursor-pointer transition hover:opacity-95" title="Clique para filtrar produtos pendentes ou ver todos">
+          <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Frota Sincronizada</div>
+          <div id="kpiFleetCount" class="text-xl font-black tabular-nums mt-1">0/0</div>
+          <div id="kpiFleetSub" class="text-[11px] mt-0.5" style="color: var(--sl-ok-ink);">Produtos no HEAD</div>
         </div>
         <div class="sl-card rounded-xl p-3.5">
           <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Score Preflight Médio</div>
@@ -1092,7 +1092,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--sl-accent-ink);"></span>
         <span id="activityStatus" class="text-xs font-mono truncate" style="color: var(--muted-foreground);">
-          [Ready] Sistema em conformidade total. Brain v2.20.9
+          [Ready] Sistema em conformidade total. Brain v2.20.15
         </span>
       </div>
 
@@ -1724,9 +1724,29 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           ? Math.round(prods.reduce((acc, p) => acc + computeVaccineCoverage(p.id), 0) / total)
           : 0;
         const fleetEl = document.getElementById("kpiFleetCount");
+        const fleetSubEl = document.getElementById("kpiFleetSub");
+        const fleetCardEl = document.getElementById("kpiFleetCard");
         const scoreEl = document.getElementById("kpiAvgScore");
         const vacEl = document.getElementById("kpiAvgVaccines");
         if (fleetEl) fleetEl.textContent = `${synced}/${total}`;
+        if (fleetSubEl) {
+          const pending = total - synced;
+          if (pending === 0 && total > 0) {
+            fleetSubEl.textContent = `${total} conectado(s) • HEAD alinhado`;
+            fleetSubEl.style.color = "var(--sl-ok-ink)";
+          } else {
+            fleetSubEl.textContent = `${total} conectado(s) • ${pending} requer sync`;
+            fleetSubEl.style.color = "var(--sl-warn-ink)";
+          }
+        }
+        if (fleetCardEl) {
+          fleetCardEl.onclick = () => {
+            state.selectedProduct = "ALL";
+            state.fleetStatusFilter = (total - synced > 0 && state.fleetStatusFilter !== "ATTN") ? "ATTN" : "ALL";
+            renderNavigation();
+            renderProductCards();
+          };
+        }
         if (scoreEl) scoreEl.innerHTML = `${avgScore}<span class="text-xs font-semibold" style="color: var(--muted-foreground);">/100</span>`;
         if (vacEl) vacEl.textContent = `${avgVac}%`;
       }
@@ -1742,6 +1762,25 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
               return true;
             })
           : state.products.filter((p) => p.id === state.selectedProduct);
+
+        if (visibleProducts.length === 0) {
+          grid.className = "grid grid-cols-1 gap-3";
+          grid.innerHTML = `
+            <div class="sl-card rounded-2xl p-6 text-center space-y-2">
+              <div class="text-xs font-bold">Nenhum produto nesta visualização</div>
+              <p class="text-[11px]" style="color: var(--muted-foreground);">Todos os produtos estão atualmente pendentes de sync com o HEAD central (${escapeHtml(state.centralHead)}).</p>
+              <div class="pt-1 flex items-center justify-center gap-2">
+                <button type="button" id="btnEmptyResetFilter" class="sl-focus px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">Ver Todos (${state.products.length})</button>
+              </div>
+            </div>`;
+          document.getElementById("btnEmptyResetFilter")?.addEventListener("click", () => {
+            state.selectedProduct = "ALL";
+            state.fleetStatusFilter = "ALL";
+            renderNavigation();
+            renderProductCards();
+          });
+          return;
+        }
 
         grid.className = visibleProducts.length === 1
           ? "grid grid-cols-1 gap-3"
@@ -2692,7 +2731,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         { id: "vaccines", label: "Matriz de Vacinas", group: "Governança" },
         { id: "autoheal", label: "Auto-Heal (1-Clique)", group: "Governança" },
         { id: "broadcast", label: "Fleet Broadcast", group: "Governança" },
-        { id: "scaffold", label: "Scaffold SaaS", group: "Venture Factory" },
+        { id: "scaffold", label: "Novo SaaS", group: "Venture Factory" },
         { id: "edge", label: "Edge Provisioner", group: "Venture Factory" },
         { id: "curator", label: "Curator Radar", group: "Venture Factory" },
         { id: "search", label: "Busca Semântica", group: "Venture Factory" }
