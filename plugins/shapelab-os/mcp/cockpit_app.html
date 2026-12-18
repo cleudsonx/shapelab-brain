@@ -358,12 +358,59 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <main class="flex-1 min-w-0 space-y-5">
 
-      <!-- Barra de Filtro de Produtos (Dinâmica) -->
-      <div id="productFilterGroup" class="flex items-center gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Filtrar produto">
-        <span class="text-[11px] font-medium mr-1 hidden sm:inline" style="color: var(--muted-foreground);">Produto:</span>
-        <button type="button" data-product-filter="ALL"
-                class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">
-          Todos (6)
+      <!-- Barra de Contexto da Frota (Product Switcher Moderno, sem scrollbar) -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="relative" id="productSwitcherWrap">
+          <button type="button" id="productSwitcherBtn" aria-haspopup="listbox" aria-expanded="false"
+                  class="sl-focus flex items-center gap-2.5 px-3 py-1.5 rounded-xl border text-left transition hover:opacity-95 cursor-pointer"
+                  style="background: var(--card); border-color: var(--border); min-width: 240px;">
+            <span id="productSwitcherAvatar" class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-extrabold shrink-0"
+                  style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border: 1px solid var(--sl-ok-border);">SL</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span id="productSwitcherLabel" class="text-xs font-bold truncate">Todos os Produtos (7)</span>
+                <span id="productSwitcherBadge" class="px-1.5 py-0.2 rounded-full text-[9px] font-bold border shrink-0"
+                      style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border-color: var(--sl-ok-border);">FROTA</span>
+              </div>
+            </div>
+            <kbd class="hidden sm:inline px-1.5 py-0.5 text-[9px] font-mono rounded border" style="background: var(--muted); border-color: var(--border); color: var(--muted-foreground);">P</kbd>
+            <svg class="w-3.5 h-3.5 shrink-0" style="color: var(--muted-foreground);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
+          </button>
+
+          <div id="productSwitcherMenu" role="listbox" aria-label="Selecionar Produto"
+               class="hidden absolute left-0 mt-1.5 w-80 sm:w-96 rounded-2xl border shadow-2xl p-2 z-40 space-y-1.5"
+               style="background: var(--card); border-color: var(--border);">
+            <div class="px-1">
+              <input type="text" id="productSwitcherSearch" placeholder="Buscar produto por nome ou ID..."
+                     class="sl-focus w-full px-2.5 py-1.5 rounded-lg border text-xs"
+                     style="background: var(--background); border-color: var(--border); color: var(--foreground);" />
+            </div>
+            <div id="productSwitcherList" class="max-h-72 overflow-y-auto space-y-1 pr-0.5"></div>
+          </div>
+        </div>
+
+        <div id="productFilterGroup" class="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Filtro rápido de frota">
+          <button type="button" data-fleet-status="ALL" class="sl-focus px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer">Todos (7)</button>
+          <button type="button" data-fleet-status="OK" class="sl-focus px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer">Saudáveis</button>
+          <button type="button" data-fleet-status="ATTN" class="sl-focus px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer">Atenção</button>
+        </div>
+      </div>
+
+      <!-- Faixa Guiada Contextual da Tela -->
+      <div id="guidedTabBanner" class="rounded-xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"
+           style="background: var(--card); border-color: var(--border);">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="guidedBannerIcon" class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0"
+                style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">🧭</span>
+          <div class="min-w-0">
+            <div id="guidedBannerTitle" class="text-xs font-bold truncate">Visão Executiva da Frota</div>
+            <div id="guidedBannerDesc" class="text-[11px] truncate" style="color: var(--muted-foreground);">Selecione um produto acima ou clique em um card para focar auditoria, sync e edge.</div>
+          </div>
+        </div>
+        <button type="button" id="guidedBannerCta"
+                class="sl-focus px-3 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer shrink-0"
+                style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+          ✨ Criar Novo SaaS
         </button>
       </div>
 
@@ -661,6 +708,31 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
           <p class="text-xs mt-0.5" style="color: var(--muted-foreground);">
             Analise uma especificação inicial (0 tokens de API), escolha a stack ShapeLab (ou defina depois) e crie repositório + CI Gate + GitHub origin em 1 clique.
           </p>
+        </div>
+      </div>
+
+      <!-- Stepper Guiado de 3 Passos -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="rounded-xl border px-3 py-2 flex items-center gap-2.5" style="background: var(--card); border-color: var(--sl-ok-border);">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink);">1</span>
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold truncate">Spec / Ideia (0 Tokens)</div>
+            <div class="text-[10px] truncate" style="color: var(--muted-foreground);">Anexe ou cole para auto-preencher</div>
+          </div>
+        </div>
+        <div class="rounded-xl border px-3 py-2 flex items-center gap-2.5" style="background: var(--card); border-color: var(--border);">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0" style="background: var(--muted); color: var(--foreground);">2</span>
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold truncate">Stack &amp; Custo Zero</div>
+            <div class="text-[10px] truncate" style="color: var(--muted-foreground);">11 stacks ou &ldquo;Definir Depois&rdquo;</div>
+          </div>
+        </div>
+        <div class="rounded-xl border px-3 py-2 flex items-center gap-2.5" style="background: var(--card); border-color: var(--border);">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0" style="background: var(--muted); color: var(--foreground);">3</span>
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold truncate">Preview &amp; GitHub Origin</div>
+            <div class="text-[10px] truncate" style="color: var(--muted-foreground);">Repo, CI Gate e Brain Sync</div>
+          </div>
         </div>
       </div>
 
@@ -1370,27 +1442,231 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           .replace(/'/g, "&#039;");
       }
 
+      function getProductInitials(nameOrId) {
+        const clean = String(nameOrId || "SL").replace(/[^a-zA-Z0-9\s-]/g, " ").trim();
+        const parts = clean.split(/[\s-]+/).filter(Boolean);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return clean.slice(0, 2).toUpperCase() || "SL";
+      }
+
+      const TAB_GUIDES = {
+        overview: {
+          icon: "🧭",
+          title: "Visão Executiva da Frota",
+          desc: "Acompanhe sincronia .shapelab, cobertura de vacinas e score de segurança. Clique em qualquer produto para focar.",
+          cta: "✨ Criar Novo SaaS",
+          run: () => { state.activeTab = "scaffold"; renderNavigation(); }
+        },
+        scaffold: {
+          icon: "🏗️",
+          title: "Venture Factory — Criação Guiada (Custo Zero)",
+          desc: "1) Cole/anexe sua Spec para análise local (0 tokens)  2) Revise stack e economia  3) Gere preview ou crie o repo.",
+          cta: "⚡ Analisar Spec Agora",
+          run: () => document.getElementById("scaffoldSpecText")?.focus()
+        },
+        edge: {
+          icon: "☁️",
+          title: "Edge Provisioner (Cloudflare Workers & Secrets)",
+          desc: "Audite wrangler.jsonc, segredos obrigatórios e gere comandos de deploy sem expor tokens.",
+          cta: "🔍 Auditar Produto",
+          run: () => document.getElementById("btnRunEdgeAudit")?.click()
+        },
+        curator: {
+          icon: "💡",
+          title: "Curator Radar — Auto-Aprendizado",
+          desc: "Escaneia commits recentes da frota e pontua candidatos (Rubrica >= 7/10) para evoluir o ShapeLab Brain.",
+          cta: "🛰️ Escanear Commits",
+          run: () => document.getElementById("btnScanCurator")?.click()
+        },
+        search: {
+          icon: "🔎",
+          title: "Busca Semântica no Brain",
+          desc: "Pesquise lições aprendidas, padrões arquiteturais, vacinas e decisões de segurança em todo o catálogo.",
+          cta: "Buscar Padrões",
+          run: () => document.getElementById("semanticSearchInput")?.focus()
+        },
+        telemetry: {
+          icon: "📡",
+          title: "Telemetria Live & Probes",
+          desc: "Verifique latência (RTT) e disponibilidade HTTP dos endpoints públicos da frota em tempo real.",
+          cta: "⚡ Disparar Probes",
+          run: () => document.getElementById("btnPingAllTelemetry")?.click()
+        },
+        finops: {
+          icon: "📊",
+          title: "FinOps CI & Economia de Tokens",
+          desc: "Monitore consumo de minutos GitHub Actions e mantenha os projetos dentro do Free Tier.",
+          cta: "🔄 Atualizar FinOps",
+          run: () => document.getElementById("btnRefreshFinops")?.click()
+        },
+        audit: {
+          icon: "🛡️",
+          title: "Preflight Audit (CI Gate Local)",
+          desc: "Audite segredos hardcoded, RLS multi-tenant, versionamento e higiene async antes de fazer push.",
+          cta: "🔍 Re-auditar Produto",
+          run: () => document.getElementById("btnAuditSelected")?.click()
+        },
+        vaccines: {
+          icon: "✅",
+          title: "Matriz de Vacinas & Lições Aprendidas",
+          desc: "Veja quais proteções (LL-001+) já foram aplicadas em cada produto e onde há lacunas.",
+          cta: "🩹 Ir para Auto-Heal",
+          run: () => { state.activeTab = "autoheal"; renderNavigation(); }
+        },
+        autoheal: {
+          icon: "⚡",
+          title: "Auto-Heal (Correção em 1 Clique)",
+          desc: "Aplique correções seguras (CI Workflow, SemVer, Footer, Guards) diretamente no repositório alvo.",
+          cta: "👁️ Simular (Dry-Run)",
+          run: () => document.getElementById("btnAutoHealDryRun")?.click()
+        },
+        broadcast: {
+          icon: "📡",
+          title: "Fleet Broadcast (.shapelab Sync)",
+          desc: "Propague atualizações do Brain central para toda a frota de forma controlada.",
+          cta: "🚀 Disparar Sync Global",
+          run: () => document.getElementById("btnSyncAllGlobal")?.click()
+        }
+      };
+
+      function renderGuidedBanner() {
+        const g = TAB_GUIDES[state.activeTab] || TAB_GUIDES.overview;
+        const iconEl = document.getElementById("guidedBannerIcon");
+        const titleEl = document.getElementById("guidedBannerTitle");
+        const descEl = document.getElementById("guidedBannerDesc");
+        const ctaEl = document.getElementById("guidedBannerCta");
+        if (iconEl) iconEl.textContent = g.icon;
+        if (titleEl) titleEl.textContent = g.title;
+        if (descEl) descEl.textContent = g.desc;
+        if (ctaEl) {
+          ctaEl.textContent = g.cta;
+          ctaEl.onclick = g.run;
+        }
+      }
+
+      function renderProductSwitcherMenu(query = "") {
+        const listEl = document.getElementById("productSwitcherList");
+        if (!listEl) return;
+        const q = query.trim().toLowerCase();
+        const isAll = state.selectedProduct === "ALL";
+        const rows = [];
+
+        if (!q || "todos frota all".includes(q)) {
+          rows.push(`
+            <button type="button" data-switch-product="ALL" role="option" aria-selected="${isAll}"
+                    class="sl-focus w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-left transition cursor-pointer"
+                    style="background:${isAll ? "var(--sl-ok-bg)" : "transparent"};">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-extrabold shrink-0"
+                      style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border: 1px solid var(--sl-ok-border);">SL</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">Todos os Produtos (${state.products.length})</div>
+                  <div class="text-[10px] truncate" style="color: var(--muted-foreground);">Visão consolidada da frota</div>
+                </div>
+              </div>
+              ${isAll ? `<span class="text-xs font-bold" style="color: var(--sl-ok-ink);">✓</span>` : ""}
+            </button>
+          `);
+        }
+
+        const filtered = state.products.filter((p) =>
+          !q || `${p.displayName || ""} ${p.id}`.toLowerCase().includes(q)
+        );
+        for (const p of filtered) {
+          const active = state.selectedProduct === p.id;
+          const score = p.auditScore ?? 100;
+          const cov = computeVaccineCoverage(p.id);
+          const isOk = p.status === "OK";
+          rows.push(`
+            <button type="button" data-switch-product="${escapeHtml(p.id)}" role="option" aria-selected="${active}"
+                    class="sl-focus w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-left transition cursor-pointer hover:opacity-90"
+                    style="background:${active ? "var(--sl-ok-bg)" : "transparent"};">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-extrabold shrink-0"
+                      style="background: var(--muted); color: var(--foreground); border: 1px solid var(--border);">${escapeHtml(getProductInitials(p.displayName || p.id))}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate">${escapeHtml(p.displayName || p.id)}</div>
+                  <div class="text-[10px] font-mono truncate" style="color: var(--muted-foreground);">v${escapeHtml(p.appVersion || "1.0.0")} • Vac ${cov}%</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold"
+                      style="background:${isOk ? "var(--sl-ok-bg)" : "var(--sl-warn-bg)"}; color:${isOk ? "var(--sl-ok-ink)" : "var(--sl-warn-ink)"};">${score}</span>
+                ${active ? `<span class="text-xs font-bold" style="color: var(--sl-ok-ink);">✓</span>` : ""}
+              </div>
+            </button>
+          `);
+        }
+
+        listEl.innerHTML = rows.join("") || `<div class="p-3 text-center text-xs" style="color: var(--muted-foreground);">Nenhum produto encontrado.</div>`;
+        listEl.querySelectorAll("[data-switch-product]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const f = btn.getAttribute("data-switch-product");
+            state.selectedProduct = f;
+            state.fleetStatusFilter = "ALL";
+            if (f !== "ALL") state.auditProduct = f;
+            document.getElementById("productSwitcherMenu")?.classList.add("hidden");
+            document.getElementById("productSwitcherBtn")?.setAttribute("aria-expanded", "false");
+            renderNavigation();
+            renderProductCards();
+            renderAuditPanel();
+          });
+        });
+      }
+
       function renderDynamicProductControls() {
+        const avatarEl = document.getElementById("productSwitcherAvatar");
+        const labelEl = document.getElementById("productSwitcherLabel");
+        const badgeEl = document.getElementById("productSwitcherBadge");
+        const activeProd = state.selectedProduct === "ALL" ? null : state.products.find((p) => p.id === state.selectedProduct);
+        if (avatarEl && labelEl && badgeEl) {
+          if (activeProd) {
+            const score = activeProd.auditScore ?? 100;
+            avatarEl.textContent = getProductInitials(activeProd.displayName || activeProd.id);
+            labelEl.textContent = activeProd.displayName || activeProd.id;
+            badgeEl.textContent = `${score} pts`;
+          } else {
+            avatarEl.textContent = "SL";
+            labelEl.textContent = `Todos os Produtos (${state.products.length})`;
+            badgeEl.textContent = "FROTA";
+          }
+        }
+
         const filterGroup = document.getElementById("productFilterGroup");
         if (filterGroup) {
-          const btns = [
-            `<button type="button" data-product-filter="ALL" class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">Todos (${state.products.length})</button>`,
-            ...state.products.map((p) =>
-              `<button type="button" data-product-filter="${escapeHtml(p.id)}" class="sl-focus px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap border transition">${escapeHtml(p.displayName || p.id)}</button>`
-            )
+          const okCount = state.products.filter((p) => p.status === "OK" && p.inSyncWithCentralHead !== false).length;
+          const attnCount = state.products.length - okCount;
+          const curStatus = state.fleetStatusFilter || "ALL";
+          const chips = [
+            { id: "ALL", label: `Todos (${state.products.length})` },
+            { id: "OK", label: `Saudáveis (${okCount})` },
+            { id: "ATTN", label: `Atenção (${attnCount})` }
           ];
-          filterGroup.innerHTML = `<span class="text-[11px] font-medium mr-1 hidden sm:inline" style="color: var(--muted-foreground);">Produto:</span>` + btns.join("");
-          filterGroup.querySelectorAll("[data-product-filter]").forEach((btn) => {
+          const resetBtn = state.selectedProduct !== "ALL"
+            ? `<button type="button" id="btnResetProductFilter" class="sl-focus px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer" style="background: var(--sl-warn-bg); color: var(--sl-warn-ink); border-color: var(--sl-warn-border);">✕ Ver Todos</button>`
+            : "";
+          filterGroup.innerHTML = chips.map((c) => {
+            const active = curStatus === c.id && state.selectedProduct === "ALL";
+            return `<button type="button" data-fleet-status="${c.id}" class="sl-focus px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer" style="background:${active ? "var(--sl-ok-bg)" : "var(--card)"}; color:${active ? "var(--sl-accent-ink)" : "var(--muted-foreground)"}; border-color:${active ? "var(--sl-ok-border)" : "var(--border)"};">${c.label}</button>`;
+          }).join("") + resetBtn;
+
+          filterGroup.querySelectorAll("[data-fleet-status]").forEach((btn) => {
             btn.addEventListener("click", () => {
-              const f = btn.getAttribute("data-product-filter");
-              state.selectedProduct = f;
-              if (f !== "ALL") state.auditProduct = f;
+              state.selectedProduct = "ALL";
+              state.fleetStatusFilter = btn.getAttribute("data-fleet-status") || "ALL";
               renderNavigation();
               renderProductCards();
-              renderAuditPanel();
             });
           });
+          document.getElementById("btnResetProductFilter")?.addEventListener("click", () => {
+            state.selectedProduct = "ALL";
+            state.fleetStatusFilter = "ALL";
+            renderNavigation();
+            renderProductCards();
+          });
         }
+
+        renderProductSwitcherMenu(document.getElementById("productSwitcherSearch")?.value || "");
 
         for (const selId of ["autoHealProjectSelect", "edgeProductSelect"]) {
           const sel = document.getElementById(selId);
@@ -1420,14 +1696,8 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           btn.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
         });
 
-        // Product Filter buttons
-        document.querySelectorAll("[data-product-filter]").forEach((btn) => {
-          const f = btn.getAttribute("data-product-filter");
-          const active = f === state.selectedProduct;
-          btn.style.background = active ? "var(--sl-ok-bg)" : "var(--card)";
-          btn.style.color = active ? "var(--sl-accent-ink)" : "var(--muted-foreground)";
-          btn.style.borderColor = active ? "var(--sl-ok-border)" : "var(--border)";
-        });
+        renderDynamicProductControls();
+        renderGuidedBanner();
 
         // Visibility
         document.getElementById("sectionProducts").style.display = state.activeTab === "overview" ? "" : "none";
@@ -1464,8 +1734,13 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
       function renderProductCards() {
         renderExecutiveKpis();
         const grid = document.getElementById("productCardsGrid");
+        const statusFilter = state.fleetStatusFilter || "ALL";
         const visibleProducts = state.selectedProduct === "ALL"
-          ? state.products
+          ? state.products.filter((p) => {
+              if (statusFilter === "OK") return p.status === "OK" && p.inSyncWithCentralHead !== false;
+              if (statusFilter === "ATTN") return p.status !== "OK" || p.inSyncWithCentralHead === false;
+              return true;
+            })
           : state.products.filter((p) => p.id === state.selectedProduct);
 
         grid.className = visibleProducts.length === 1
@@ -1483,21 +1758,28 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           const isOk = p.status === "OK";
           const isFocused = state.auditProduct === p.id;
           const ringStroke = score >= 85 ? "#10B981" : score >= 60 ? "#F59E0B" : "#F43F5E";
+          const initials = getProductInitials(p.displayName || p.id);
 
           return `
             <article class="sl-card rounded-2xl p-4 flex flex-col justify-between gap-3 transition cursor-pointer"
                      data-select-audit="${escapeHtml(p.id)}"
                      style="border-color: ${isFocused ? "var(--sl-accent-ink)" : "var(--border)"}; box-shadow: ${isFocused ? "0 0 0 1px var(--sl-accent-ink)" : "none"};">
               <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-sm font-bold truncate">${escapeHtml(p.displayName)}</h3>
-                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full border"
-                          style="background:${isOk ? "var(--sl-ok-bg)" : "var(--sl-warn-bg)"}; color:${isOk ? "var(--sl-ok-ink)" : "var(--sl-warn-ink)"}; border-color:${isOk ? "var(--sl-ok-border)" : "var(--sl-warn-border)"};">
-                      ${isOk ? "SYNC OK" : "PENDENTE"}
-                    </span>
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0"
+                        style="background: ${isFocused ? "var(--sl-ok-bg)" : "var(--muted)"}; color: ${isFocused ? "var(--sl-ok-ink)" : "var(--foreground)"}; border: 1px solid ${isFocused ? "var(--sl-ok-border)" : "var(--border)"};">
+                    ${escapeHtml(initials)}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="text-sm font-bold truncate">${escapeHtml(p.displayName)}</h3>
+                      <span class="px-2 py-0.5 text-[10px] font-bold rounded-full border"
+                            style="background:${isOk ? "var(--sl-ok-bg)" : "var(--sl-warn-bg)"}; color:${isOk ? "var(--sl-ok-ink)" : "var(--sl-warn-ink)"}; border-color:${isOk ? "var(--sl-ok-border)" : "var(--sl-warn-border)"};">
+                        ${isOk ? "SYNC OK" : "PENDENTE"}
+                      </span>
+                    </div>
+                    <p class="text-[11px] font-mono mt-0.5 truncate" style="color: var(--muted-foreground);">${escapeHtml(p.id)} • v${escapeHtml(p.appVersion || "1.0.0")}</p>
                   </div>
-                  <p class="text-xs mt-0.5" style="color: var(--muted-foreground);">v${escapeHtml(p.appVersion || "1.0.0")}</p>
                 </div>
 
                 <!-- Gauge Circular do Preflight Score -->
@@ -1547,11 +1829,25 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
                       ${escapeHtml(p.ciNote)}
                     </span>` : ""}
                 </div>
-                <button type="button" data-sync-product="${escapeHtml(p.id)}"
-                        class="sl-focus px-2.5 py-1 text-xs font-bold rounded-lg border transition hover:opacity-90 cursor-pointer"
-                        style="background: var(--muted); border-color: var(--border);">
-                  <span>↻</span> Sync
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-quick-audit="${escapeHtml(p.id)}"
+                          class="sl-focus px-2 py-1 text-[11px] font-semibold rounded-lg border transition hover:opacity-90 cursor-pointer"
+                          style="background: var(--background); border-color: var(--border); color: var(--muted-foreground);"
+                          title="Abrir Auditoria Preflight">
+                    Auditar
+                  </button>
+                  <button type="button" data-quick-edge="${escapeHtml(p.id)}"
+                          class="sl-focus px-2 py-1 text-[11px] font-semibold rounded-lg border transition hover:opacity-90 cursor-pointer"
+                          style="background: var(--background); border-color: var(--border); color: var(--muted-foreground);"
+                          title="Abrir Edge Provisioner">
+                    Edge
+                  </button>
+                  <button type="button" data-sync-product="${escapeHtml(p.id)}"
+                          class="sl-focus px-2.5 py-1 text-xs font-bold rounded-lg border transition hover:opacity-90 cursor-pointer"
+                          style="background: var(--muted); border-color: var(--border);">
+                    <span>↻</span> Sync
+                  </button>
+                </div>
               </div>
             </article>
           `;
@@ -1731,6 +2027,31 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           state.auditProduct = card.getAttribute("data-select-audit");
           renderProductCards();
           renderAuditPanel();
+          return;
+        }
+
+        // Ações rápidas nos cards (Auditar / Edge)
+        const quickAuditBtn = e.target.closest("[data-quick-audit]");
+        if (quickAuditBtn) {
+          e.stopPropagation();
+          const pid = quickAuditBtn.getAttribute("data-quick-audit");
+          state.selectedProduct = pid;
+          state.auditProduct = pid;
+          state.activeTab = "audit";
+          renderNavigation();
+          renderProductCards();
+          renderAuditPanel();
+          return;
+        }
+        const quickEdgeBtn = e.target.closest("[data-quick-edge]");
+        if (quickEdgeBtn) {
+          e.stopPropagation();
+          const pid = quickEdgeBtn.getAttribute("data-quick-edge");
+          state.selectedProduct = pid;
+          state.activeTab = "edge";
+          const edgeSel = document.getElementById("edgeProductSelect");
+          if (edgeSel) edgeSel.value = pid;
+          renderNavigation();
           return;
         }
 
@@ -2439,17 +2760,52 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         m.classList.remove("flex");
       }
 
+      // Product Switcher Popover
+      function toggleProductSwitcher(forceOpen) {
+        const menu = document.getElementById("productSwitcherMenu");
+        const btn = document.getElementById("productSwitcherBtn");
+        if (!menu || !btn) return;
+        const willOpen = typeof forceOpen === "boolean" ? forceOpen : menu.classList.contains("hidden");
+        menu.classList.toggle("hidden", !willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        if (willOpen) {
+          const inp = document.getElementById("productSwitcherSearch");
+          if (inp) {
+            inp.value = "";
+            renderProductSwitcherMenu("");
+            setTimeout(() => inp.focus(), 15);
+          }
+        }
+      }
+      document.getElementById("productSwitcherBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleProductSwitcher();
+      });
+      document.getElementById("productSwitcherSearch")?.addEventListener("input", (e) => {
+        renderProductSwitcherMenu(e.target.value);
+      });
+      document.addEventListener("click", (e) => {
+        const wrap = document.getElementById("productSwitcherWrap");
+        if (wrap && !wrap.contains(e.target)) toggleProductSwitcher(false);
+      });
+
       document.getElementById("btnOpenCmdK")?.addEventListener("click", openCmdk);
       document.getElementById("cmdkModal")?.addEventListener("click", (e) => {
         if (e.target.id === "cmdkModal") closeCmdk();
       });
       document.getElementById("cmdkInput")?.addEventListener("input", (e) => renderCmdkItems(e.target.value));
       document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        const isTyping = tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable;
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
           openCmdk();
+        } else if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "p") {
+          e.preventDefault();
+          toggleProductSwitcher();
         } else if (e.key === "Escape") {
           closeCmdk();
+          toggleProductSwitcher(false);
           setMobileSidebar(false);
         }
       });
