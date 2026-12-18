@@ -1445,13 +1445,27 @@ import time
 import urllib.request
 from typing import Any
 
-def emit_growth_event(event_name: str, payload: dict[str, Any]) -> dict[str, Any]:
+def emit_growth_event(
+    event_name: str,
+    event_id: str,
+    user: dict[str, Any],
+    properties: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     secret = os.getenv("GROWTH_CORE_HMAC_SECRET", "").strip()
     if not secret:
         return {"skipped": True, "reason": "GROWTH_CORE_HMAC_SECRET not configured"}
     url = os.getenv("GROWTH_CORE_URL", "https://growth-core.shapelab.ia.br/v1/events").strip()
     ts = str(int(time.time()))
-    body = json.dumps({"event_name": event_name, **payload}, separators=(",", ":"))
+    payload: dict[str, Any] = {
+        "event_id": event_id,
+        "product_id": "${cleanName.toLowerCase()}",
+        "event_name": event_name,
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "user": user,
+    }
+    if properties:
+        payload["properties"] = properties
+    body = json.dumps(payload, separators=(",", ":"))
     sig = hmac.new(secret.encode("utf-8"), f"{ts}.{body}".encode("utf-8"), hashlib.sha256).hexdigest()
     req = urllib.request.Request(
         url,
@@ -1459,7 +1473,7 @@ def emit_growth_event(event_name: str, payload: dict[str, Any]) -> dict[str, Any
         method="POST",
         headers={
             "Content-Type": "application/json",
-            "X-Product-Id": "${cleanName}",
+            "X-Product-Id": "${cleanName.toLowerCase()}",
             "X-Timestamp": ts,
             "X-Signature": sig,
         },
@@ -1479,11 +1493,18 @@ def emit_growth_event(event_name: str, payload: dict[str, Any]) -> dict[str, Any
           : path.join(projectDir, "src", "modules", "growth", "growth-client.ts");
       safeWrite(
         targetGrowthPath,
-        `export interface GrowthEventInput {
+        `export type CanonicalGrowthEvent =
+  | "user.signed_up"
+  | "activation.completed"
+  | "usage.limit_approaching"
+  | "billing.payment_failed"
+  | "billing.subscribed"
+  | "viral.share_generated";
+
+export interface GrowthEventInput {
   event_id: string;
-  event_name: string;
-  tenant_id?: string;
-  user_id?: string;
+  event_name: CanonicalGrowthEvent;
+  user: { external_id: string; name: string; email: string; phone?: string; plan: string };
   properties?: Record<string, unknown>;
 }
 
@@ -1502,14 +1523,18 @@ export async function emitGrowthEvent(
   if (!secret) return { ok: true, skipped: true };
   const url = (env.GROWTH_CORE_URL || "https://growth-core.shapelab.ia.br/v1/events").trim();
   const ts = String(Math.floor(Date.now() / 1000));
-  const rawBody = JSON.stringify({ ...input, occurred_at: new Date().toISOString() });
+  const rawBody = JSON.stringify({
+    ...input,
+    product_id: "${cleanName.toLowerCase()}",
+    timestamp: new Date().toISOString(),
+  });
   const signature = await signHmacSha256Hex(secret, \`\${ts}.\${rawBody}\`);
   try {
     const res = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Product-Id": "${cleanName}",
+        "X-Product-Id": "${cleanName.toLowerCase()}",
         "X-Timestamp": ts,
         "X-Signature": signature,
       },

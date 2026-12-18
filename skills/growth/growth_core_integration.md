@@ -7,18 +7,30 @@ Conectar todos os produtos da ShapeLab ao motor central **Growth Core** (`https:
 - **Endpoint:** `https://growth-core.shapelab.ia.br/v1/events`
 - **Headers Obrigatórios:**
   - `Content-Type: application/json`
-  - `X-Product-Id: <product_id_kebab_case>` (ex.: `mecanic-saas`, `B2B-personal-ia`)
+  - `X-Product-Id: <product_id_lowercase_kebab>` (regex `^[a-z0-9-]+$`, ex.: `b2b-personal-ia`, `reformai`, `mecanic-saas`)
   - `X-Timestamp: <unix_epoch_seconds>`
   - `X-Signature: <hex_hmac_sha256("${timestamp}.${rawBody}", GROWTH_CORE_HMAC_SECRET)>`
-- **Payload Mínimo:**
+- **Eventos Canônicos (`event_name`):**
+  - `user.signed_up`
+  - `activation.completed`
+  - `usage.limit_approaching`
+  - `billing.payment_failed`
+  - `billing.subscribed`
+  - `viral.share_generated`
+- **Payload Canônico (`EventPayloadSchema`):**
   ```json
   {
     "event_id": "uuid-v4-ou-chave-idempotente",
-    "event_name": "user.activated",
-    "tenant_id": "tenant-uuid",
-    "user_id": "user-uuid",
-    "occurred_at": "2026-12-17T23:30:00Z",
-    "properties": { "plan": "pro", "source": "app" }
+    "product_id": "mecanic-saas",
+    "event_name": "activation.completed",
+    "timestamp": "2026-12-17T23:30:00Z",
+    "user": {
+      "external_id": "user-uuid",
+      "name": "Nome do Usuário",
+      "email": "usuario@exemplo.com",
+      "plan": "pro"
+    },
+    "properties": { "resource": "os_created", "current_usage": 1, "max_limit": 10 }
   }
   ```
 
