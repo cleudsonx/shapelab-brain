@@ -40,3 +40,10 @@ Para preservar a janela de contexto da conversa principal e otimizar o consumo d
 ## 5. Ciclo Contínuo de Auto-Aprendizado por Versão/Commit
 - Sempre que um repositório produto possuir `.shapelab/INDEX.md`, consulte-o sob demanda e execute a reflexão da skill `brain-self-learning` (ou do subagente `shapelab-brain-curator`) após bumps de versão, commits relevantes ou correções complexas.
 - Promova para `.shapelab/` apenas padrões com pontuação `>= 7/10` na Rubrica de Generalização, sempre incrementando `.shapelab/VERSION` + `.shapelab/CHANGELOG.md` e sincronizando via `scripts/brain_sync.ps1 -Mode contribute`.
+
+---
+
+## 6. Detecção Proativa de Melhorias & Modernização (Alerta + 1-Clique)
+- Sempre que perceber ou encontrar melhorias, dívida técnica, gargalos de custo/performance ou oportunidades de modernização — seja de forma geral na plataforma/Brain ou em um produto específico do ShapeLab — **alerte proativamente** de forma objetiva (o quê, onde, impacto e benefício).
+- Sempre que possível, **ofereça ou acione a atualização com 1-clique** usando as ferramentas disponíveis (`brain_auto_heal`, `brain_sync_all`, `brain_curator_radar`, `Auto-Heal (1-Clique)` / `Sync (1-Clique)` no Cockpit) ou preparando o patch pronto para aplicação imediata após aprovação rápida.
+- Respeite sempre o protocolo **Spec-First Gate** (não aplique mudanças destrutivas ou fora de escopo silenciosamente), a identidade própria de cada produto e a suíte de verificação local antes de concluir.
