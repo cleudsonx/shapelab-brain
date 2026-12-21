@@ -3752,7 +3752,30 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
                 <div><strong>${u.email}</strong> <span class="font-mono text-[11px]" style="color:var(--muted-foreground)">[${u.role}]</span></div>
                 ${u.role === "SUPER_ADMIN" ? `<span class="text-[11px]">Raiz</span>` : `<button type="button" data-adm-act="revoke" data-adm-id="${u.id}" class="px-2 py-1 rounded border text-[11px] font-bold cursor-pointer" style="border-color:var(--border);color:var(--sl-fail-ink);">Revogar</button>`}
               </div>`).join("");
-          box.innerHTML = `<div class="space-y-2"><h4 class="font-bold">Pendentes (${(data.pending || []).length})</h4>${pendHtml}</div><div class="space-y-2 pt-2 border-t" style="border-color:var(--border)"><h4 class="font-bold">Ativos (${(data.active || []).length})</h4>${actHtml}</div>`;
+
+          let grantsHtml = "";
+          try {
+            const gRes = await fetch("/api/github/admin/grants", { headers: getEdgeHeaders() });
+            if (gRes.ok) {
+              const gData = await gRes.json().catch(() => ({}));
+              const gPend = (gData.pending || []).map((g) => `
+                <div class="p-2.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="background:var(--background);border-color:var(--border);">
+                  <div><strong>${g.user_email}</strong> <span class="font-mono text-[11px]" style="color:var(--muted-foreground)">→ cleudsonx/${g.requested_repo || "*"}</span><div class="text-[11px]" style="color:var(--muted-foreground)">${g.reason || ""}</div></div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-grant-act="approve" data-grant-id="${g.id}" class="px-2.5 py-1 rounded-lg font-bold cursor-pointer" style="background:var(--primary);color:var(--primary-foreground);">Autorizar (1 repo/7d)</button>
+                    <button type="button" data-grant-act="reject" data-grant-id="${g.id}" class="px-2.5 py-1 rounded-lg font-bold border cursor-pointer" style="border-color:var(--border);color:var(--sl-fail-ink);">Negar</button>
+                  </div>
+                </div>`).join("") || `<p style="color:var(--muted-foreground)">Nenhum pedido pendente para uso da conta cleudsonx.</p>`;
+              const gAct = (gData.active || []).map((g) => `
+                <div class="p-2 rounded-xl border flex items-center justify-between gap-2" style="background:var(--background);border-color:var(--border);">
+                  <span><strong>${g.user_email}</strong> <span class="font-mono text-[11px]" style="color:var(--muted-foreground)">[${g.used_count}/${g.max_repos} repos]</span></span>
+                  <button type="button" data-grant-act="revoke" data-grant-id="${g.id}" class="px-2 py-1 rounded border text-[11px] font-bold cursor-pointer" style="border-color:var(--border);color:var(--sl-fail-ink);">Revogar</button>
+                </div>`).join("");
+              grantsHtml = `<div class="space-y-2 pt-3 border-t" style="border-color:var(--border)"><h4 class="font-bold">🔑 Autorizações GitHub (cleudsonx) — Pendentes (${(gData.pending || []).length})</h4>${gPend}${gAct ? `<div class="space-y-1.5 pt-2">${gAct}</div>` : ""}</div>`;
+            }
+          } catch {}
+
+          box.innerHTML = `<div class="space-y-2"><h4 class="font-bold">Pendentes (${(data.pending || []).length})</h4>${pendHtml}</div><div class="space-y-2 pt-2 border-t" style="border-color:var(--border)"><h4 class="font-bold">Ativos (${(data.active || []).length})</h4>${actHtml}</div>${grantsHtml}`;
           box.querySelectorAll("[data-adm-act]").forEach((btn) => {
             btn.addEventListener("click", async () => {
               await fetch("/api/auth/admin/review", {
@@ -3762,6 +3785,16 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
               });
               loadAdminQueue();
               refreshHeaderAdminBadge();
+            });
+          });
+          box.querySelectorAll("[data-grant-act]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              await fetch("/api/github/admin/grants/review", {
+                method: "POST",
+                headers: getEdgeHeaders(),
+                body: JSON.stringify({ grantId: btn.dataset.grantId, action: btn.dataset.grantAct, maxRepos: 1, validity: "7d" }),
+              });
+              loadAdminQueue();
             });
           });
         } catch {

@@ -6,6 +6,7 @@
 
 import { authorizeRequestAsync, type Env } from "./core/access-guard";
 import { handleAuthRoute } from "./core/auth-routes";
+import { handleGithubAccountRoute, resolveGithubExecutionContext } from "./core/github-accounts";
 import { ghFetch, ghGetFileText, ghPutFile, parseProductMatrix } from "./core/github-client";
 
 async function loadBrainSnapshot(env: Env) {
@@ -108,6 +109,10 @@ export default {
       // Auth onboarding & session routes (/api/auth/*)
       const authRouteRes = await handleAuthRoute(request, url, env);
       if (authRouteRes) return authRouteRes;
+
+      // Multi-account GitHub connections & cleudsonx grants (/api/github/*)
+      const ghRouteRes = await handleGithubAccountRoute(request, url, env);
+      if (ghRouteRes) return ghRouteRes;
 
       // Fail-Closed Zero-Trust Guard for all other /api/* routes
       const auth = await authorizeRequestAsync(request, env);
@@ -355,11 +360,15 @@ export default {
           });
         }
 
-        if (!token) {
-          return Response.json({ success: false, result: { error: "Secret GITHUB_TOKEN não configurada no Worker." } }, { status: 500 });
+        const targetMode: "personal" | "master" = body.targetOwner === "cleudsonx" || body.targetOwner === "master" ? "master" : "personal";
+        const ghCtx = await resolveGithubExecutionContext(auth, env, targetMode, cleanName);
+        if (!ghCtx.ok) {
+          return Response.json({ success: false, result: { error: ghCtx.error } }, { status: ghCtx.status });
         }
+        const execOwner = ghCtx.owner;
+        const execToken = ghCtx.token;
 
-        const createRes = await ghFetch("/user/repos", token, {
+        const createRes = await ghFetch("/user/repos", execToken, {
           method: "POST",
           body: JSON.stringify({
             name: cleanName,
@@ -374,31 +383,31 @@ export default {
         }
 
         await ghPutFile(
-          owner,
+          execOwner,
           cleanName,
           "README.md",
           `# ${title} (\`${cleanName}\`)\n\n- **Domínio:** ${publicUrl}\n- **Stack:** \`${stack}\`\n- **Venture Builder:** Um produto ShapeLab — AI Venture Builder (shapelab.ia.br)\n`,
           `chore(init): bootstrap ${cleanName} via ShapeLab Cockpit Edge [skip ci]`,
-          token
+          execToken
         );
 
         await ghPutFile(
-          owner,
+          execOwner,
           cleanName,
           "docs/SPEC.md",
           `# SPEC Técnica v0.1.0 — ${title}\n\n- Domínio: \`${publicUrl}\`\n- Stack: \`${stack}\`\n`,
           `docs(spec): add initial SPEC.md [skip ci]`,
-          token
+          execToken
         );
 
         if (typeof body.specContent === "string" && body.specContent.trim()) {
           await ghPutFile(
-            owner,
+            execOwner,
             cleanName,
             "docs/SPEC_SOURCE.md",
             body.specContent.trim() + "\n",
             `docs(spec): attach original uploaded specification [skip ci]`,
-            token
+            execToken
           );
         }
 
@@ -415,10 +424,11 @@ export default {
               requested: true,
               created: true,
               pushed: true,
-              repoFullName: `${owner}/${cleanName}`,
-              originUrl: `https://github.com/${owner}/${cleanName}.git`,
+              repoFullName: `${execOwner}/${cleanName}`,
+              originUrl: `https://github.com/${execOwner}/${cleanName}.git`,
+              via: ghCtx.via,
             },
-            summary: `Repositório '${owner}/${cleanName}' criado direto no GitHub! No PC, rode: git clone https://github.com/${owner}/${cleanName}.git`,
+            summary: `Repositório '${execOwner}/${cleanName}' criado direto no GitHub (${ghCtx.via})! No PC, rode: git clone https://github.com/${execOwner}/${cleanName}.git`,
           },
           liveData: await loadBrainSnapshot(env),
         });
