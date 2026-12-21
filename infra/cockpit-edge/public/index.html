@@ -266,6 +266,13 @@
           <span id="bridgeLabel">Detectando Backend...</span>
         </button>
 
+        <!-- Botão Direto: Fila Admin (visível apenas para SUPER_ADMIN cleudsonx@gmail.com) -->
+        <button type="button" id="btnHeaderAdminQueue" class="sl-focus hidden items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold rounded-md border cursor-pointer transition hover:opacity-90"
+              style="background: var(--card); border-color: var(--primary); color: var(--foreground);" title="Abrir Central de Validação Admin (cleudsonx@gmail.com)">
+          <span>🛡️ Fila Admin</span>
+          <span id="headerAdminPendingCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold" style="background: var(--primary); color: var(--primary-foreground);">0</span>
+        </button>
+
         <!-- Seletor de Tema -->
         <div class="flex items-center rounded-lg p-0.5 border text-xs"
              style="background: var(--muted); border-color: var(--border);"
@@ -3691,7 +3698,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           renderAll();
           showToast(`Sessão ativa: ${data.user?.email || email}`, "ok");
           if (data.user?.isMasterAdmin) {
-            document.getElementById("btnOpenAdminQueue")?.classList.remove("hidden");
+            refreshHeaderAdminBadge();
           }
         } catch {
           setAuthFeedback("Backend Edge inacessível no momento.");
@@ -3754,12 +3761,57 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
                 body: JSON.stringify({ userId: btn.dataset.admId, action: btn.dataset.admAct, role: "SQUAD_OPERATOR", validity: "90d" }),
               });
               loadAdminQueue();
+              refreshHeaderAdminBadge();
             });
           });
         } catch {
           box.innerHTML = `<p style="color:var(--sl-fail-ink)">Erro ao consultar fila no Edge D1.</p>`;
         }
       }
+      async function refreshHeaderAdminBadge() {
+        const hdrBtn = document.getElementById("btnHeaderAdminQueue");
+        const badgeEl = document.getElementById("headerAdminPendingCount");
+        const modalBtn = document.getElementById("btnOpenAdminQueue");
+        if (!hdrBtn) return;
+        try {
+          const meRes = await fetch("/api/auth/me", { headers: getEdgeHeaders() });
+          if (!meRes.ok) {
+            hdrBtn.classList.add("hidden");
+            hdrBtn.classList.remove("inline-flex");
+            modalBtn?.classList.add("hidden");
+            return;
+          }
+          const meData = await meRes.json().catch(() => ({}));
+          if (!meData?.user?.isMasterAdmin) {
+            hdrBtn.classList.add("hidden");
+            hdrBtn.classList.remove("inline-flex");
+            modalBtn?.classList.add("hidden");
+            return;
+          }
+          hdrBtn.classList.remove("hidden");
+          hdrBtn.classList.add("inline-flex");
+          modalBtn?.classList.remove("hidden");
+
+          const uRes = await fetch("/api/auth/admin/users", { headers: getEdgeHeaders() });
+          if (uRes.ok) {
+            const uData = await uRes.json().catch(() => ({}));
+            const count = Array.isArray(uData.pending) ? uData.pending.length : 0;
+            if (badgeEl) badgeEl.textContent = String(count);
+          }
+        } catch {
+          hdrBtn.classList.add("hidden");
+          hdrBtn.classList.remove("inline-flex");
+        }
+      }
+
+      document.getElementById("btnHeaderAdminQueue")?.addEventListener("click", () => loadAdminQueue());
+      document.getElementById("adminAuthModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "adminAuthModal") {
+          e.currentTarget.classList.add("hidden");
+          e.currentTarget.classList.remove("flex");
+        }
+      });
+
       document.getElementById("btnOpenAdminQueue")?.addEventListener("click", () => { toggleEdgeAuthModal(false); loadAdminQueue(); });
       document.getElementById("btnCloseAdminAuth")?.addEventListener("click", () => {
         const m = document.getElementById("adminAuthModal");
@@ -3771,6 +3823,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         try { await fetch("/api/auth/logout", { method: "POST" }); } catch {}
         toggleEdgeAuthModal(false);
         await checkLiveBackend();
+        await refreshHeaderAdminBadge();
         renderAll();
       });
       document.getElementById("btnSaveEdgeToken")?.addEventListener("click", async () => {
@@ -3779,7 +3832,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         try { sessionStorage.setItem("shapelab_edge_token", val); } catch {}
         const ok = await checkLiveBackend();
         if (ok) {
-          document.getElementById("btnOpenAdminQueue")?.classList.remove("hidden");
+          await refreshHeaderAdminBadge();
           toggleEdgeAuthModal(false);
           renderAll();
           showToast("Edge autenticado e sincronizado ao vivo.", "ok");
@@ -3790,7 +3843,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
 
       // Inicialização + Live Auto-Refresh (20s)
       renderAll();
-      checkLiveBackend().then(() => renderAll());
+      checkLiveBackend().then(() => { renderAll(); refreshHeaderAdminBadge(); });
       setInterval(() => {
         if (state.isLiveServerOnline && !document.hidden) {
           checkLiveBackend().then(() => {
