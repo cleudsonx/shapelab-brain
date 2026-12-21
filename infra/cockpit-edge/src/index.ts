@@ -196,8 +196,9 @@ export default {
             const monthRuns = runs.filter((r: any) => String(r.created_at || "").startsWith(month));
             let estMins = 0;
             for (const r of monthRuns) {
-              const ms = r.created_at && r.updated_at ? Math.max(0, Date.parse(r.updated_at) - Date.parse(r.created_at)) : 60000;
-              estMins += Math.max(1, Math.ceil(ms / 60000));
+              const startRef = r.run_started_at || r.created_at;
+              const ms = startRef && r.updated_at ? Math.max(0, Date.parse(r.updated_at) - Date.parse(startRef)) : 60000;
+              estMins += Math.min(360, Math.max(1, Math.ceil(ms / 60000)));
             }
             totalEstimatedMinutes += estMins;
             totalRunsThisMonth += monthRuns.length;

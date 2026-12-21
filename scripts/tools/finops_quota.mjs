@@ -118,9 +118,10 @@ export async function checkFinopsQuota({
       for (const r of monthRuns) {
         if (r.conclusion === "success") successCount++;
         else if (r.conclusion === "failure") failureCount++;
-        if (r.created_at && r.updated_at) {
-          const ms = Math.max(0, Date.parse(r.updated_at) - Date.parse(r.created_at));
-          estMins += Math.max(1, Math.ceil(ms / 60000));
+        const startRef = r.run_started_at || r.created_at;
+        if (startRef && r.updated_at) {
+          const ms = Math.max(0, Date.parse(r.updated_at) - Date.parse(startRef));
+          estMins += Math.min(360, Math.max(1, Math.ceil(ms / 60000)));
         } else {
           estMins += 1;
         }
