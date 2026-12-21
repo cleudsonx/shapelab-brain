@@ -192,3 +192,4 @@ def compute_version_metadata():
 2. Emulação de deploy com `serverBuild > AppConfig.buildNumber` exibe o banner de atualização uma única vez; com `serverBuild <= AppConfig.buildNumber` executa `reset()` sem loop.
 3. No backend/CI, `version.py --github-output` e `--docker` produzem tags OCI válidas (`MAJOR.MINOR.PATCH-build.<run>.<sha>`).
 4. O `web/index.html` exibe `#shapelab-splash` instantâneo sem flash de tela branca (FOUC) e remove o overlay no primeiro frame do Flutter.
+5. **Preservação de Web Push no OTA (`LL-034`):** Caso o PWA utilize Web Push VAPID, registre o worker em escopo isolado (`/push/push-sw.js` com header `Service-Worker-Allowed: /push/`) e faça `if (reg.scope && reg.scope.includes('/push/')) continue;` dentro de `triggerPwaReload()` para nunca destruir inscrições push em updates.

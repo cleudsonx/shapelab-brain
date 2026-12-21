@@ -5,7 +5,7 @@ Esta matriz acompanha em tempo real quais capacidades do `shapelab-brain` já es
 ## 1. Status de Sincronia do `.shapelab` por Produto
 | Produto Comercial | Diretório / Repo | Versão `.shapelab` | Sync Automático | CI/Deploy Principal |
 | :--- | :--- | :--- | :--- | :--- |
-| **Mr. Coach** | `B2B-personal-ia` | `v2.20.10` | `brain_sync.ps1` + `.github/workflows/brain_sync.yml` | Firebase Hosting + Cloud Run (`southamerica-east1`) |
+| **Mr. Coach** | `B2B-personal-ia` | `v2.20.16` | `brain_sync.ps1` + `.github/workflows/brain_sync.yml` | Firebase Hosting + Cloud Run (`southamerica-east1`) |
 | **ReformAI** | `ReformAI` | `v2.19.0` | `brain_sync.ps1` + `.github/workflows/brain_sync.yml` | Cloudflare Pages/Workers + Docker + GH Actions Preflight Resiliente |
 | **Smart EV Hub** | `Smart-EV-Hub` | `v2.19.0` | `brain_sync.ps1` + `.github/workflows/brain_sync.yml` | FastAPI + Flutter BLE/HIL |
 | **Mecanic Lab** | `mecanic-saas` | `v2.20.15` | `brain_sync.ps1` + `ci_preflight.yml` | Flutter Web + Cloudflare Workers + D1 |

@@ -2,6 +2,12 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.16] - 2026-12-21
+### Adicionado & Atualizado (`LL-034`, `versioning_and_ota_update.md` + `PRODUCT_MATRIX`)
+- **Lição Aprendida `LL-034` (`memory/LESSONS_LEARNED.md`):** Web Push Declarativo (`web_push: 8030` RFC 8030) + Service Worker isolado (`/push/push-sw.js`) protegido do `triggerPwaReload()` no OTA PWA + *self-healing* automático para endpoints VAPID expirados (`HTTP 404/410`).
+- **Adendo em Skill (`skills/devops/versioning_and_ota_update.md`):** Preservação obrigatória do escopo `/push/` durante limpeza de Service Workers no reload OTA.
+- **Matriz de Produtos (`memory/PRODUCT_MATRIX.md`):** Sincronizada versão do `B2B-personal-ia` (`Mr. Coach`) para `v2.20.16`.
+
 ## [2.20.15] - 2026-12-17
 ### Adicionado & Atualizado (`LL-033` + `PRODUCT_MATRIX`)
 - **Lição Aprendida `LL-033` (`memory/LESSONS_LEARNED.md`):** Ciclo LGPD para CRM multi-tenant (Art. 16, I + Art. 18): bloqueio `HTTP 409` em `DELETE` com vínculo fiscal/operacional ou sentinela, endpoints `POST .../anonymize` (scrubbing PII preservando ID/histórico fiscal) e `GET .../export`, além de rotas SSR `/privacidade` (Controladora vs. Operadora) e `/termos` protegidas em `run_worker_first`, `robots.txt` e `sitemap.xml`.
