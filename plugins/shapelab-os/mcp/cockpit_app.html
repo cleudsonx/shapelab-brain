@@ -1213,27 +1213,75 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
     </div>
   </div>
 
-  <!-- MODAL DE AUTENTICAÇÃO CLOUDFLARE EDGE -->
+  <!-- MODAL DE AUTENTICAÇÃO CLOUDFLARE EDGE (Zero-Trust Onboarding) -->
   <div id="edgeAuthModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Autenticação Edge Zero-Trust">
     <div class="w-full max-w-md rounded-2xl border shadow-2xl p-5 space-y-4" style="background: var(--card); border-color: var(--border);">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-sm font-extrabold">🔐 Conectar ao ShapeLab Edge</h3>
-          <p class="text-[11px]" style="color: var(--muted-foreground);">Informe o Bearer Token (<code class="font-mono">COCKPIT_ADMIN_TOKEN</code>) para liberar dados ao vivo do GitHub.</p>
+          <h3 class="text-sm font-extrabold">🔐 Acesso ShapeLab Zero-Trust</h3>
+          <p class="text-[11px]" style="color: var(--muted-foreground);">Novos usuários exigem validação de <code class="font-mono">cleudsonx@gmail.com</code>.</p>
         </div>
         <button type="button" id="btnCloseEdgeAuth" class="sl-focus px-2 py-1 rounded-lg text-xs border cursor-pointer" style="background: var(--muted); border-color: var(--border);">ESC</button>
       </div>
-      <div class="space-y-2">
-        <label for="edgeTokenInput" class="block text-[11px] font-semibold" style="color: var(--muted-foreground);">Token de Administração</label>
+
+      <div class="flex items-center gap-1 p-1 rounded-xl border" style="background: var(--background); border-color: var(--border);">
+        <button type="button" data-auth-tab="login" class="edge-auth-tab flex-1 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Entrar</button>
+        <button type="button" data-auth-tab="register" class="edge-auth-tab flex-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer" style="color: var(--muted-foreground);">Credenciar</button>
+        <button type="button" data-auth-tab="token" class="edge-auth-tab flex-1 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer" style="color: var(--muted-foreground);">Token Admin</button>
+      </div>
+
+      <!-- Tab: Login -->
+      <div id="authPanelLogin" class="space-y-2.5">
+        <input id="loginEmailInput" type="email" autocomplete="username" placeholder="E-mail (ex.: cleudsonx@gmail.com)" class="w-full text-xs px-3 py-2 rounded-xl border sl-focus" style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+        <input id="loginPasswordInput" type="password" autocomplete="current-password" placeholder="Senha" class="w-full text-xs px-3 py-2 rounded-xl border sl-focus" style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="btnOpenAdminQueue" class="sl-focus px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer hidden" style="background: var(--muted); border-color: var(--border);">Fila Admin</button>
+          <button type="button" id="btnSubmitEdgeLogin" class="sl-focus flex-1 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Entrar</button>
+        </div>
+      </div>
+
+      <!-- Tab: Register -->
+      <div id="authPanelRegister" class="space-y-2 hidden">
+        <input id="regNameInput" type="text" placeholder="Nome completo" class="w-full text-xs px-3 py-2 rounded-xl border sl-focus" style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+        <input id="regEmailInput" type="email" placeholder="E-mail" class="w-full text-xs px-3 py-2 rounded-xl border sl-focus" style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+        <select id="regProfileInput" class="w-full text-xs px-3 py-2 rounded-xl border sl-focus" style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+          <option value="Squad Dev">Squad Dev</option>
+          <option value="Operações / Produto">Operações / Produto</option>
+          <option value="Auditor / Investidor">Auditor / Investidor</option>
+          <option value="Parceiro Externo">Parceiro Externo</option>
+        </select>
+        <input id="regReasonInput" type="text" placeholder="Justificativa curta do acesso" class="w-full text-xs px-3 py-2 rounded-xl border sl-focus" style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+        <input id="regPasswordInput" type="password" placeholder="Crie uma senha forte (mín. 10 caracteres)" class="w-full text-xs px-3 py-2 rounded-xl border sl-focus" style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+        <button type="button" id="btnSubmitEdgeRegister" class="sl-focus w-full px-4 py-2 rounded-xl text-xs font-bold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Solicitar Credenciamento</button>
+      </div>
+
+      <!-- Tab: Break-Glass Token -->
+      <div id="authPanelToken" class="space-y-2.5 hidden">
+        <label for="edgeTokenInput" class="block text-[11px] font-semibold" style="color: var(--muted-foreground);">Token de Administração (<code class="font-mono">COCKPIT_ADMIN_TOKEN</code>)</label>
         <input id="edgeTokenInput" type="password" autocomplete="off" placeholder="Cole o COCKPIT_ADMIN_TOKEN..."
                class="w-full text-xs font-mono px-3 py-2 rounded-xl border sl-focus"
                style="background: var(--background); border-color: var(--border); color: var(--foreground);">
-        <p id="edgeAuthFeedback" class="text-[11px] hidden" style="color: var(--sl-fail-ink);"></p>
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="btnClearEdgeToken" class="sl-focus px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">Limpar / Sair</button>
+          <button type="button" id="btnSaveEdgeToken" class="sl-focus px-4 py-2 rounded-xl text-xs font-bold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Autenticar Token</button>
+        </div>
       </div>
+
+      <p id="edgeAuthFeedback" class="text-[11px] hidden" style="color: var(--sl-fail-ink);"></p>
+    </div>
+  </div>
+
+  <!-- MODAL DE VALIDAÇÃO ADMIN (SUPER_ADMIN cleudsonx@gmail.com) -->
+  <div id="adminAuthModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Central de Validação Admin">
+    <div class="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border shadow-2xl p-5 space-y-4" style="background: var(--card); border-color: var(--border);">
       <div class="flex items-center justify-between gap-2">
-        <button type="button" id="btnClearEdgeToken" class="sl-focus px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer" style="background: var(--muted); border-color: var(--border);">Limpar Token</button>
-        <button type="button" id="btnSaveEdgeToken" class="sl-focus px-4 py-2 rounded-xl text-xs font-bold cursor-pointer" style="background: var(--primary); color: var(--primary-foreground);">Autenticar & Sincronizar</button>
+        <div>
+          <h3 class="text-sm font-extrabold">🛡️ Validação de Credenciamentos (SUPER_ADMIN)</h3>
+          <p class="text-[11px]" style="color: var(--muted-foreground);">Exclusivo de <code class="font-mono">cleudsonx@gmail.com</code> — aprove, rejeite ou revogue sessões no D1.</p>
+        </div>
+        <button type="button" id="btnCloseAdminAuth" class="sl-focus px-2 py-1 rounded-lg text-xs border cursor-pointer" style="background: var(--muted); border-color: var(--border);">ESC</button>
       </div>
+      <div id="adminAuthContent" class="space-y-3 text-xs">Carregando fila...</div>
     </div>
   </div>
 
@@ -3599,8 +3647,128 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
       document.getElementById("edgeAuthModal")?.addEventListener("click", (e) => {
         if (e.target.id === "edgeAuthModal") toggleEdgeAuthModal(false);
       });
+
+      function switchAuthTab(tabName) {
+        document.querySelectorAll(".edge-auth-tab").forEach((b) => {
+          const active = b.dataset.authTab === tabName;
+          b.style.background = active ? "var(--primary)" : "transparent";
+          b.style.color = active ? "var(--primary-foreground)" : "var(--muted-foreground)";
+        });
+        document.getElementById("authPanelLogin")?.classList.toggle("hidden", tabName !== "login");
+        document.getElementById("authPanelRegister")?.classList.toggle("hidden", tabName !== "register");
+        document.getElementById("authPanelToken")?.classList.toggle("hidden", tabName !== "token");
+        const fb = document.getElementById("edgeAuthFeedback");
+        if (fb) fb.classList.add("hidden");
+      }
+      document.querySelectorAll(".edge-auth-tab").forEach((b) => b.addEventListener("click", () => switchAuthTab(b.dataset.authTab)));
+
+      function setAuthFeedback(msg, isOk = false) {
+        const fb = document.getElementById("edgeAuthFeedback");
+        if (!fb) return;
+        fb.textContent = msg;
+        fb.style.color = isOk ? "var(--sl-ok-ink, #10b981)" : "var(--sl-fail-ink)";
+        fb.classList.remove("hidden");
+      }
+
+      function getEdgeHeaders() {
+        const headers = { "Content-Type": "application/json" };
+        try {
+          const t = sessionStorage.getItem("shapelab_edge_token");
+          if (t) headers["Authorization"] = `Bearer ${t}`;
+        } catch {}
+        return headers;
+      }
+
+      document.getElementById("btnSubmitEdgeLogin")?.addEventListener("click", async () => {
+        const email = (document.getElementById("loginEmailInput")?.value || "").trim();
+        const password = document.getElementById("loginPasswordInput")?.value || "";
+        try {
+          const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) { setAuthFeedback(data.error || "Falha no login."); return; }
+          toggleEdgeAuthModal(false);
+          await checkLiveBackend();
+          renderAll();
+          showToast(`Sessão ativa: ${data.user?.email || email}`, "ok");
+          if (data.user?.isMasterAdmin) {
+            document.getElementById("btnOpenAdminQueue")?.classList.remove("hidden");
+          }
+        } catch {
+          setAuthFeedback("Backend Edge inacessível no momento.");
+        }
+      });
+
+      document.getElementById("btnSubmitEdgeRegister")?.addEventListener("click", async () => {
+        const payload = {
+          name: (document.getElementById("regNameInput")?.value || "").trim(),
+          email: (document.getElementById("regEmailInput")?.value || "").trim(),
+          profile: document.getElementById("regProfileInput")?.value || "Operações / Produto",
+          justification: (document.getElementById("regReasonInput")?.value || "").trim(),
+          password: document.getElementById("regPasswordInput")?.value || "",
+        };
+        try {
+          const res = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok && res.status !== 202) { setAuthFeedback(data.error || "Erro ao solicitar credenciamento."); return; }
+          setAuthFeedback(data.message || "Solicitação enviada! Aguarde validação de cleudsonx@gmail.com.", true);
+        } catch {
+          setAuthFeedback("Backend Edge inacessível no momento.");
+        }
+      });
+
+      async function loadAdminQueue() {
+        const modal = document.getElementById("adminAuthModal");
+        const box = document.getElementById("adminAuthContent");
+        if (!modal || !box) return;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        box.innerHTML = "Carregando fila de credenciamentos...";
+        try {
+          const res = await fetch("/api/auth/admin/users", { headers: getEdgeHeaders() });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) { box.innerHTML = `<p style="color:var(--sl-fail-ink)">${data.error || "Acesso negado."}</p>`; return; }
+          const pendHtml = (data.pending || []).length === 0
+            ? `<p style="color:var(--muted-foreground)">Nenhuma solicitação pendente.</p>`
+            : data.pending.map((u) => `
+              <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2" style="background:var(--background);border-color:var(--border);">
+                <div>
+                  <div class="font-bold">${u.display_name} <span class="font-mono font-normal" style="color:var(--muted-foreground)">(${u.email})</span></div>
+                  <div class="text-[11px]" style="color:var(--muted-foreground)">${u.requested_profile || ""} • ${u.justification || ""}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-adm-act="approve" data-adm-id="${u.id}" class="px-2.5 py-1 rounded-lg font-bold cursor-pointer" style="background:var(--primary);color:var(--primary-foreground);">Aprovar</button>
+                  <button type="button" data-adm-act="reject" data-adm-id="${u.id}" class="px-2.5 py-1 rounded-lg font-bold border cursor-pointer" style="border-color:var(--border);color:var(--sl-fail-ink);">Rejeitar</button>
+                </div>
+              </div>`).join("");
+          const actHtml = (data.active || []).map((u) => `
+              <div class="p-2.5 rounded-xl border flex items-center justify-between gap-2" style="background:var(--background);border-color:var(--border);">
+                <div><strong>${u.email}</strong> <span class="font-mono text-[11px]" style="color:var(--muted-foreground)">[${u.role}]</span></div>
+                ${u.role === "SUPER_ADMIN" ? `<span class="text-[11px]">Raiz</span>` : `<button type="button" data-adm-act="revoke" data-adm-id="${u.id}" class="px-2 py-1 rounded border text-[11px] font-bold cursor-pointer" style="border-color:var(--border);color:var(--sl-fail-ink);">Revogar</button>`}
+              </div>`).join("");
+          box.innerHTML = `<div class="space-y-2"><h4 class="font-bold">Pendentes (${(data.pending || []).length})</h4>${pendHtml}</div><div class="space-y-2 pt-2 border-t" style="border-color:var(--border)"><h4 class="font-bold">Ativos (${(data.active || []).length})</h4>${actHtml}</div>`;
+          box.querySelectorAll("[data-adm-act]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              await fetch("/api/auth/admin/review", {
+                method: "POST",
+                headers: getEdgeHeaders(),
+                body: JSON.stringify({ userId: btn.dataset.admId, action: btn.dataset.admAct, role: "SQUAD_OPERATOR", validity: "90d" }),
+              });
+              loadAdminQueue();
+            });
+          });
+        } catch {
+          box.innerHTML = `<p style="color:var(--sl-fail-ink)">Erro ao consultar fila no Edge D1.</p>`;
+        }
+      }
+      document.getElementById("btnOpenAdminQueue")?.addEventListener("click", () => { toggleEdgeAuthModal(false); loadAdminQueue(); });
+      document.getElementById("btnCloseAdminAuth")?.addEventListener("click", () => {
+        const m = document.getElementById("adminAuthModal");
+        if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+      });
+
       document.getElementById("btnClearEdgeToken")?.addEventListener("click", async () => {
         try { sessionStorage.removeItem("shapelab_edge_token"); } catch {}
+        try { await fetch("/api/auth/logout", { method: "POST" }); } catch {}
         toggleEdgeAuthModal(false);
         await checkLiveBackend();
         renderAll();
@@ -3611,6 +3779,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         try { sessionStorage.setItem("shapelab_edge_token", val); } catch {}
         const ok = await checkLiveBackend();
         if (ok) {
+          document.getElementById("btnOpenAdminQueue")?.classList.remove("hidden");
           toggleEdgeAuthModal(false);
           renderAll();
           showToast("Edge autenticado e sincronizado ao vivo.", "ok");

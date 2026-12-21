@@ -10,6 +10,13 @@
   "triggers": {
     "crons": ["*/30 * * * *"]
   },
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "growth-core-db",
+      "database_id": "bdfee38d-9e2f-4947-8198-89e8da8cd672"
+    }
+  ],
   "vars": {
     "GITHUB_OWNER": "cleudsonx",
     "BRAIN_REPO": "shapelab-brain",

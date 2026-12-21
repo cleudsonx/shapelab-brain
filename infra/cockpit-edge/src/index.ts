@@ -4,7 +4,8 @@
  * and remote GitHub-First SaaS scaffolding behind Cloudflare Access Zero-Trust.
  */
 
-import { authorizeRequest, type Env } from "./core/access-guard";
+import { authorizeRequestAsync, type Env } from "./core/access-guard";
+import { handleAuthRoute } from "./core/auth-routes";
 import { ghFetch, ghGetFileText, ghPutFile, parseProductMatrix } from "./core/github-client";
 
 async function loadBrainSnapshot(env: Env) {
@@ -92,7 +93,7 @@ export default {
         const assetRes = await env.ASSETS.fetch(assetReq);
         if (!assetRes.ok) return assetRes;
         let html = await assetRes.text();
-        const uiAuth = authorizeRequest(request, env);
+        const uiAuth = await authorizeRequestAsync(request, env);
         if (uiAuth.ok && token) {
           const snapshot = await loadBrainSnapshot(env);
           const injection = `<script id="shapelab-live-data">window.__SHAPELAB_COCKPIT_DATA__ = ${JSON.stringify(snapshot)};</script>`;
@@ -104,8 +105,12 @@ export default {
         });
       }
 
-      // Fail-Closed Zero-Trust Guard for all /api/* routes
-      const auth = authorizeRequest(request, env);
+      // Auth onboarding & session routes (/api/auth/*)
+      const authRouteRes = await handleAuthRoute(request, url, env);
+      if (authRouteRes) return authRouteRes;
+
+      // Fail-Closed Zero-Trust Guard for all other /api/* routes
+      const auth = await authorizeRequestAsync(request, env);
       if (!auth.ok) return auth.response;
 
       if (url.pathname === "/api/status") {
