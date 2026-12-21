@@ -88,7 +88,22 @@ try {
             if ($m.Success) { $prodVer = " | Produto v$($m.Groups[1].Value)" }
         }
 
-        $msg = "[ShapeLab OS v$pluginVer] Brain ativo (.shapelab v$localBrainVer$prodVer).$syncNote$pluginUpdateNote Consulte .shapelab/INDEX.md sob demanda. Auto-aprendizado por versao/commit habilitado."
+        $pulseNote = ""
+        $pulsePath = Join-Path $cwd ".shapelab\.shapelab_pulse.json"
+        if (Test-Path $pulsePath) {
+            try {
+                $pulse = Get-Content -Path $pulsePath -Raw -Encoding UTF8 | ConvertFrom-Json
+                if ($pulse.alertsCount -and [int]$pulse.alertsCount -gt 0) {
+                    $topMsg = ""
+                    if ($pulse.alerts -and $pulse.alerts.Count -gt 0 -and $pulse.alerts[0].message) {
+                        $topMsg = " Ex.: $($pulse.alerts[0].message)"
+                    }
+                    $pulseNote = " Pulse: $($pulse.alertsCount) alerta(s) pendente(s) (cobertura $($pulse.coveragePct)%).$topMsg"
+                }
+            } catch {}
+        }
+
+        $msg = "[ShapeLab OS v$pluginVer] Brain ativo (.shapelab v$localBrainVer$prodVer).$syncNote$pluginUpdateNote$pulseNote Consulte .shapelab/INDEX.md sob demanda. Auto-aprendizado por versao/commit habilitado."
         $out = @{
             injectSteps = @(
                 @{

@@ -359,9 +359,10 @@ export function validateOtaManifest(args = {}) {
           issues.push(`'${manifestRel}' deve conter um objeto JSON válido.`);
         } else {
           appVersion = parsed.version !== undefined ? String(parsed.version).trim() : "";
-          const hasBuildField = parsed.build !== undefined && parsed.build !== null;
+          const rawBuild = parsed.build ?? parsed.build_number;
+          const hasBuildField = rawBuild !== undefined && rawBuild !== null && String(rawBuild).trim() !== "";
           buildNumber = hasBuildField
-            ? String(parsed.build).trim()
+            ? String(rawBuild).trim()
             : parsed.buildNumber !== undefined
               ? String(parsed.buildNumber).trim()
               : "";

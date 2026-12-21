@@ -424,4 +424,33 @@ export default {
       return Response.json({ success: false, error: err?.message || String(err) }, { status: 500 });
     }
   },
+
+  async scheduled(_controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
+    const owner = env.GITHUB_OWNER || "cleudsonx";
+    const brainRepo = env.BRAIN_REPO || "shapelab-brain";
+    const token = env.GITHUB_TOKEN || "";
+    try {
+      const targetsRaw = await ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token);
+      const targets = JSON.parse(targetsRaw || '{"targets":[]}').targets || [];
+      const prodTargets = targets.filter((t: any) => t.stage === "production" && t.url);
+      await Promise.all(
+        prodTargets.map(async (t: any) => {
+          const started = Date.now();
+          try {
+            const res = await fetch(t.url, {
+              headers: { "User-Agent": "ShapeLab-Edge-Sentinel/4.0" },
+              signal: AbortSignal.timeout(5000),
+            });
+            if (res.status >= 400) {
+              console.warn(`[SENTINEL DEGRADED] ${t.productId} -> HTTP ${res.status} (${Date.now() - started}ms)`);
+            }
+          } catch (err: any) {
+            console.error(`[SENTINEL OFFLINE] ${t.productId} -> ${err?.message || "unreachable"}`);
+          }
+        })
+      );
+    } catch (err: any) {
+      console.error(`[SENTINEL ERROR] ${err?.message || String(err)}`);
+    }
+  },
 };

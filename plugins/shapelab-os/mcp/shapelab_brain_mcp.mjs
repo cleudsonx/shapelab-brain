@@ -18,6 +18,8 @@ import { checkFinopsQuota, BRAIN_FINOPS_QUOTA_TOOL } from "./tools/finops_quota.
 import { broadcastFleetVaccine, BRAIN_FLEET_BROADCAST_TOOL } from "./tools/fleet_broadcast.mjs";
 import { provisionEdgeTarget, BRAIN_EDGE_PROVISIONER_TOOL } from "./tools/edge_provisioner.mjs";
 import { scanCuratorRadar, BRAIN_CURATOR_RADAR_TOOL } from "./tools/curator_radar.mjs";
+import { reconcileFleetMatrix, BRAIN_MATRIX_RECONCILE_TOOL } from "./tools/matrix_reconcile.mjs";
+import { runModernizationAdvisor, BRAIN_MODERNIZATION_ADVISOR_TOOL } from "./tools/modernization_advisor.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -228,19 +230,39 @@ function vaccineStatus({ product, workspacePath }) {
     ? fs.readFileSync(versionPath, "utf8").trim()
     : "unknown";
   const matrix = fs.readFileSync(matrixPath, "utf8");
-  const rows = matrix.split(/\r?\n/).filter((l) => l.startsWith("| `skills/"));
+  const lines = matrix.split(/\r?\n/);
+
+  // Parse dinâmico do cabeçalho da tabela "## 2. Adoção de Skills Oficiais"
+  let headerCols = [];
+  for (const l of lines) {
+    if (/^\|\s*Skill Oficial/i.test(l)) {
+      headerCols = l
+        .split("|")
+        .map((c) => c.trim())
+        .filter(Boolean)
+        .slice(1)
+        .map((col) => {
+          const bt = col.match(/`([^`]+)`/);
+          return bt ? bt[1].trim() : col.trim();
+        });
+      break;
+    }
+  }
+  if (headerCols.length === 0) {
+    headerCols = ["B2B-personal-ia", "ReformAI", "Smart-EV-Hub", "mecanic-saas", "sindico-saas", "petloop-saas", "oraculo-virtual", "tattoo-saas"];
+  }
+
+  const rows = lines.filter((l) => l.startsWith("| `skills/"));
   const parsed = rows.map((row) => {
     const cols = row
       .split("|")
       .map((c) => c.trim())
       .filter(Boolean);
-    return {
-      skill: cols[0]?.replace(/`/g, ""),
-      "B2B-personal-ia": cols[1] || "",
-      ReformAI: cols[2] || "",
-      "Smart-EV-Hub": cols[3] || "",
-      "tattoo-saas": cols[4] || "",
-    };
+    const entry = { skill: cols[0]?.replace(/`/g, "") };
+    headerCols.forEach((prodKey, idx) => {
+      entry[prodKey] = cols[idx + 1] || "";
+    });
+    return entry;
   });
 
   if (product && typeof product === "string") {
@@ -249,9 +271,9 @@ function vaccineStatus({ product, workspacePath }) {
       skill: r.skill,
       status: Object.prototype.hasOwnProperty.call(r, safeProd) ? r[safeProd] : "unknown",
     }));
-    return { brainVersion, product: safeProd, skills: filtered };
+    return { brainVersion, product: safeProd, columns: headerCols, skills: filtered };
   }
-  return { brainVersion, matrix: parsed };
+  return { brainVersion, columns: headerCols, matrix: parsed };
 }
 
 function proposeLesson({
@@ -974,6 +996,8 @@ const TOOLS = [
   BRAIN_FLEET_BROADCAST_TOOL,
   BRAIN_EDGE_PROVISIONER_TOOL,
   BRAIN_CURATOR_RADAR_TOOL,
+  BRAIN_MATRIX_RECONCILE_TOOL,
+  BRAIN_MODERNIZATION_ADVISOR_TOOL,
 ];
 
 function send(msg) {
@@ -1092,6 +1116,8 @@ rl.on("line", async (line) => {
       else if (name === "brain_fleet_broadcast") payload = broadcastFleetVaccine(args);
       else if (name === "brain_edge_provisioner") payload = await provisionEdgeTarget(args);
       else if (name === "brain_curator_radar") payload = scanCuratorRadar(args);
+      else if (name === "brain_matrix_reconcile") payload = reconcileFleetMatrix(args);
+      else if (name === "brain_modernization_advisor") payload = runModernizationAdvisor(args);
       else {
         return send({
           jsonrpc: "2.0",

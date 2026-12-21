@@ -128,6 +128,8 @@ await check("Zero caminhos hardcoded de usuário nos arquivos .mjs do plugin", (
     path.join(mcpDir, "tools", "fleet_broadcast.mjs"),
     path.join(mcpDir, "tools", "edge_provisioner.mjs"),
     path.join(mcpDir, "tools", "curator_radar.mjs"),
+    path.join(mcpDir, "tools", "matrix_reconcile.mjs"),
+    path.join(mcpDir, "tools", "modernization_advisor.mjs"),
   ];
   for (const f of files) {
     const content = fs.readFileSync(f, "utf8");
@@ -262,9 +264,9 @@ await check("MCP resources/list expõe 6 resources oficiais", () => {
   assert.ok(resources.some((r) => r.uri === "ui://cockpit/app.html"));
 });
 
-await check("MCP tools/list expõe todas as 17 tools", () => {
+await check("MCP tools/list expõe todas as 19 tools", () => {
   const tools = responses.get(3)?.result?.tools || [];
-  assert.equal(tools.length, 17, `Esperado 17 tools, obtido ${tools.length}`);
+  assert.equal(tools.length, 19, `Esperado 19 tools, obtido ${tools.length}`);
 });
 
 await check("Tool brain_semantic_search retorna resultados ranqueados", () => {
@@ -347,6 +349,17 @@ await check("Hooks: pre_tool_firewall e session_start possuem regras v3.10.0", (
   const ss = fs.readFileSync(path.join(PLUGIN_ROOT, "hooks", "session_start.ps1"), "utf8");
   assert.ok(fw.includes("github_pat_") && fw.includes("DELETE\\s+FROM"), "Firewall sem regras v3.10.0");
   assert.ok(ss.includes("apps\\web\\package.json") && ss.includes("pluginUpdateNote"), "session_start sem suporte monorepo/pluginUpdateNote");
+  assert.ok(ss.includes(".shapelab_pulse.json"), "session_start sem suporte ao Session Pulse Briefing (<80ms)");
+});
+
+await check("Super Brain v4.0: matrix_reconcile e modernization_advisor operacionais", async () => {
+  const mrMod = await import(pathToFileURL(path.join(PLUGIN_ROOT, "mcp", "tools", "matrix_reconcile.mjs")).href);
+  const maMod = await import(pathToFileURL(path.join(PLUGIN_ROOT, "mcp", "tools", "modernization_advisor.mjs")).href);
+  const matrix = mrMod.reconcileFleetMatrix({ writePulse: false });
+  assert.ok(matrix.totalTargets >= 6, "Esperado >= 6 targets na Matriz Viva");
+  const adv = maMod.runModernizationAdvisor({ productId: "shapelab-brain" });
+  assert.equal(adv.scannedRepos, 1);
+  assert.ok(typeof adv.summary === "string" && adv.summary.includes("Modernization Advisor"));
 });
 
 await check("Venture Factory: analyzeProjectSpec + undecided + Cockpit UI", async () => {

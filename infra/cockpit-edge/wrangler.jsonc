@@ -7,6 +7,9 @@
     "directory": "./public",
     "binding": "ASSETS"
   },
+  "triggers": {
+    "crons": ["*/30 * * * *"]
+  },
   "vars": {
     "GITHUB_OWNER": "cleudsonx",
     "BRAIN_REPO": "shapelab-brain",

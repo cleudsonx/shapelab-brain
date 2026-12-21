@@ -1,4 +1,4 @@
-﻿param (
+param (
     [ValidateSet("install", "export")]
     [string]$Mode = "install",
     [string]$PluginTarget = (Join-Path $env:USERPROFILE ".gemini\config\plugins\shapelab-os")
@@ -65,14 +65,22 @@ if (-not (Test-Path $RepoPluginDir)) {
 
 $installedCount = Copy-TreeClean -Source $RepoPluginDir -Destination $PluginTarget
 
-# Garantir espelhamento canônico de scripts/cockpit_app.html e scripts/ci_preflight_check.mjs
+# Garantir espelhamento canônico de scripts/ (SSOT: cockpit_app.html, ci_preflight_check.mjs, shapelab_brain_mcp.mjs e tools/)
 $canonHtml = Join-Path $BrainRoot "scripts\cockpit_app.html"
 $canonPreflight = Join-Path $BrainRoot "scripts\ci_preflight_check.mjs"
+$canonMcp = Join-Path $BrainRoot "scripts\shapelab_brain_mcp.mjs"
+$canonTools = Join-Path $BrainRoot "scripts\tools"
 if (Test-Path $canonHtml) {
     Copy-Item -Force -Path $canonHtml -Destination (Join-Path $PluginTarget "mcp\cockpit_app.html")
 }
 if (Test-Path $canonPreflight) {
     Copy-Item -Force -Path $canonPreflight -Destination (Join-Path $PluginTarget "mcp\ci_preflight_check.mjs")
+}
+if (Test-Path $canonMcp) {
+    Copy-Item -Force -Path $canonMcp -Destination (Join-Path $PluginTarget "mcp\shapelab_brain_mcp.mjs")
+}
+if (Test-Path $canonTools) {
+    Copy-TreeClean -Source $canonTools -Destination (Join-Path $PluginTarget "mcp\tools") | Out-Null
 }
 
 # Materializar mcp_config.json com caminhos reais da máquina atual
