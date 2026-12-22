@@ -22,6 +22,7 @@ import {
   sha256Hex,
   verifyPasswordPBKDF2,
 } from "./auth";
+import { notifyAdminWhatsApp } from "./notify";
 
 const UNIFORM_401 = "Credenciais inválidas ou acesso não autorizado.";
 
@@ -122,6 +123,13 @@ export async function handleAuthRoute(request: Request, url: URL, env: Env): Pro
       .run();
 
     await appendWormEvent(db, "SIGNUP_REQUESTED", email, MASTER_ADMIN_EMAIL, { profile, products: requestedProducts });
+    await notifyAdminWhatsApp(env, {
+      event: "NEW_USER_PENDING",
+      title: "Novo Credenciamento Pendente",
+      actorEmail: email,
+      detail: `${name} (${profile}) — ${requestedProducts.join(", ")}`,
+      actionUrl: `${url.origin}/`,
+    });
 
     return Response.json(
       {

@@ -1004,6 +1004,8 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
               <span id="scaffoldGhConnStatus" class="text-[11px] font-mono" style="color: var(--muted-foreground);">verificando vínculo...</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+              <a id="btnScaffoldOauthGithub" href="/api/github/oauth/start" class="sl-focus px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer hidden inline-flex items-center gap-1"
+                 style="background: var(--primary); border-color: var(--primary); color: var(--primary-foreground);">⚡ Conectar GitHub (OAuth)</a>
               <button type="button" id="btnScaffoldConnectPat" class="sl-focus px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer hidden"
                       style="background: var(--card); border-color: var(--border); color: var(--foreground);">🔗 Vincular Meu GitHub (PAT)</button>
               <button type="button" id="btnScaffoldRequestGrant" class="sl-focus px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer hidden"
@@ -3154,6 +3156,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
 
       async function refreshScaffoldGithubConn() {
         const stEl = document.getElementById("scaffoldGhConnStatus");
+        const oauthBtn = document.getElementById("btnScaffoldOauthGithub");
         const patBtn = document.getElementById("btnScaffoldConnectPat");
         const grantBtn = document.getElementById("btnScaffoldRequestGrant");
         const targetSel = document.getElementById("scaffoldGithubTarget");
@@ -3165,18 +3168,21 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           if (data.isMasterAdmin) {
             stEl.textContent = `SUPER_ADMIN (@${data.githubLogin || "cleudsonx"})`;
             stEl.style.color = "var(--sl-ok-ink, #10b981)";
+            oauthBtn?.classList.add("hidden");
             patBtn?.classList.add("hidden");
             grantBtn?.classList.add("hidden");
             if (targetSel) targetSel.value = "cleudsonx";
           } else if (data.connected) {
             stEl.textContent = `vinculado: @${data.githubLogin}`;
             stEl.style.color = "var(--sl-ok-ink, #10b981)";
+            oauthBtn?.classList.remove("hidden");
             patBtn?.classList.remove("hidden");
             if (patBtn) patBtn.textContent = "🔄 Trocar PAT GitHub";
             grantBtn?.classList.toggle("hidden", targetSel?.value !== "cleudsonx" || Boolean(data.activeGrant));
           } else {
             stEl.textContent = "GitHub pessoal não vinculado";
             stEl.style.color = "var(--sl-warn-ink)";
+            oauthBtn?.classList.remove("hidden");
             patBtn?.classList.remove("hidden");
             grantBtn?.classList.toggle("hidden", targetSel?.value !== "cleudsonx");
           }

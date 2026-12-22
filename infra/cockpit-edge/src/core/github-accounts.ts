@@ -7,8 +7,11 @@
  */
 
 import { authorizeRequestAsync, type AuthSuccess, type Env } from "./access-guard";
-import { MASTER_ADMIN_EMAIL, appendWormEvent, randomToken } from "./auth";
+import { MASTER_ADMIN_EMAIL, appendWormEvent, getCookieValue, randomToken } from "./auth";
 import { ghFetch } from "./github-client";
+import { notifyAdminWhatsApp } from "./notify";
+
+const OAUTH_STATE_COOKIE = "shapelab_gh_oauth_state";
 
 const VALIDITY_HOURS: Record<string, number> = {
   "24h": 24,
@@ -201,6 +204,93 @@ export async function handleGithubAccountRoute(request: Request, url: URL, env: 
     });
   }
 
+  // GET /api/github/oauth/start (1-Click GitHub OAuth App redirect with anti-CSRF state cookie)
+  if (url.pathname === "/api/github/oauth/start" && request.method === "GET") {
+    const clientId = ((env as any).GITHUB_OAUTH_CLIENT_ID || "").trim();
+    if (!clientId) {
+      return Response.json(
+        { success: false, error: "GITHUB_OAUTH_CLIENT_ID não configurado ainda no Worker. Use Fine-Grained PAT ou conclua o cadastro do OAuth App." },
+        { status: 503 }
+      );
+    }
+    const stateVal = randomToken("st_", 16);
+    const redirectUri = `${url.origin}/api/github/oauth/callback`;
+    const authUrl = new URL("https://github.com/login/oauth/authorize");
+    authUrl.searchParams.set("client_id", clientId);
+    authUrl.searchParams.set("redirect_uri", redirectUri);
+    authUrl.searchParams.set("scope", "repo");
+    authUrl.searchParams.set("state", stateVal);
+
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: authUrl.toString(),
+        "Set-Cookie": `${OAUTH_STATE_COOKIE}=${encodeURIComponent(stateVal)}; Path=/api/github/oauth; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
+      },
+    });
+  }
+
+  // GET /api/github/oauth/callback (verifies state, exchanges code, encrypts token AES-256-GCM)
+  if (url.pathname === "/api/github/oauth/callback" && request.method === "GET") {
+    const clientId = ((env as any).GITHUB_OAUTH_CLIENT_ID || "").trim();
+    const clientSecret = ((env as any).GITHUB_OAUTH_CLIENT_SECRET || "").trim();
+    const code = url.searchParams.get("code") || "";
+    const stateParam = url.searchParams.get("state") || "";
+    const stateCookie = getCookieValue(request, OAUTH_STATE_COOKIE) || "";
+
+    if (!clientId || !clientSecret) {
+      return Response.redirect(`${url.origin}/?github_oauth_error=missing_app_config`, 302);
+    }
+    if (!code || !stateParam || !stateCookie || stateParam !== stateCookie) {
+      return Response.redirect(`${url.origin}/?github_oauth_error=invalid_state`, 302);
+    }
+
+    const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_id: clientId,
+        client_secret: clientSecret,
+        code,
+        redirect_uri: `${url.origin}/api/github/oauth/callback`,
+      }),
+    });
+    const tokenJson: any = await tokenRes.json().catch(() => ({}));
+    const accessToken = String(tokenJson?.access_token || "").trim();
+    if (!accessToken) {
+      return Response.redirect(`${url.origin}/?github_oauth_error=token_exchange_failed`, 302);
+    }
+
+    const ghUser = await ghFetch("/user", accessToken);
+    if (!ghUser.ok || !ghUser.data?.login) {
+      return Response.redirect(`${url.origin}/?github_oauth_error=user_lookup_failed`, 302);
+    }
+
+    const userId = await resolveUserIdByEmail(db, auth.actor);
+    if (!userId) {
+      return Response.redirect(`${url.origin}/?github_oauth_error=user_not_found`, 302);
+    }
+
+    const cipher = await encryptTokenAtRest(accessToken, env);
+    await db
+      .prepare(
+        `INSERT INTO user_github_connections (user_id, github_login, auth_type, token_ciphertext, connected_at, revoked_at)
+         VALUES (?, ?, 'oauth', ?, ?, NULL)
+         ON CONFLICT(user_id) DO UPDATE SET github_login = excluded.github_login, auth_type = 'oauth', token_ciphertext = excluded.token_ciphertext, connected_at = excluded.connected_at, revoked_at = NULL`
+      )
+      .bind(userId, ghUser.data.login, cipher, new Date().toISOString())
+      .run();
+
+    await appendWormEvent(db, "GITHUB_CONNECTED", auth.actor, ghUser.data.login, { authType: "oauth" });
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: `${url.origin}/?github_connected=1&login=${encodeURIComponent(ghUser.data.login)}`,
+        "Set-Cookie": `${OAUTH_STATE_COOKIE}=; Path=/api/github/oauth; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+      },
+    });
+  }
+
   // POST /api/github/connection/pat
   if (url.pathname === "/api/github/connection/pat" && request.method === "POST") {
     const body = (await request.json().catch(() => ({}))) as Record<string, any>;
@@ -261,6 +351,13 @@ export async function handleGithubAccountRoute(request: Request, url: URL, env: 
       .run();
 
     await appendWormEvent(db, "GRANT_REQUESTED", auth.actor, masterOwner, { grantId, repo });
+    await notifyAdminWhatsApp(env, {
+      event: "GITHUB_GRANT_REQUESTED",
+      title: "Pedido de Uso da Conta cleudsonx",
+      actorEmail: auth.actor,
+      detail: `Repo: ${masterOwner}/${repo || "*"}${reason ? " — " + reason : ""}`,
+      actionUrl: `${url.origin}/`,
+    });
     return Response.json({ success: true, grantId, status: "PENDING" }, { status: 202 });
   }
 
