@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.17] - 2026-12-22
+### Adicionado (`LL-035`, `LL-036`)
+- **Lição Aprendida `LL-035` (`memory/LESSONS_LEARNED.md`):** Padrão de `/demo` Dual-Theme com alternância Focus/Grid no player principal e compartilhamento/cópia nativa de comprovantes financeiros (origem `B2B-personal-ia` `4ce4110`, Radar `9/10`).
+- **Lição Aprendida `LL-036` (`memory/LESSONS_LEARNED.md`):** Espelhamento resiliente de telemetria HMAC do `growth-core` diretamente em endpoints Edge Worker + geração automatizada de PDFs executivos (origem `ReformAI` `2afc0d8`, Radar `8/10`).
+
 ## [2.20.16] - 2026-12-21
 ### Adicionado & Atualizado (`LL-034`, `versioning_and_ota_update.md` + `PRODUCT_MATRIX`)
 - **Lição Aprendida `LL-034` (`memory/LESSONS_LEARNED.md`):** Web Push Declarativo (`web_push: 8030` RFC 8030) + Service Worker isolado (`/push/push-sw.js`) protegido do `triggerPwaReload()` no OTA PWA + *self-healing* automático para endpoints VAPID expirados (`HTTP 404/410`).
