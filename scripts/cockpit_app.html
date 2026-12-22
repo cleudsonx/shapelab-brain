@@ -987,6 +987,24 @@ Pronto para execução. Selecione a ação acima e clique para executar em tempo
               <option value="public">🌐 Público</option>
             </select>
           </div>
+          <!-- Multi-Conta GitHub: Minha Conta vs Conta Master cleudsonx -->
+          <div class="w-full pt-2.5 mt-1 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border);">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="scaffoldGithubTarget" class="text-[11px] font-semibold" style="color: var(--muted-foreground);">Conta destino:</label>
+              <select id="scaffoldGithubTarget" class="sl-focus px-2.5 py-1 rounded-lg border text-xs font-semibold"
+                      style="background: var(--background); border-color: var(--border); color: var(--foreground);">
+                <option value="personal">👤 Minha Conta GitHub (Padrão)</option>
+                <option value="cleudsonx">🔐 Conta Master cleudsonx (Grant prévio)</option>
+              </select>
+              <span id="scaffoldGhConnStatus" class="text-[11px] font-mono" style="color: var(--muted-foreground);">verificando vínculo...</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btnScaffoldConnectPat" class="sl-focus px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer hidden"
+                      style="background: var(--card); border-color: var(--border); color: var(--foreground);">🔗 Vincular Meu GitHub (PAT)</button>
+              <button type="button" id="btnScaffoldRequestGrant" class="sl-focus px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer hidden"
+                      style="background: var(--card); border-color: var(--primary); color: var(--foreground);">✉️ Pedir Autorização cleudsonx</button>
+            </div>
+          </div>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
@@ -3089,6 +3107,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           .filter(Boolean);
         const createGithubRepo = document.getElementById("scaffoldCreateGithub")?.checked ?? true;
         const githubVisibility = document.getElementById("scaffoldGithubVisibility")?.value || "private";
+        const targetOwner = document.getElementById("scaffoldGithubTarget")?.value || "personal";
         const registerInFleet = document.getElementById("scaffoldRegisterFleet")?.checked ?? true;
         const con = document.getElementById("scaffoldConsole");
 
@@ -3107,6 +3126,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           specContent,
           createGithubRepo,
           githubVisibility,
+          targetOwner,
           registerInFleet,
           dryRun
         });
@@ -3126,6 +3146,65 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
 
       document.getElementById("btnScaffoldPreview").addEventListener("click", () => triggerScaffold(true));
       document.getElementById("btnScaffoldCreate").addEventListener("click", () => triggerScaffold(false));
+
+      async function refreshScaffoldGithubConn() {
+        const stEl = document.getElementById("scaffoldGhConnStatus");
+        const patBtn = document.getElementById("btnScaffoldConnectPat");
+        const grantBtn = document.getElementById("btnScaffoldRequestGrant");
+        const targetSel = document.getElementById("scaffoldGithubTarget");
+        if (!stEl) return;
+        try {
+          const res = await fetch("/api/github/connection", { headers: getEdgeHeaders() });
+          if (!res.ok) { stEl.textContent = ""; return; }
+          const data = await res.json().catch(() => ({}));
+          if (data.isMasterAdmin) {
+            stEl.textContent = `SUPER_ADMIN (@${data.githubLogin || "cleudsonx"})`;
+            stEl.style.color = "var(--sl-ok-ink, #10b981)";
+            patBtn?.classList.add("hidden");
+            grantBtn?.classList.add("hidden");
+            if (targetSel) targetSel.value = "cleudsonx";
+          } else if (data.connected) {
+            stEl.textContent = `vinculado: @${data.githubLogin}`;
+            stEl.style.color = "var(--sl-ok-ink, #10b981)";
+            patBtn?.classList.remove("hidden");
+            if (patBtn) patBtn.textContent = "🔄 Trocar PAT GitHub";
+            grantBtn?.classList.toggle("hidden", targetSel?.value !== "cleudsonx" || Boolean(data.activeGrant));
+          } else {
+            stEl.textContent = "GitHub pessoal não vinculado";
+            stEl.style.color = "var(--sl-warn-ink)";
+            patBtn?.classList.remove("hidden");
+            grantBtn?.classList.toggle("hidden", targetSel?.value !== "cleudsonx");
+          }
+        } catch {
+          stEl.textContent = "";
+        }
+      }
+
+      document.getElementById("scaffoldGithubTarget")?.addEventListener("change", refreshScaffoldGithubConn);
+      document.getElementById("btnScaffoldConnectPat")?.addEventListener("click", async () => {
+        const token = window.prompt("Cole seu Fine-Grained PAT do GitHub (armazenado cifrado AES-256-GCM no D1):");
+        if (!token) return;
+        const res = await fetch("/api/github/connection/pat", {
+          method: "POST",
+          headers: getEdgeHeaders(),
+          body: JSON.stringify({ token: token.trim() }),
+        });
+        const data = await res.json().catch(() => ({}));
+        showToast(res.ok ? `GitHub vinculado: @${data.githubLogin}` : (data.error || "Falha ao vincular PAT."), res.ok ? "ok" : "err");
+        refreshScaffoldGithubConn();
+      });
+      document.getElementById("btnScaffoldRequestGrant")?.addEventListener("click", async () => {
+        const repo = (document.getElementById("scaffoldProductName")?.value || "").trim();
+        const reason = window.prompt(`Motivo para criar '${repo || "projeto"}' na conta cleudsonx:`, "Projeto oficial ShapeLab");
+        if (reason === null) return;
+        const res = await fetch("/api/github/grants/request", {
+          method: "POST",
+          headers: getEdgeHeaders(),
+          body: JSON.stringify({ requestedRepo: repo || null, reason }),
+        });
+        const data = await res.json().catch(() => ({}));
+        showToast(res.ok ? "Solicitação enviada para cleudsonx@gmail.com (Fila Admin)!" : (data.error || "Erro ao solicitar."), res.ok ? "ok" : "err");
+      });
 
       // 1-Clique: Re-auditar Produto Atual & Auditoria Global
       document.getElementById("btnAuditRunProduct").addEventListener("click", async () => {
@@ -3876,7 +3955,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
 
       // Inicialização + Live Auto-Refresh (20s)
       renderAll();
-      checkLiveBackend().then(() => { renderAll(); refreshHeaderAdminBadge(); });
+      checkLiveBackend().then(() => { renderAll(); refreshHeaderAdminBadge(); refreshScaffoldGithubConn(); });
       setInterval(() => {
         if (state.isLiveServerOnline && !document.hidden) {
           checkLiveBackend().then(() => {
