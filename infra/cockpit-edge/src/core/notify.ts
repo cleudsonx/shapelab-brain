@@ -22,6 +22,7 @@ export async function notifyAdminWhatsApp(env: Env, payload: AdminAlertPayload):
 
   const secret = ((env as any).WHATSAPP_WEBHOOK_SECRET || "").trim();
   const targetPhone = ((env as any).ADMIN_WHATSAPP_NUMBER || "").trim();
+  const isEvolution = /\/message\/sendText\//i.test(webhookUrl);
   const messageText = `🛡️ *ShapeLab Cockpit — ${payload.title}*\n• Solicitante: ${payload.actorEmail}\n• Detalhe: ${payload.detail}\n• Validar agora: ${payload.actionUrl}`;
 
   try {
@@ -29,21 +30,27 @@ export async function notifyAdminWhatsApp(env: Env, payload: AdminAlertPayload):
       "Content-Type": "application/json",
       "User-Agent": "ShapeLab-Cockpit-Edge/4.0",
     };
-    if (secret) headers["X-ShapeLab-Webhook-Secret"] = secret;
+    if (secret) {
+      headers[isEvolution ? "apikey" : "X-ShapeLab-Webhook-Secret"] = secret;
+    }
+
+    const body = isEvolution
+      ? { number: targetPhone, text: messageText }
+      : {
+          event: payload.event,
+          to: targetPhone || undefined,
+          number: targetPhone || undefined,
+          text: messageText,
+          message: messageText,
+          data: payload,
+          timestamp: new Date().toISOString(),
+        };
 
     const res = await fetch(webhookUrl, {
       method: "POST",
       headers,
       signal: AbortSignal.timeout(4000),
-      body: JSON.stringify({
-        event: payload.event,
-        to: targetPhone || undefined,
-        number: targetPhone || undefined,
-        text: messageText,
-        message: messageText,
-        data: payload,
-        timestamp: new Date().toISOString(),
-      }),
+      body: JSON.stringify(body),
     });
     return { sent: res.ok, reason: res.ok ? undefined : `HTTP ${res.status}` };
   } catch (err: any) {
