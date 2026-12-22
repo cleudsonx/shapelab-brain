@@ -24,6 +24,8 @@ let checkFinopsQuota = null;
 let broadcastFleetVaccine = null;
 let provisionEdgeTarget = null;
 let scanCuratorRadar = null;
+let reconcileFleetMatrix = null;
+let runModernizationAdvisor = null;
 
 async function initModules() {
   try {
@@ -81,6 +83,20 @@ async function initModules() {
     scanCuratorRadar = radMod.scanCuratorRadar;
   } catch (e) {
     console.warn('[CockpitServer] Warning loading curator_radar:', e.message);
+  }
+
+  try {
+    const matMod = await import(pathToFileURL(path.join(PLUGIN_MCP_DIR, 'tools', 'matrix_reconcile.mjs')).href);
+    reconcileFleetMatrix = matMod.reconcileFleetMatrix;
+  } catch (e) {
+    console.warn('[CockpitServer] Warning loading matrix_reconcile:', e.message);
+  }
+
+  try {
+    const advMod = await import(pathToFileURL(path.join(PLUGIN_MCP_DIR, 'tools', 'modernization_advisor.mjs')).href);
+    runModernizationAdvisor = advMod.runModernizationAdvisor;
+  } catch (e) {
+    console.warn('[CockpitServer] Warning loading modernization_advisor:', e.message);
   }
 
   try {
@@ -652,6 +668,31 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (url.pathname === '/api/matrix-reconcile' && (req.method === 'GET' || req.method === 'POST')) {
+      const body = req.method === 'POST' ? await readBody() : {};
+      if (!reconcileFleetMatrix) {
+        sendJson({ success: false, message: 'reconcileFleetMatrix module not loaded' }, 500);
+        return;
+      }
+      const result = reconcileFleetMatrix({ writePulse: body.writePulse === true });
+      sendJson({ success: true, result });
+      return;
+    }
+
+    if (url.pathname === '/api/modernization-advisor' && (req.method === 'GET' || req.method === 'POST')) {
+      const body = req.method === 'POST' ? await readBody() : {};
+      if (!runModernizationAdvisor) {
+        sendJson({ success: false, message: 'runModernizationAdvisor module not loaded' }, 500);
+        return;
+      }
+      const result = runModernizationAdvisor({
+        productId: body.productId || null,
+        staleDaysThreshold: body.staleDaysThreshold || 180
+      });
+      sendJson({ success: true, result });
+      return;
+    }
+
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not Found');
   } catch (err) {
@@ -665,7 +706,7 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`\n======================================================`);
   console.log(`🚀 ShapeLab Founder Cockpit Live API Server`);
   console.log(`URL Local: http://localhost:${PORT}/`);
-  console.log(`Endpoints: /api/status, /api/data, /api/sync, /api/auto-heal, /api/doctor, /api/scaffold, /api/telemetry, /api/semantic-search, /api/audit, /api/finops, /api/fleet-broadcast, /api/edge-provision, /api/curator-radar`);
+  console.log(`Endpoints: /api/status, /api/data, /api/sync, /api/auto-heal, /api/doctor, /api/scaffold, /api/telemetry, /api/semantic-search, /api/audit, /api/finops, /api/fleet-broadcast, /api/edge-provision, /api/curator-radar, /api/matrix-reconcile, /api/modernization-advisor`);
   console.log(`Brain Root: ${BRAIN_ROOT} (${getBrainVersion()} @ ${getGitHead(BRAIN_ROOT)})`);
   console.log(`======================================================\n`);
 });

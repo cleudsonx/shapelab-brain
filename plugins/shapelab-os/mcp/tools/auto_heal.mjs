@@ -283,11 +283,97 @@ function healCiPreflightWorkflow(projDir, dryRun, patches) {
   }
 }
 
+/**
+ * 6. Healer: GitHub Actions concurrency shield (FinOps cancel-in-progress)
+ */
+function healWorkflowConcurrency(projDir, dryRun, patches) {
+  const wfDir = path.join(projDir, ".github", "workflows");
+  if (!fs.existsSync(wfDir)) return;
+  let files = [];
+  try {
+    files = fs.readdirSync(wfDir).filter((n) => /\.ya?ml$/i.test(n));
+  } catch {
+    return;
+  }
+
+  for (const name of files) {
+    const full = path.join(wfDir, name);
+    const content = safeReadText(full);
+    if (!content) continue;
+    if (!/^\s*push\s*:/m.test(content) || /^\s*concurrency\s*:/m.test(content)) continue;
+    if (!/^jobs:/m.test(content)) continue;
+
+    const eol = content.includes("\r\n") ? "\r\n" : "\n";
+    const block = [
+      "concurrency:",
+      "  group: ${{ github.workflow }}-${{ github.ref }}",
+      "  cancel-in-progress: true",
+      "",
+      "jobs:",
+    ].join(eol);
+    const updated = content.replace(/^jobs:/m, block);
+
+    patches.push({
+      rule: "workflow_concurrency",
+      file: `.github/workflows/${name}`,
+      description: "Adicionado bloco 'concurrency:' com 'cancel-in-progress: true' para economizar minutos de CI.",
+      applied: !dryRun,
+    });
+    if (!dryRun) {
+      safeWriteText(full, updated);
+    }
+  }
+}
+
+/**
+ * 7. Healer: Security Headers check (HSTS / nosniff / X-Frame-Options) in Workers
+ */
+function healWorkerSecurityHeaders(projDir, dryRun, patches) {
+  const candidates = [
+    path.join(projDir, "src", "index.ts"),
+    path.join(projDir, "worker", "src", "index.ts"),
+    path.join(projDir, "backend", "src", "index.ts"),
+  ];
+  for (const full of candidates) {
+    if (!fs.existsSync(full)) continue;
+    const content = safeReadText(full);
+    if (!content) continue;
+    if (/Strict-Transport-Security/i.test(content)) continue;
+    if (!/new Hono\b/.test(content)) continue;
+
+    const rel = path.relative(projDir, full).replace(/\\/g, "/");
+    const eol = content.includes("\r\n") ? "\r\n" : "\n";
+    const middleware = [
+      `app.use('*', async (c, next) => {`,
+      `  await next();`,
+      `  c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');`,
+      `  c.header('X-Content-Type-Options', 'nosniff');`,
+      `  c.header('X-Frame-Options', 'DENY');`,
+      `  c.header('Referrer-Policy', 'strict-origin-when-cross-origin');`,
+      `});`,
+    ].join(eol);
+    const updated = content.replace(/(const\s+app\s*=\s*new\s+Hono[^;\n]*;)/, `$1${eol}${eol}${middleware}`);
+    if (updated === content) continue;
+
+    patches.push({
+      rule: "worker_security_headers",
+      file: rel,
+      description: "Adicionado middleware HSTS, nosniff, X-Frame-Options e Referrer-Policy no Worker Hono.",
+      applied: !dryRun,
+    });
+    if (!dryRun) {
+      safeWriteText(full, updated);
+    }
+  }
+}
+
 const VACCINE_TO_RULES = {
   semver_lock: ["brain_sync_script", "version_manifest"],
   anti_cache_headers: ["anti_cache_headers", "version_manifest"],
   strict_analysis: ["analysis_options"],
   ci_preflight_gate: ["ci_preflight_workflow", "brain_sync_script"],
+  finops_ci: ["workflow_concurrency"],
+  security_headers: ["worker_security_headers"],
 };
 
 export function autoHealProject({ projectPath, apply = false, rules = null, vaccineType = null } = {}) {
@@ -315,12 +401,14 @@ export function autoHealProject({ projectPath, apply = false, rules = null, vacc
   const preAudit = auditPreflight({ projectPath: resolved });
   const initialScore = preAudit.score ?? 0;
 
-  // Run healers
+  // Run healers (Auto-Heal 2.0 — 7 healers)
   if (shouldRun("analysis_options")) healAnalysisOptions(resolved, dryRun, patches);
   if (shouldRun("version_manifest")) healVersionManifest(resolved, dryRun, patches);
   if (shouldRun("anti_cache_headers")) healAntiCacheHeaders(resolved, dryRun, patches);
   if (shouldRun("brain_sync_script")) healBrainSyncScript(resolved, dryRun, patches);
   if (shouldRun("ci_preflight_workflow")) healCiPreflightWorkflow(resolved, dryRun, patches);
+  if (shouldRun("workflow_concurrency")) healWorkflowConcurrency(resolved, dryRun, patches);
+  if (shouldRun("worker_security_headers")) healWorkerSecurityHeaders(resolved, dryRun, patches);
 
   // Post audit
   let postScore = initialScore;
