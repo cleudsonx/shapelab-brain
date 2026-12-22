@@ -71,6 +71,15 @@
       "healthEndpoint": "https://growth-core.shapelab.ia.br/api/health",
       "provider": "Cloudflare Workers + D1 Edge API",
       "stage": "production"
+    },
+    {
+      "productId": "eco-neural",
+      "name": "Ecossistema Neural (Hub + Auth AAL2 + Ingest + Cockpit API)",
+      "url": "https://shapelab.ia.br/sl-health/ready",
+      "fallbackUrl": "https://auth.shapelab.ia.br/api/health/ready",
+      "healthEndpoint": "https://ingest.shapelab.ia.br/api/health/ready",
+      "provider": "Cloudflare Workers + Shared D1 + R2 + Queues",
+      "stage": "production"
     }
   ]
 }

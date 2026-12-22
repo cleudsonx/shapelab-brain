@@ -13,6 +13,7 @@ Esta matriz acompanha em tempo real quais capacidades do `shapelab-brain` já es
 | **Pet Loop** | `petloop-saas` | `v2.19.2` | `brain_sync.ps1` + `ci_preflight.yml` | Next.js 15 + Fastify + Supabase + R2 |
 | **Oráculo Virtual** | `oraculo-virtual` | `v2.20.9` | `brain_sync.ps1` | Cloudflare Workers + Cloud Run + Supabase |
 | **Growth Core** | `growth-core` | `v2.20.9` | `brain_sync.ps1` + `ci_preflight.yml` | Cloudflare Workers + D1 Edge API |
+| **Ecossistema Neural** | `eco-neural` | `v0.4.0` *(SPEC v3.1)* | Reuso `growth-core-db` (`eco_*`) | Cloudflare Workers + Apex Router + R2 + Queues |
 | **Tattoo SaaS** | `tattoo-saas` *(Planejado)* | — | Via scaffolding inicial | A definir |
 
 ---

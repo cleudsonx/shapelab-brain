@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.19] - 2026-12-22
+### Adicionado (`LL-039`, `fleet_targets.json`, `PRODUCT_MATRIX.md`)
+- **Lição Aprendida `LL-039` (`memory/LESSONS_LEARNED.md`):** Limites Cloudflare Free (`code 7406`: 10 bancos D1; `code 10072`: 5 cron triggers), isolamento por prefixo de namespace (`eco_*`) em D1 compartilhado, testes WORM `node:sqlite` zero-symlink em Node 26/Windows e `HSTS`/`nosniff`/`Referrer-Policy` global via Response Header Transform Rule gratuita (origem `eco-neural`, Score `9/10`).
+- **Frota & Matriz:** Registrado `eco-neural` (`v0.4.0` / SPEC v3.1) em `memory/fleet_targets.json` e `memory/PRODUCT_MATRIX.md`.
+
 ## [2.20.18] - 2026-12-22
 ### Adicionado (`LL-037`, `LL-038`)
 - **Lição Aprendida `LL-037` (`memory/LESSONS_LEARNED.md`):** Suite Edge de produção (`growth-core` `de6896e`, Radar `9/10`): watchdog proativo, sitemap dinâmico, waitlist dispatch, relatório executivo e webhooks duais de billing Asaas/Stripe.
