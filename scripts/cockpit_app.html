@@ -519,7 +519,9 @@
             Acompanhe a adoção de cada vacina/skill na frota. Clique em qualquer célula pendente para corrigir no Auto-Heal.
           </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnReconcileMatrixLive" class="sl-focus px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer" style="background: var(--card); border-color: var(--border); color: var(--foreground);" title="Escaneia o código real dos 8 produtos (/api/matrix-reconcile)">🔬 Reconciliar Real</button>
+          <button type="button" id="btnRunModernizationLive" class="sl-focus px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer" style="background: var(--card); border-color: var(--border); color: var(--foreground);" title="Verifica oportunidades custo zero (/api/modernization-advisor)">✨ Modernizações</button>
           <span class="text-xs" style="color: var(--muted-foreground);">
             Total: <span id="vaccinesCountLabel" class="font-bold">11</span> vacinas
           </span>
@@ -529,6 +531,9 @@
           </div>
         </div>
       </div>
+
+      <!-- Resultado rápido ao vivo (Reconciliar Real / Modernization Advisor) -->
+      <div id="liveBrainDiagOutput" class="hidden rounded-xl border p-3 text-xs font-mono whitespace-pre-wrap max-h-48 overflow-y-auto" style="background: var(--background); border-color: var(--border); color: var(--foreground);"></div>
 
       <!-- KPIs da Matriz de Vacinas -->
       <div id="vaccinesSummaryStrip" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
@@ -3950,6 +3955,51 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           showToast("Edge autenticado e sincronizado ao vivo.", "ok");
         } else {
           toggleEdgeAuthModal(true, "Token rejeitado pelo Edge (401/403) ou backend offline.");
+        }
+      });
+
+      // Botões ao vivo: Reconciliar Matriz Real & Modernization Advisor (Super Brain v4.0)
+      document.getElementById("btnReconcileMatrixLive")?.addEventListener("click", async () => {
+        const out = document.getElementById("liveBrainDiagOutput");
+        if (out) { out.classList.remove("hidden"); out.textContent = "Escaneando código real dos 8 produtos..."; }
+        try {
+          const res = await fetch("/api/matrix-reconcile", { method: "POST", headers: getEdgeHeaders(), body: JSON.stringify({ writePulse: false }) });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            if (out) out.textContent = data.message || data.error || "Disponível no Cockpit Local (localhost:3333) via scripts/cockpit_server.mjs.";
+            return;
+          }
+          const r = data.result || data;
+          const lines = [r.summary || "Reconciliação concluída."];
+          for (const p of (r.products || [])) {
+            lines.push(`• ${p.productId}: ${p.coveragePct}% (${(p.alerts || []).length} alerta(s))`);
+          }
+          if (out) out.textContent = lines.join("\n");
+          setStatusLog(r.summary || "Matriz reconciliada ao vivo.");
+        } catch {
+          if (out) out.textContent = "Disponível no Cockpit Local (localhost:3333) via scripts/cockpit_server.mjs.";
+        }
+      });
+
+      document.getElementById("btnRunModernizationLive")?.addEventListener("click", async () => {
+        const out = document.getElementById("liveBrainDiagOutput");
+        if (out) { out.classList.remove("hidden"); out.textContent = "Auditando oportunidades de modernização e FinOps..."; }
+        try {
+          const res = await fetch("/api/modernization-advisor", { method: "POST", headers: getEdgeHeaders(), body: JSON.stringify({}) });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            if (out) out.textContent = data.message || data.error || "Disponível no Cockpit Local (localhost:3333) via scripts/cockpit_server.mjs.";
+            return;
+          }
+          const r = data.result || data;
+          const lines = [r.summary || "Auditoria concluída."];
+          for (const f of (r.findings || []).slice(0, 10)) {
+            lines.push(`• [${f.severity}] ${f.productId} (${f.file}): ${f.title}`);
+          }
+          if (out) out.textContent = lines.join("\n");
+          setStatusLog(r.summary || "Modernization Advisor concluído.");
+        } catch {
+          if (out) out.textContent = "Disponível no Cockpit Local (localhost:3333) via scripts/cockpit_server.mjs.";
         }
       });
 

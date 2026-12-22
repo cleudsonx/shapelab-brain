@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.18] - 2026-12-22
+### Adicionado (`LL-037`, `LL-038`)
+- **Lição Aprendida `LL-037` (`memory/LESSONS_LEARNED.md`):** Suite Edge de produção (`growth-core` `de6896e`, Radar `9/10`): watchdog proativo, sitemap dinâmico, waitlist dispatch, relatório executivo e webhooks duais de billing Asaas/Stripe.
+- **Lição Aprendida `LL-038` (`memory/LESSONS_LEARNED.md`):** Padrão de AI Cockpit (`growth-core` `68e393a`, Radar `8/10`): grid categorizado 4×2, gauge SVG de score, persistência de runs em D1 (`0014_agent_runs.sql`) e sincronia zero-stale-state.
+
 ## [2.20.17] - 2026-12-22
 ### Adicionado (`LL-035`, `LL-036`)
 - **Lição Aprendida `LL-035` (`memory/LESSONS_LEARNED.md`):** Padrão de `/demo` Dual-Theme com alternância Focus/Grid no player principal e compartilhamento/cópia nativa de comprovantes financeiros (origem `B2B-personal-ia` `4ce4110`, Radar `9/10`).
