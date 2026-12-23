@@ -7,7 +7,7 @@
 import type { Env } from "./access-guard";
 
 export interface AdminAlertPayload {
-  event: "NEW_USER_PENDING" | "GITHUB_GRANT_REQUESTED";
+  event: "NEW_USER_PENDING" | "GITHUB_GRANT_REQUESTED" | "FLEET_SENTINEL_ALERT";
   title: string;
   actorEmail: string;
   detail: string;

@@ -25,7 +25,7 @@ const outputPath = path.join(brainRoot, "memory", "semantic_index.json");
 const compactPayload = {
   version: index.version,
   generatedAt: index.generatedAt,
-  brainRoot: index.brainRoot,
+  brainRoot: ".",
   totalChunks: index.totalChunks,
   avgDocLen: Number(index.avgDocLen.toFixed(2)),
   docFreq: index.docFreq,

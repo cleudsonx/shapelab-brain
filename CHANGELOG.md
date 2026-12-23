@@ -2,6 +2,13 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.20] - 2026-12-23
+### Modernização, SSOT & Blindagem Zero-Trust
+- **SSOT (`scripts/sync_artifacts.mjs`):** Sincronizador zero-deps (`--check`) entre `scripts/`, `plugins/shapelab-os/mcp/` e `infra/cockpit-edge/public/` integrado ao CI (`vaccine_audit.yml`).
+- **Segurança Edge (`infra/cockpit-edge/src/core/access-guard.ts` & `wrangler.jsonc`):** Verificação criptográfica RS256 via JWKS para `Cf-Access-Jwt-Assertion` (fail-closed se `CF_ACCESS_TEAM_DOMAIN` ausente) e `workers_dev: false`.
+- **Cockpit Edge Resiliente (`infra/cockpit-edge/src/index.ts` & `notify.ts`):** Cache em memória (TTL 2 min + `?refresh=1`) no `loadBrainSnapshot`, `totalSkills` dinâmico, `/api/growth` apontando para `/api/health`, e Sentinel Cron integrado ao `notifyAdminWhatsApp` com cooldown de 1h por produto.
+- **Higiene & Testes:** `INDEX.md` e `README.md` sincronizados; `memory/semantic_index.json` reconstruído (175 chunks, `brainRoot: "."` portátil); `scripts/test_plugin_mcp.mjs` hermético para CI; testes comportamentais reais em `infra/cockpit-edge/tests/behavior.test.mjs`.
+
 ## [2.20.19] - 2026-12-22
 ### Adicionado (`LL-039`, `fleet_targets.json`, `PRODUCT_MATRIX.md`)
 - **Lição Aprendida `LL-039` (`memory/LESSONS_LEARNED.md`):** Limites Cloudflare Free (`code 7406`: 10 bancos D1; `code 10072`: 5 cron triggers), isolamento por prefixo de namespace (`eco_*`) em D1 compartilhado, testes WORM `node:sqlite` zero-symlink em Node 26/Windows e `HSTS`/`nosniff`/`Referrer-Policy` global via Response Header Transform Rule gratuita (origem `eco-neural`, Score `9/10`).

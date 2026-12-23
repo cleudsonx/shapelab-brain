@@ -8,11 +8,22 @@ import { authorizeRequestAsync, type Env } from "./core/access-guard";
 import { handleAuthRoute } from "./core/auth-routes";
 import { handleGithubAccountRoute, resolveGithubExecutionContext } from "./core/github-accounts";
 import { ghFetch, ghGetFileText, ghPutFile, parseProductMatrix } from "./core/github-client";
+import { notifyAdminWhatsApp } from "./core/notify";
 
-async function loadBrainSnapshot(env: Env) {
+const SNAPSHOT_TTL_MS = 2 * 60 * 1000;
+let snapshotCache: { key: string; expiresAt: number; data: any } | null = null;
+const sentinelAlertCooldown = new Map<string, number>();
+const SENTINEL_COOLDOWN_MS = 60 * 60 * 1000; // 1h per product alert
+
+async function loadBrainSnapshot(env: Env, { forceRefresh = false } = {}) {
   const owner = env.GITHUB_OWNER || "cleudsonx";
   const brainRepo = env.BRAIN_REPO || "shapelab-brain";
   const token = env.GITHUB_TOKEN;
+  const cacheKey = `${owner}/${brainRepo}`;
+
+  if (!forceRefresh && snapshotCache && snapshotCache.key === cacheKey && snapshotCache.expiresAt > Date.now()) {
+    return snapshotCache.data;
+  }
 
   const [versionRaw, targetsRaw, matrixRaw, headRes] = await Promise.all([
     ghGetFileText(owner, brainRepo, "VERSION", token),
@@ -21,7 +32,7 @@ async function loadBrainSnapshot(env: Env) {
     ghFetch(`/repos/${owner}/${brainRepo}/commits/main`, token),
   ]);
 
-  const centralVersion = (versionRaw || "2.20.15").trim();
+  const centralVersion = (versionRaw || "2.20.20").trim();
   const centralHead = headRes.ok && headRes.data?.sha ? String(headRes.data.sha).slice(0, 7) : "unknown";
   let targets: any[] = [];
   try {
@@ -58,17 +69,21 @@ async function loadBrainSnapshot(env: Env) {
   );
 
   const vaccines = matrixRaw ? parseProductMatrix(matrixRaw) : [];
+  const totalSkills = vaccines.length > 0 ? vaccines.length : 13;
 
-  return {
-    brain: { root: `https://github.com/${owner}/${brainRepo}`, version: centralVersion, head: centralHead, totalSkills: 12 },
+  const snapshot = {
+    brain: { root: `https://github.com/${owner}/${brainRepo}`, version: centralVersion, head: centralHead, totalSkills },
     centralVersion,
     centralHead,
-    totalSkills: 12,
+    totalSkills,
     products,
     vaccines,
     hostMode: "CLOUDFLARE EDGE (GitHub-First)",
     generatedAt: new Date().toISOString(),
   };
+
+  snapshotCache = { key: cacheKey, expiresAt: Date.now() + SNAPSHOT_TTL_MS, data: snapshot };
+  return snapshot;
 }
 
 export default {
@@ -131,7 +146,8 @@ export default {
       }
 
       if (url.pathname === "/api/data") {
-        const snap = await loadBrainSnapshot(env);
+        const forceRefresh = url.searchParams.get("refresh") === "1";
+        const snap = await loadBrainSnapshot(env, { forceRefresh });
         return Response.json(snap);
       }
 
@@ -159,16 +175,18 @@ export default {
       }
 
       if (url.pathname === "/api/growth") {
-        const started = Date.now();
-        let growthHealth = { ok: false, status: 503, rttMs: 0 };
-        try {
-          const r = await fetch("https://growth-core.shapelab.ia.br/health");
-          growthHealth = { ok: r.ok, status: r.status, rttMs: Date.now() - started };
-        } catch {
-          growthHealth = { ok: false, status: 503, rttMs: Date.now() - started };
-        }
         const targetsRaw = await ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token);
         const targets = JSON.parse(targetsRaw || '{"targets":[]}').targets || [];
+        const growthTarget = targets.find((t: any) => t.productId === "growth-core");
+        const growthHealthUrl = growthTarget?.healthEndpoint || "https://growth-core.shapelab.ia.br/api/health";
+        const started = Date.now();
+        let growthHealth = { ok: false, status: 503, rttMs: 0, url: growthHealthUrl };
+        try {
+          const r = await fetch(growthHealthUrl, { signal: AbortSignal.timeout(4000) });
+          growthHealth = { ok: r.ok, status: r.status, rttMs: Date.now() - started, url: growthHealthUrl };
+        } catch {
+          growthHealth = { ok: false, status: 503, rttMs: Date.now() - started, url: growthHealthUrl };
+        }
         return Response.json({
           success: true,
           endpoint: "https://growth-core.shapelab.ia.br/v1/events",
@@ -445,26 +463,58 @@ export default {
     const owner = env.GITHUB_OWNER || "cleudsonx";
     const brainRepo = env.BRAIN_REPO || "shapelab-brain";
     const token = env.GITHUB_TOKEN || "";
+    const actionUrl = `${(env.APP_PUBLIC_URL || "https://cockpit.shapelab.ia.br").replace(/\/+$/, "")}/cockpit`;
     try {
       const targetsRaw = await ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token);
       const targets = JSON.parse(targetsRaw || '{"targets":[]}').targets || [];
-      const prodTargets = targets.filter((t: any) => t.stage === "production" && t.url);
+      const prodTargets = targets.filter((t: any) => t.stage === "production" && (t.url || t.healthEndpoint));
+      const failures: Array<{ productId: string; status: string; rttMs: number; url: string }> = [];
+
       await Promise.all(
         prodTargets.map(async (t: any) => {
+          const probeUrl = t.url || t.healthEndpoint;
           const started = Date.now();
           try {
-            const res = await fetch(t.url, {
+            const res = await fetch(probeUrl, {
               headers: { "User-Agent": "ShapeLab-Edge-Sentinel/4.0" },
               signal: AbortSignal.timeout(5000),
             });
+            const rttMs = Date.now() - started;
             if (res.status >= 400) {
-              console.warn(`[SENTINEL DEGRADED] ${t.productId} -> HTTP ${res.status} (${Date.now() - started}ms)`);
+              console.warn(`[SENTINEL DEGRADED] ${t.productId} -> HTTP ${res.status} (${rttMs}ms)`);
+              failures.push({ productId: t.productId, status: `HTTP ${res.status}`, rttMs, url: probeUrl });
+            } else {
+              sentinelAlertCooldown.delete(t.productId);
             }
           } catch (err: any) {
-            console.error(`[SENTINEL OFFLINE] ${t.productId} -> ${err?.message || "unreachable"}`);
+            const rttMs = Date.now() - started;
+            const reason = err?.message || "unreachable";
+            console.error(`[SENTINEL OFFLINE] ${t.productId} -> ${reason}`);
+            failures.push({ productId: t.productId, status: reason, rttMs, url: probeUrl });
           }
         })
       );
+
+      const now = Date.now();
+      const freshFailures = failures.filter((f) => {
+        const lastSent = sentinelAlertCooldown.get(f.productId) || 0;
+        return now - lastSent >= SENTINEL_COOLDOWN_MS;
+      });
+      if (freshFailures.length > 0) {
+        const detail = freshFailures.map((f) => `${f.productId}: ${f.status} (${f.rttMs}ms)`).join(" | ");
+        const notifyRes = await notifyAdminWhatsApp(env, {
+          event: "FLEET_SENTINEL_ALERT",
+          title: `Alerta Sentinel (${freshFailures.length} produto(s))`,
+          actorEmail: "sentinel@shapelab.ia.br",
+          detail,
+          actionUrl,
+        });
+        if (notifyRes.sent) {
+          for (const f of freshFailures) sentinelAlertCooldown.set(f.productId, now);
+        } else {
+          console.warn(`[SENTINEL NOTIFY SKIPPED] ${notifyRes.reason || "unknown"}`);
+        }
+      }
     } catch (err: any) {
       console.error(`[SENTINEL ERROR] ${err?.message || String(err)}`);
     }

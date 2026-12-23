@@ -30,3 +30,13 @@ jobs:
           pending_lines = [l for l in matrix.splitlines() if "⏳" in l]
           print(f"Brain v{ver} íntegro. Linhas com vacinas planejadas/pendentes: {len(pending_lines)}")
           PY
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verificar sincronia SSOT (scripts vs plugin/edge)
+        run: node scripts/sync_artifacts.mjs --check
+
+      - name: Rodar smoke test MCP hermético
+        run: node scripts/test_plugin_mcp.mjs

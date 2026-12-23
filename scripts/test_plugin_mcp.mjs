@@ -9,9 +9,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const BRAIN_ROOT = path.resolve(__dirname, "..");
+const INSTALLED_PLUGIN_ROOT = path.join(os.homedir(), ".gemini", "config", "plugins", "shapelab-os");
+const BUNDLED_PLUGIN_ROOT = path.join(BRAIN_ROOT, "plugins", "shapelab-os");
 const PLUGIN_ROOT =
   process.env.SHAPELAB_PLUGIN_ROOT ||
-  path.join(os.homedir(), ".gemini", "config", "plugins", "shapelab-os");
+  (fs.existsSync(INSTALLED_PLUGIN_ROOT) ? INSTALLED_PLUGIN_ROOT : BUNDLED_PLUGIN_ROOT);
 const MCP_SERVER_PATH = path.join(PLUGIN_ROOT, "mcp", "shapelab_brain_mcp.mjs");
 
 let passed = 0;
@@ -280,7 +282,13 @@ await check("Tool fintech_validate_jws valida JWS HS256 criptograficamente", () 
   assert.equal(body.signatureVerified, true);
 });
 
+const siblingExists = (id) => fs.existsSync(path.resolve(BRAIN_ROOT, "..", id));
+
 await check("Tool ota_validate_manifest valida manifesto OTA 32-bit YYYYMMDDNN em B2B-personal-ia", () => {
+  if (!siblingExists("B2B-personal-ia")) {
+    console.log("    [SKIP] Repo irmão B2B-personal-ia ausente neste ambiente (modo hermético CI).");
+    return;
+  }
   const body = JSON.parse(responses.get(6)?.result?.content?.[0]?.text || "{}");
   assert.equal(body.valid, true, body.summary || "OTA check failed");
   assert.equal(body.isMonotonic32BitSafe, true);
@@ -320,6 +328,10 @@ await check("Tool brain_fleet_broadcast (dry-run) processa toda a frota", () => 
 });
 
 await check("Tool brain_edge_provisioner audita wrangler e secrets do mecanic-saas", () => {
+  if (!siblingExists("mecanic-saas")) {
+    console.log("    [SKIP] Repo irmão mecanic-saas ausente neste ambiente (modo hermético CI).");
+    return;
+  }
   const body = JSON.parse(responses.get(11)?.result?.content?.[0]?.text || "{}");
   assert.equal(body.productId, "mecanic-saas");
   assert.ok(Array.isArray(body.wranglerFiles) && body.wranglerFiles.length >= 1);
@@ -328,14 +340,16 @@ await check("Tool brain_edge_provisioner audita wrangler e secrets do mecanic-sa
 
 await check("Tool brain_curator_radar pontua commits recentes da frota", () => {
   const body = JSON.parse(responses.get(12)?.result?.content?.[0]?.text || "{}");
-  assert.ok(body.scannedRepos >= 5, `Esperado >= 5 repos escaneados, obtido ${body.scannedRepos}`);
+  const expectedMin = siblingExists("B2B-personal-ia") && siblingExists("ReformAI") ? 5 : 0;
+  assert.ok(body.scannedRepos >= expectedMin, `Esperado >= ${expectedMin} repos escaneados, obtido ${body.scannedRepos}`);
   assert.ok(Array.isArray(body.candidates));
 });
 
 // 3. Carregamento direto de loadFleetTargets
-await check("fleet_telemetry.mjs carrega memory/fleet_targets.json (6 produtos)", async () => {
+await check("fleet_telemetry.mjs carrega memory/fleet_targets.json (frota completa)", async () => {
+  process.env.SHAPELAB_BRAIN_ROOT = BRAIN_ROOT;
   const ftMod = await import(pathToFileURL(path.join(PLUGIN_ROOT, "mcp", "tools", "fleet_telemetry.mjs")).href);
-  const targets = ftMod.loadFleetTargets();
+  const targets = ftMod.loadFleetTargets(BRAIN_ROOT);
   const expectedTargets = JSON.parse(fs.readFileSync(path.join(BRAIN_ROOT, "memory", "fleet_targets.json"), "utf8")).targets;
   assert.equal(targets.length, expectedTargets.length);
   assert.ok(targets.some((t) => t.productId === "mecanic-saas"));
@@ -355,9 +369,9 @@ await check("Hooks: pre_tool_firewall e session_start possuem regras v3.10.0", (
 await check("Super Brain v4.0: matrix_reconcile e modernization_advisor operacionais", async () => {
   const mrMod = await import(pathToFileURL(path.join(PLUGIN_ROOT, "mcp", "tools", "matrix_reconcile.mjs")).href);
   const maMod = await import(pathToFileURL(path.join(PLUGIN_ROOT, "mcp", "tools", "modernization_advisor.mjs")).href);
-  const matrix = mrMod.reconcileFleetMatrix({ writePulse: false });
+  const matrix = mrMod.reconcileFleetMatrix({ brainRoot: BRAIN_ROOT, writePulse: false });
   assert.ok(matrix.totalTargets >= 6, "Esperado >= 6 targets na Matriz Viva");
-  const adv = maMod.runModernizationAdvisor({ productId: "shapelab-brain" });
+  const adv = maMod.runModernizationAdvisor({ brainRoot: BRAIN_ROOT, productId: "shapelab-brain" });
   assert.equal(adv.scannedRepos, 1);
   assert.ok(typeof adv.summary === "string" && adv.summary.includes("Modernization Advisor"));
 });
