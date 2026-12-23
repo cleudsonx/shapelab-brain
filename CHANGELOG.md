@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.21] - 2026-12-23
+### Atualizado (`PRODUCT_MATRIX.md`, `.gitignore`)
+- **Matriz de Produtos (`memory/PRODUCT_MATRIX.md`):** Reconciliadas as versões `.shapelab` dos 8 produtos locais verificados pelo `brain_doctor.ps1` (`B2B-personal-ia`, `ReformAI`, `Smart-EV-Hub`, `mecanic-saas`, `sindico-saas`, `petloop-saas`, `oraculo-virtual`, `growth-core`) para `v2.20.19`.
+- **Higiene do repositório (`.gitignore`):** Ignorado diretório de cache local `.wrangler/`.
+
 ## [2.20.20] - 2026-12-23
 ### Modernização, SSOT & Blindagem Zero-Trust
 - **SSOT (`scripts/sync_artifacts.mjs`):** Sincronizador zero-deps (`--check`) entre `scripts/`, `plugins/shapelab-os/mcp/` e `infra/cockpit-edge/public/` integrado ao CI (`vaccine_audit.yml`).

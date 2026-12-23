@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Espelha cockpit_app.html e publica o Cloudflare Worker shapelab-cockpit-edge fora do OneDrive (LL-029).
 #>
