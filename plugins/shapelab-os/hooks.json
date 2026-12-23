@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File hooks\\session_start.ps1",
+        "command": "node hooks/session_start.mjs",
         "timeout": 5
       }
     ]
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File hooks\\pre_tool_firewall.ps1",
+            "command": "node hooks/pre_tool_firewall.mjs",
             "timeout": 5
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File hooks\\post_tool_observer.ps1",
+            "command": "node hooks/post_tool_observer.mjs",
             "timeout": 5
           }
         ]
@@ -40,7 +40,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File hooks\\stop_auto_learn.ps1",
+        "command": "node hooks/stop_auto_learn.mjs",
         "timeout": 5
       }
     ]

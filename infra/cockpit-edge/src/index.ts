@@ -9,9 +9,12 @@ import { handleAuthRoute } from "./core/auth-routes";
 import { handleGithubAccountRoute, resolveGithubExecutionContext } from "./core/github-accounts";
 import { ghFetch, ghGetFileText, ghPutFile, parseProductMatrix } from "./core/github-client";
 import { notifyAdminWhatsApp } from "./core/notify";
+import { searchSemanticIndex, type SemanticIndex } from "./core/semantic-search-edge";
 
 const SNAPSHOT_TTL_MS = 2 * 60 * 1000;
+const SEMANTIC_INDEX_TTL_MS = 10 * 60 * 1000;
 let snapshotCache: { key: string; expiresAt: number; data: any } | null = null;
+let semanticIndexCache: { key: string; expiresAt: number; data: SemanticIndex } | null = null;
 const sentinelAlertCooldown = new Map<string, number>();
 const SENTINEL_COOLDOWN_MS = 60 * 60 * 1000; // 1h per product alert
 
@@ -280,6 +283,35 @@ export default {
             summary: `Curator Radar Edge: ${candidates.length} commit(s) analisados via GitHub API.`,
           },
         });
+      }
+
+      if (url.pathname === "/api/semantic-search" && request.method === "POST") {
+        const body: any = await request.json().catch(() => ({}));
+        const query = String(body.query || "").trim();
+        if (!query) {
+          return Response.json({ success: false, error: "Campo 'query' obrigatório." }, { status: 400 });
+        }
+        const idxKey = `${owner}/${brainRepo}`;
+        let index: SemanticIndex | null =
+          semanticIndexCache && semanticIndexCache.key === idxKey && semanticIndexCache.expiresAt > Date.now()
+            ? semanticIndexCache.data
+            : null;
+        if (!index) {
+          const rawIdx = await ghGetFileText(owner, brainRepo, "memory/semantic_index.json", token);
+          if (!rawIdx) {
+            return Response.json({ success: false, error: "semantic_index.json não encontrado no repositório." }, { status: 502 });
+          }
+          index = JSON.parse(rawIdx) as SemanticIndex;
+          semanticIndexCache = { key: idxKey, expiresAt: Date.now() + SEMANTIC_INDEX_TTL_MS, data: index };
+        }
+        const results = searchSemanticIndex(index, {
+          query,
+          topK: body.topK,
+          category: body.category,
+          docType: body.docType,
+          minScore: body.minScore,
+        });
+        return Response.json({ success: true, query, results });
       }
 
       if (url.pathname === "/api/scaffold/analyze" && request.method === "POST") {

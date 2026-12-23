@@ -22,6 +22,7 @@ register("data:text/javascript," + encodeURIComponent(loaderSource), import.meta
 
 const accessGuardMod = await import("../src/core/access-guard.ts");
 const notifyMod = await import("../src/core/notify.ts");
+const edgeSearchMod = await import("../src/core/semantic-search-edge.ts");
 
 function b64url(input) {
   const buf = typeof input === "string" ? Buffer.from(input, "utf8") : Buffer.from(input);
@@ -151,4 +152,14 @@ test("notifyAdminWhatsApp degrades gracefully when webhook URL is unset", async 
 test("wrangler.jsonc disables workers_dev", () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(EDGE_ROOT, "wrangler.jsonc"), "utf8"));
   assert.equal(cfg.workers_dev, false);
+});
+
+test("searchSemanticIndex ranks real chunks from memory/semantic_index.json", () => {
+  const idxPath = path.resolve(EDGE_ROOT, "..", "..", "memory", "semantic_index.json");
+  const idx = JSON.parse(fs.readFileSync(idxPath, "utf8"));
+  const res = edgeSearchMod.searchSemanticIndex(idx, { query: "anti takeover pbkdf2", topK: 3, minScore: 0.1 });
+  assert.equal(res.engine, "edge-bm25");
+  assert.ok(res.matchedCount >= 1, "Expected at least 1 ranked match");
+  assert.ok(res.matches[0].score === 1, "Top match score should be normalized to 1");
+  assert.ok(res.matches[0].file.includes("security") || res.matches[0].file.includes("CORE_CONSTITUTION"));
 });

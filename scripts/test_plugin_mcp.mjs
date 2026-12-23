@@ -359,11 +359,50 @@ await check("fleet_telemetry.mjs carrega memory/fleet_targets.json (frota comple
 });
 
 await check("Hooks: pre_tool_firewall e session_start possuem regras v3.10.0", () => {
-  const fw = fs.readFileSync(path.join(PLUGIN_ROOT, "hooks", "pre_tool_firewall.ps1"), "utf8");
-  const ss = fs.readFileSync(path.join(PLUGIN_ROOT, "hooks", "session_start.ps1"), "utf8");
+  const fw = fs.readFileSync(path.join(PLUGIN_ROOT, "hooks", "pre_tool_firewall.mjs"), "utf8");
+  const ss = fs.readFileSync(path.join(PLUGIN_ROOT, "hooks", "session_start.mjs"), "utf8");
   assert.ok(fw.includes("github_pat_") && fw.includes("DELETE\\s+FROM"), "Firewall sem regras v3.10.0");
-  assert.ok(ss.includes("apps\\web\\package.json") && ss.includes("pluginUpdateNote"), "session_start sem suporte monorepo/pluginUpdateNote");
+  assert.ok(ss.includes('"apps", "web", "package.json"') && ss.includes("pluginUpdateNote"), "session_start sem suporte monorepo/pluginUpdateNote");
   assert.ok(ss.includes(".shapelab_pulse.json"), "session_start sem suporte ao Session Pulse Briefing (<80ms)");
+});
+
+await check("Hooks cross-platform (Node ESM) executam com deny/allow e bootstrap real", async () => {
+  const hooksJson = JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, "hooks.json"), "utf8"));
+  assert.ok(hooksJson["shapelab-security-firewall"].PreToolUse[0].hooks[0].command.startsWith("node hooks/"));
+
+  const runHook = (file, payload) =>
+    new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, [path.join(PLUGIN_ROOT, "hooks", file)], {
+        cwd: BRAIN_ROOT,
+        stdio: ["pipe", "pipe", "pipe"],
+      });
+      let out = "";
+      child.stdout.on("data", (d) => (out += d.toString()));
+      child.on("error", reject);
+      child.on("close", () => {
+        try {
+          resolve(JSON.parse(out || "{}"));
+        } catch (err) {
+          reject(err);
+        }
+      });
+      child.stdin.write(JSON.stringify(payload));
+      child.stdin.end();
+    });
+
+  const denied = await runHook("pre_tool_firewall.mjs", {
+    toolCall: { name: "run_command", args: { CommandLine: "DROP TABLE users;" } },
+  });
+  assert.equal(denied.decision, "deny");
+
+  const allowed = await runHook("pre_tool_firewall.mjs", {
+    toolCall: { name: "run_command", args: { CommandLine: "git status -sb" } },
+  });
+  assert.equal(allowed.decision, "allow");
+
+  const boot = await runHook("session_start.mjs", { cwd: BRAIN_ROOT });
+  const bootMsg = boot?.injectSteps?.[0]?.systemMessage?.systemMessage || "";
+  assert.ok(bootMsg.includes("shapelab-brain"), `Bootstrap inesperado: ${bootMsg}`);
 });
 
 await check("Super Brain v4.0: matrix_reconcile e modernization_advisor operacionais", async () => {
