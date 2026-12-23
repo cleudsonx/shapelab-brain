@@ -10,6 +10,15 @@ import { handleGithubAccountRoute, resolveGithubExecutionContext } from "./core/
 import { ghFetch, ghGetFileText, ghPutFile, parseProductMatrix } from "./core/github-client";
 import { notifyAdminWhatsApp } from "./core/notify";
 import { searchSemanticIndex, type SemanticIndex } from "./core/semantic-search-edge";
+import { handleMcpJsonRpc } from "./core/mcp-edge";
+import {
+  recordSentinelChecks,
+  filterFreshFailuresWithD1,
+  markSentinelAlertsSent,
+  clearSentinelAlertState,
+  getSentinelHistory,
+  type SentinelCheckRecord,
+} from "./core/sentinel-store";
 
 const SNAPSHOT_TTL_MS = 2 * 60 * 1000;
 const SEMANTIC_INDEX_TTL_MS = 10 * 60 * 1000;
@@ -17,6 +26,21 @@ let snapshotCache: { key: string; expiresAt: number; data: any } | null = null;
 let semanticIndexCache: { key: string; expiresAt: number; data: SemanticIndex } | null = null;
 const sentinelAlertCooldown = new Map<string, number>();
 const SENTINEL_COOLDOWN_MS = 60 * 60 * 1000; // 1h per product alert
+
+async function loadSemanticIndex(env: Env): Promise<SemanticIndex | null> {
+  const owner = env.GITHUB_OWNER || "cleudsonx";
+  const brainRepo = env.BRAIN_REPO || "shapelab-brain";
+  const token = env.GITHUB_TOKEN;
+  const idxKey = `${owner}/${brainRepo}`;
+  if (semanticIndexCache && semanticIndexCache.key === idxKey && semanticIndexCache.expiresAt > Date.now()) {
+    return semanticIndexCache.data;
+  }
+  const rawIdx = await ghGetFileText(owner, brainRepo, "memory/semantic_index.json", token);
+  if (!rawIdx) return null;
+  const parsed = JSON.parse(rawIdx) as SemanticIndex;
+  semanticIndexCache = { key: idxKey, expiresAt: Date.now() + SEMANTIC_INDEX_TTL_MS, data: parsed };
+  return parsed;
+}
 
 async function loadBrainSnapshot(env: Env, { forceRefresh = false } = {}) {
   const owner = env.GITHUB_OWNER || "cleudsonx";
@@ -251,6 +275,28 @@ export default {
         });
       }
 
+      if (url.pathname === "/mcp" && request.method === "POST") {
+        const rpcBody = await request.json().catch(() => null);
+        const rpcRes = await handleMcpJsonRpc(rpcBody, {
+          owner,
+          brainRepo,
+          token,
+          loadSnapshot: (forceRefresh) => loadBrainSnapshot(env, { forceRefresh }),
+          loadSemanticIndex: () => loadSemanticIndex(env),
+        });
+        if (rpcRes === null) {
+          return new Response(null, { status: 204 });
+        }
+        return Response.json(rpcRes);
+      }
+
+      if (url.pathname === "/api/sentinel/history" && request.method === "GET") {
+        const productId = url.searchParams.get("productId");
+        const limit = Number(url.searchParams.get("limit") || 50);
+        const history = await getSentinelHistory(env.AUTH_DB, productId, limit);
+        return Response.json({ success: true, ...history });
+      }
+
       if (url.pathname === "/api/curator-radar") {
         const targetsRaw = await ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token);
         const targets = JSON.parse(targetsRaw || '{"targets":[]}').targets || [];
@@ -261,26 +307,49 @@ export default {
           for (const c of res.data) {
             const subject = String(c.commit?.message || "").split(/\r?\n/)[0];
             if (!subject || /^chore\(shapelab\): sync/i.test(subject)) continue;
-            const score = /^(feat|fix|security|perf)\(/.test(subject.toLowerCase()) ? 8 : 5;
+            const lower = subject.toLowerCase();
+            let score = /^(feat|fix|security|perf)\(/.test(lower) ? 7 : 5;
+            if (/(auth|rbac|rls|jws|worm|bcb|lgpd|passkey|webauthn|finops|cron|health|ota)/i.test(lower)) {
+              score += 1;
+            }
             candidates.push({
               productId: t.productId,
               hash: String(c.sha || "").slice(0, 7),
+              fullSha: String(c.sha || ""),
               date: String(c.commit?.author?.date || "").slice(0, 10),
               subject,
               score,
               promotable: score >= 7,
               suggestedDomain: "skills/",
+              filesChanged: [] as string[],
             });
           }
         }
+        candidates.sort((a, b) => b.score - a.score);
+        // Enrich top 5 candidates with real changed filenames from GitHub API
+        await Promise.all(
+          candidates.slice(0, 5).map(async (cand) => {
+            if (!cand.fullSha) return;
+            const detail = await ghFetch(`/repos/${owner}/${cand.productId}/commits/${cand.fullSha}`, token);
+            const files: any[] = detail.ok && Array.isArray(detail.data?.files) ? detail.data.files : [];
+            cand.filesChanged = files.slice(0, 8).map((f) => String(f.filename || ""));
+            if (cand.filesChanged.some((f: string) => /migrations\/|workflows\/|wrangler\.|auth|security|guard|jws|rls/i.test(f))) {
+              cand.score = Math.min(10, cand.score + 1);
+              cand.promotable = cand.score >= 7;
+            }
+            if (cand.filesChanged.some((f: string) => /migrations\/|rls|supabase/i.test(f))) cand.suggestedDomain = "skills/backend/";
+            else if (cand.filesChanged.some((f: string) => /auth|security|guard|jws/i.test(f))) cand.suggestedDomain = "skills/security/";
+            else if (cand.filesChanged.some((f: string) => /workflows\/|wrangler\./i.test(f))) cand.suggestedDomain = "skills/devops/";
+          })
+        );
         candidates.sort((a, b) => b.score - a.score);
         return Response.json({
           success: true,
           result: {
             scannedRepos: targets.length,
             promotableCount: candidates.filter((c) => c.promotable).length,
-            candidates: candidates.slice(0, 15),
-            summary: `Curator Radar Edge: ${candidates.length} commit(s) analisados via GitHub API.`,
+            candidates: candidates.slice(0, 15).map(({ fullSha: _sha, ...rest }) => rest),
+            summary: `Curator Radar Edge: ${candidates.length} commit(s) analisados via GitHub API (top 5 enriquecidos com diff de arquivos).`,
           },
         });
       }
@@ -291,18 +360,9 @@ export default {
         if (!query) {
           return Response.json({ success: false, error: "Campo 'query' obrigatório." }, { status: 400 });
         }
-        const idxKey = `${owner}/${brainRepo}`;
-        let index: SemanticIndex | null =
-          semanticIndexCache && semanticIndexCache.key === idxKey && semanticIndexCache.expiresAt > Date.now()
-            ? semanticIndexCache.data
-            : null;
+        const index = await loadSemanticIndex(env);
         if (!index) {
-          const rawIdx = await ghGetFileText(owner, brainRepo, "memory/semantic_index.json", token);
-          if (!rawIdx) {
-            return Response.json({ success: false, error: "semantic_index.json não encontrado no repositório." }, { status: 502 });
-          }
-          index = JSON.parse(rawIdx) as SemanticIndex;
-          semanticIndexCache = { key: idxKey, expiresAt: Date.now() + SEMANTIC_INDEX_TTL_MS, data: index };
+          return Response.json({ success: false, error: "semantic_index.json não encontrado no repositório." }, { status: 502 });
         }
         const results = searchSemanticIndex(index, {
           query,
@@ -500,7 +560,10 @@ export default {
       const targetsRaw = await ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token);
       const targets = JSON.parse(targetsRaw || '{"targets":[]}').targets || [];
       const prodTargets = targets.filter((t: any) => t.stage === "production" && (t.url || t.healthEndpoint));
-      const failures: Array<{ productId: string; status: string; rttMs: number; url: string }> = [];
+      const checks: SentinelCheckRecord[] = [];
+      const failures: SentinelCheckRecord[] = [];
+      const healthyIds: string[] = [];
+      const checkedAt = new Date().toISOString();
 
       await Promise.all(
         prodTargets.map(async (t: any) => {
@@ -514,26 +577,59 @@ export default {
             const rttMs = Date.now() - started;
             if (res.status >= 400) {
               console.warn(`[SENTINEL DEGRADED] ${t.productId} -> HTTP ${res.status} (${rttMs}ms)`);
-              failures.push({ productId: t.productId, status: `HTTP ${res.status}`, rttMs, url: probeUrl });
+              const rec: SentinelCheckRecord = {
+                productId: t.productId,
+                probeUrl,
+                status: "DEGRADED",
+                httpStatus: res.status,
+                rttMs,
+                errorMessage: `HTTP ${res.status}`,
+                checkedAt,
+              };
+              checks.push(rec);
+              failures.push(rec);
             } else {
               sentinelAlertCooldown.delete(t.productId);
+              healthyIds.push(t.productId);
+              checks.push({
+                productId: t.productId,
+                probeUrl,
+                status: "HEALTHY",
+                httpStatus: res.status,
+                rttMs,
+                checkedAt,
+              });
             }
           } catch (err: any) {
             const rttMs = Date.now() - started;
             const reason = err?.message || "unreachable";
             console.error(`[SENTINEL OFFLINE] ${t.productId} -> ${reason}`);
-            failures.push({ productId: t.productId, status: reason, rttMs, url: probeUrl });
+            const rec: SentinelCheckRecord = {
+              productId: t.productId,
+              probeUrl,
+              status: "OFFLINE",
+              httpStatus: null,
+              rttMs,
+              errorMessage: reason,
+              checkedAt,
+            };
+            checks.push(rec);
+            failures.push(rec);
           }
         })
       );
 
+      await recordSentinelChecks(env.AUTH_DB, checks);
+      await clearSentinelAlertState(env.AUTH_DB, healthyIds);
+
       const now = Date.now();
-      const freshFailures = failures.filter((f) => {
+      const memFiltered = failures.filter((f) => {
         const lastSent = sentinelAlertCooldown.get(f.productId) || 0;
         return now - lastSent >= SENTINEL_COOLDOWN_MS;
       });
+      const freshFailures = await filterFreshFailuresWithD1(env.AUTH_DB, memFiltered, SENTINEL_COOLDOWN_MS, now);
       if (freshFailures.length > 0) {
-        const detail = freshFailures.map((f) => `${f.productId}: ${f.status} (${f.rttMs}ms)`).join(" | ");
+        const detail = freshFailures.map((f) => `${f.productId}: ${f.errorMessage || f.status} (${f.rttMs}ms)`).join(" | ");
         const notifyRes = await notifyAdminWhatsApp(env, {
           event: "FLEET_SENTINEL_ALERT",
           title: `Alerta Sentinel (${freshFailures.length} produto(s))`,
@@ -543,6 +639,7 @@ export default {
         });
         if (notifyRes.sent) {
           for (const f of freshFailures) sentinelAlertCooldown.set(f.productId, now);
+          await markSentinelAlertsSent(env.AUTH_DB, freshFailures, checkedAt);
         } else {
           console.warn(`[SENTINEL NOTIFY SKIPPED] ${notifyRes.reason || "unknown"}`);
         }

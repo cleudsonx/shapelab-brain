@@ -23,6 +23,8 @@ register("data:text/javascript," + encodeURIComponent(loaderSource), import.meta
 const accessGuardMod = await import("../src/core/access-guard.ts");
 const notifyMod = await import("../src/core/notify.ts");
 const edgeSearchMod = await import("../src/core/semantic-search-edge.ts");
+const mcpEdgeMod = await import("../src/core/mcp-edge.ts");
+const sentinelStoreMod = await import("../src/core/sentinel-store.ts");
 
 function b64url(input) {
   const buf = typeof input === "string" ? Buffer.from(input, "utf8") : Buffer.from(input);
@@ -162,4 +164,87 @@ test("searchSemanticIndex ranks real chunks from memory/semantic_index.json", ()
   assert.ok(res.matchedCount >= 1, "Expected at least 1 ranked match");
   assert.ok(res.matches[0].score === 1, "Top match score should be normalized to 1");
   assert.ok(res.matches[0].file.includes("security") || res.matches[0].file.includes("CORE_CONSTITUTION"));
+});
+
+test("handleMcpJsonRpc handles initialize, resources/list, tools/list, and brain_semantic_search", async () => {
+  const idxPath = path.resolve(EDGE_ROOT, "..", "..", "memory", "semantic_index.json");
+  const idx = JSON.parse(fs.readFileSync(idxPath, "utf8"));
+  const ctx = {
+    owner: "cleudsonx",
+    brainRepo: "shapelab-brain",
+    loadSnapshot: async () => ({ centralVersion: "2.20.20", products: [] }),
+    loadSemanticIndex: async () => idx,
+  };
+
+  const init = await mcpEdgeMod.handleMcpJsonRpc({ jsonrpc: "2.0", id: 1, method: "initialize" }, ctx);
+  assert.equal(init.result.serverInfo.name, "shapelab-brain-mcp-edge");
+
+  const resources = await mcpEdgeMod.handleMcpJsonRpc({ jsonrpc: "2.0", id: 2, method: "resources/list" }, ctx);
+  assert.ok(resources.result.resources.length >= 5);
+
+  const tools = await mcpEdgeMod.handleMcpJsonRpc({ jsonrpc: "2.0", id: 3, method: "tools/list" }, ctx);
+  assert.ok(tools.result.tools.some((t) => t.name === "brain_semantic_search"));
+
+  const call = await mcpEdgeMod.handleMcpJsonRpc(
+    { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "brain_semantic_search", arguments: { query: "asaas split", topK: 2 } } },
+    ctx
+  );
+  const parsed = JSON.parse(call.result.content[0].text);
+  assert.ok(parsed.matchedCount >= 1);
+
+  const unknown = await mcpEdgeMod.handleMcpJsonRpc({ jsonrpc: "2.0", id: 5, method: "nope/method" }, ctx);
+  assert.equal(unknown.error.code, -32601);
+});
+
+test("sentinel-store persists checks and enforces D1 alert cooldown gracefully", async () => {
+  const state = new Map();
+  const checks = [];
+  const mockDb = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            sql,
+            args,
+            async first() {
+              if (sql.includes("FROM sentinel_alert_state")) {
+                const row = state.get(args[0]);
+                return row || null;
+              }
+              return null;
+            },
+            async all() {
+              if (sql.includes("FROM sentinel_checks")) {
+                return { results: checks.slice(0, args[args.length - 1]) };
+              }
+              return { results: [] };
+            },
+          };
+        },
+      };
+    },
+    async batch(stmts) {
+      for (const s of stmts) {
+        if (s.sql.includes("INSERT INTO sentinel_checks")) checks.push({ product_id: s.args[0], status: s.args[2] });
+        if (s.sql.includes("INSERT INTO sentinel_alert_state")) state.set(s.args[0], { last_alert_at: s.args[1] });
+        if (s.sql.includes("DELETE FROM sentinel_alert_state")) state.delete(s.args[0]);
+      }
+    },
+  };
+
+  const now = Date.now();
+  const fail = [{ productId: "mr-coach", probeUrl: "https://shapelab.ia.br", status: "OFFLINE", httpStatus: null, rttMs: 5000, errorMessage: "timeout" }];
+  assert.equal(await sentinelStoreMod.recordSentinelChecks(mockDb, fail), true);
+  assert.equal((await sentinelStoreMod.getSentinelHistory(mockDb, null, 10)).checks.length, 1);
+
+  const first = await sentinelStoreMod.filterFreshFailuresWithD1(mockDb, fail, 60_000, now);
+  assert.equal(first.length, 1);
+  await sentinelStoreMod.markSentinelAlertsSent(mockDb, fail, new Date(now).toISOString());
+
+  const second = await sentinelStoreMod.filterFreshFailuresWithD1(mockDb, fail, 60_000, now + 10_000);
+  assert.equal(second.length, 0);
+
+  await sentinelStoreMod.clearSentinelAlertState(mockDb, ["mr-coach"]);
+  const third = await sentinelStoreMod.filterFreshFailuresWithD1(mockDb, fail, 60_000, now + 15_000);
+  assert.equal(third.length, 1);
 });
