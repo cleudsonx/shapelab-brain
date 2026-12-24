@@ -13,6 +13,14 @@ import { reportSentinelChangesToGrowthCore, type GrowthSentinelEvent } from "./c
 import { searchSemanticIndex, type SemanticIndex } from "./core/semantic-search-edge";
 import { handleMcpJsonRpc } from "./core/mcp-edge";
 import {
+  bumpPatchSemver,
+  buildLessonEntry,
+  computeBlueprintDiff,
+  computeMatrixReconcile,
+  computeModernizationFindings,
+  computeNextLessonId,
+} from "./core/fase-c-edge";
+import {
   recordSentinelChecks,
   filterFreshFailuresWithD1,
   markSentinelAlertsSent,
@@ -515,6 +523,114 @@ export default {
           },
           { status: hasError && results.length === 1 ? 502 : 200 }
         );
+      }
+
+      if (url.pathname === "/api/matrix-reconcile" && request.method === "POST") {
+        const snap = await loadBrainSnapshot(env);
+        const result = computeMatrixReconcile(snap);
+        return Response.json({ success: true, result });
+      }
+
+      if (url.pathname === "/api/modernization-advisor" && request.method === "POST") {
+        const snap = await loadBrainSnapshot(env);
+        const result = computeModernizationFindings(snap);
+        return Response.json({ success: true, result });
+      }
+
+      if (url.pathname === "/api/blueprint-diff" && request.method === "GET") {
+        const snap = await loadBrainSnapshot(env);
+        const base = url.searchParams.get("base") || "B2B-personal-ia";
+        const targetIds = (snap.products || []).map((p: any) => String(p.id));
+        const result = computeBlueprintDiff(snap.vaccines || [], base, targetIds);
+        return Response.json({ success: true, result });
+      }
+
+      if (url.pathname === "/api/curator-radar/promote" && request.method === "POST") {
+        if (!token) {
+          return Response.json({ success: false, error: "GITHUB_TOKEN não configurado no Edge." }, { status: 503 });
+        }
+        const body: any = await request.json().catch(() => ({}));
+        const productId = String(body.productId || "").trim();
+        const subject = String(body.subject || "").trim();
+        if (!productId || !subject) {
+          return Response.json({ success: false, error: "Campos 'productId' e 'subject' obrigatórios." }, { status: 400 });
+        }
+
+        const [headRes, llRes, verRes, clRes] = await Promise.all([
+          ghFetch(`/repos/${owner}/${brainRepo}/git/ref/heads/main`, token),
+          ghFetch(`/repos/${owner}/${brainRepo}/contents/memory/LESSONS_LEARNED.md`, token),
+          ghFetch(`/repos/${owner}/${brainRepo}/contents/VERSION`, token),
+          ghFetch(`/repos/${owner}/${brainRepo}/contents/CHANGELOG.md`, token),
+        ]);
+        if (!headRes.ok || !headRes.data?.object?.sha || !llRes.ok || !verRes.ok || !clRes.ok) {
+          return Response.json({ success: false, error: "Falha ao ler arquivos base do shapelab-brain." }, { status: 502 });
+        }
+
+        const decode = (b64raw: string) => {
+          const b64 = String(b64raw || "").replace(/\s+/g, "");
+          const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+          return new TextDecoder().decode(bytes);
+        };
+        const encode = (text: string) => {
+          const bytes = new TextEncoder().encode(text);
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin);
+        };
+
+        const llText = decode(llRes.data.content);
+        const curVer = decode(verRes.data.content).trim();
+        const clText = decode(clRes.data.content);
+        const nextLl = computeNextLessonId(llText);
+        const nextVer = bumpPatchSemver(curVer);
+        const today = new Date().toISOString().slice(0, 10);
+        const branchName = `chore/${nextLl.toLowerCase()}-${productId.toLowerCase().replace(/[^a-z0-9-]+/g, "-")}-${Date.now().toString().slice(-4)}`;
+
+        const brRes = await ghFetch(`/repos/${owner}/${brainRepo}/git/refs`, token, {
+          method: "POST",
+          body: JSON.stringify({ ref: `refs/heads/${branchName}`, sha: String(headRes.data.object.sha) }),
+        });
+        if (!brRes.ok) {
+          return Response.json({ success: false, error: brRes.data?.message || "Falha ao criar branch." }, { status: 502 });
+        }
+
+        const newLl = llText.trimEnd() + "\n" + buildLessonEntry({ ...body, productId, subject }, nextLl, today);
+        const clEntry = `## [${nextVer}] - ${today}\n### Adicionado (\`${nextLl}\`)\n- **Curator Radar 1-Clique (\`${productId}\`):** ${subject}.\n\n`;
+        const newCl = clText.includes("## [") ? clText.replace("## [", clEntry + "## [") : clEntry + clText;
+
+        const putFileOnBranch = async (filePath: string, content: string, sha: string, msg: string) =>
+          ghFetch(`/repos/${owner}/${brainRepo}/contents/${filePath}`, token, {
+            method: "PUT",
+            body: JSON.stringify({ message: msg, content: encode(content), sha, branch: branchName }),
+          });
+
+        const p1 = await putFileOnBranch("memory/LESSONS_LEARNED.md", newLl, String(llRes.data.sha), `docs(brain): add ${nextLl} from ${productId}`);
+        const p2 = await putFileOnBranch("VERSION", nextVer, String(verRes.data.sha), `chore(brain): bump VERSION to ${nextVer}`);
+        const p3 = await putFileOnBranch("CHANGELOG.md", newCl, String(clRes.data.sha), `docs(brain): update CHANGELOG for ${nextVer}`);
+        if (!p1.ok || !p2.ok || !p3.ok) {
+          return Response.json({ success: false, error: "Falha ao commitar arquivos na branch de PR." }, { status: 502 });
+        }
+
+        const prRes = await ghFetch(`/repos/${owner}/${brainRepo}/pulls`, token, {
+          method: "POST",
+          body: JSON.stringify({
+            title: `chore(brain): v${nextVer} — ${nextLl} (${productId})`,
+            head: branchName,
+            base: "main",
+            body: `Promoção 1-Clique via **ShapeLab Cockpit Edge (Curator Radar)**.\n\n- **Lição:** \`${nextLl}\`\n- **Origem:** \`${productId}\` (\`${body.hash || "n/a"}\`)\n- **Score:** \`${body.score ?? 7}/10\`\n- **Título:** ${subject}`,
+          }),
+        });
+        if (!prRes.ok || !prRes.data?.html_url) {
+          return Response.json({ success: false, error: prRes.data?.message || "Falha ao abrir Pull Request." }, { status: 502 });
+        }
+
+        return Response.json({
+          success: true,
+          lessonId: nextLl,
+          version: nextVer,
+          branch: branchName,
+          prUrl: String(prRes.data.html_url),
+        });
       }
 
       if (url.pathname === "/api/sentinel/history" && request.method === "GET") {

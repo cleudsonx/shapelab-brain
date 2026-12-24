@@ -591,6 +591,28 @@
       </div>
 
       <div id="vaccinesDetailCards" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- Fleet Blueprint Diff (Fase C) -->
+      <div class="sl-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--sl-cyan-ink);">Fleet Blueprint Diff</h3>
+            <p class="text-[11px]" style="color: var(--muted-foreground);">Compare um produto referência com o restante da frota para descobrir vacinas pendentes de polinização.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="blueprintBaseSelect" aria-label="Produto referência" class="sl-focus text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer" style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
+              <option value="B2B-personal-ia">B2B-personal-ia (Mr. Coach)</option>
+              <option value="ReformAI">ReformAI</option>
+              <option value="Smart-EV-Hub">Smart-EV-Hub</option>
+              <option value="mecanic-saas">mecanic-saas</option>
+              <option value="growth-core">growth-core</option>
+              <option value="oraculo-virtual">oraculo-virtual</option>
+            </select>
+            <button type="button" id="btnRunBlueprintDiff" class="sl-focus px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border-color: var(--sl-ok-border);">Comparar Frota</button>
+          </div>
+        </div>
+        <div id="blueprintDiffResults" class="text-xs" style="color: var(--muted-foreground);">Selecione um produto referência e clique em <strong>Comparar Frota</strong>.</div>
+      </div>
     </section>
 
     <!-- SEÇÃO 4: AUTO-HEAL & VACINAS 1-CLIQUE (NOVIDADE) -->
@@ -3549,7 +3571,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           return;
         }
         if (list) {
-          list.innerHTML = out.candidates.map((c) => `
+          list.innerHTML = out.candidates.map((c, idx) => `
             <div class="sl-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 text-xs">
@@ -3559,16 +3581,85 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
                 </div>
                 <div class="text-xs font-medium mt-0.5 truncate">${escapeHtml(c.subject)}</div>
               </div>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
-                    style="background:${c.promotable ? "var(--sl-ok-bg)" : "var(--muted)"}; color:${c.promotable ? "var(--sl-ok-ink)" : "var(--muted-foreground)"}; border-color:${c.promotable ? "var(--sl-ok-border)" : "var(--border)"};">
-                ${c.score}/10 ${c.promotable ? "• Promover" : ""}
-              </span>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
+                      style="background:${c.promotable ? "var(--sl-ok-bg)" : "var(--muted)"}; color:${c.promotable ? "var(--sl-ok-ink)" : "var(--muted-foreground)"}; border-color:${c.promotable ? "var(--sl-ok-border)" : "var(--border)"};">
+                  ${c.score}/10
+                </span>
+                ${c.promotable ? `<button type="button" data-promote-idx="${idx}" class="sl-focus px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border-color: var(--sl-ok-border);">+ Promover PR</button>` : ""}
+              </div>
             </div>
           `).join("");
+          list.querySelectorAll("[data-promote-idx]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const cand = out.candidates[Number(btn.getAttribute("data-promote-idx"))];
+              if (!cand) return;
+              btn.disabled = true;
+              btn.textContent = "Criando PR...";
+              try {
+                const prRes = await fetch(`${LIVE_SERVER_URL}/api/curator-radar/promote`, {
+                  method: "POST",
+                  headers: getAuthHeaders({ "Content-Type": "application/json" }),
+                  body: JSON.stringify(cand),
+                });
+                const prData = await prRes.json().catch(() => ({}));
+                if (prRes.ok && prData.prUrl) {
+                  btn.textContent = `PR ${prData.lessonId} ✓`;
+                  setStatusLog(`PR criado: ${prData.lessonId} (v${prData.version}) -> ${prData.prUrl}`);
+                  window.open(prData.prUrl, "_blank", "noopener,noreferrer");
+                } else {
+                  btn.disabled = false;
+                  btn.textContent = "+ Promover PR";
+                  setStatusLog(prData.error || "Falha ao promover lição.", true);
+                }
+              } catch {
+                btn.disabled = false;
+                btn.textContent = "+ Promover PR";
+                setStatusLog("Erro de rede ao promover lição.", true);
+              }
+            });
+          });
         }
         setStatusLog(out.summary || "Curator Radar concluído.");
       }
       document.getElementById("btnRunCuratorRadar")?.addEventListener("click", runCuratorRadar);
+
+      document.getElementById("btnRunBlueprintDiff")?.addEventListener("click", async () => {
+        const base = document.getElementById("blueprintBaseSelect")?.value || "B2B-personal-ia";
+        const outEl = document.getElementById("blueprintDiffResults");
+        if (outEl) outEl.textContent = `Comparando ${base} contra a frota...`;
+        try {
+          const res = await fetch(`${LIVE_SERVER_URL}/api/blueprint-diff?base=${encodeURIComponent(base)}`, {
+            headers: getAuthHeaders(),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.result) {
+            if (outEl) outEl.textContent = data.error || "Não foi possível calcular o Blueprint Diff.";
+            return;
+          }
+          const r = data.result;
+          if (!r.diffs || r.diffs.length === 0) {
+            if (outEl) outEl.innerHTML = `<span style="color:var(--sl-ok-ink);">✓ Toda a frota já cobre as ${r.baseActiveCount} skills ativas de <strong>${escapeHtml(r.baseProductId)}</strong>.</span>`;
+            return;
+          }
+          if (outEl) {
+            outEl.innerHTML = r.diffs.map((d) => `
+              <div class="border-t pt-2 mt-2" style="border-color: var(--border);">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono font-bold text-xs" style="color: var(--foreground);">${escapeHtml(d.productId)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border" style="background: var(--sl-warn-bg); color: var(--sl-warn-ink); border-color: var(--sl-warn-border);">${d.missingCount} lacuna(s)</span>
+                </div>
+                <div class="text-[11px] mt-1 font-mono" style="color: var(--muted-foreground);">
+                  ${d.missing.map((m) => `${m.currentStatus === "partial" ? "◐" : "⏳"} ${escapeHtml(m.skill)}`).join(" • ")}
+                </div>
+              </div>
+            `).join("");
+          }
+          setStatusLog(r.summary);
+        } catch {
+          if (outEl) outEl.textContent = "Erro de rede ao consultar /api/blueprint-diff.";
+        }
+      });
 
       // 1-Clique: Brain Doctor
       document.getElementById("btnRunDoctor")?.addEventListener("click", async () => {
