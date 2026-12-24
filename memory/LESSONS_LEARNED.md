@@ -50,3 +50,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Domínio sugerido:** `skills/backend/`
 - **Arquivos:** `migrations/0015_ai_persistence_finops.sql`, `public/admin/app.js`, `public/admin/index.html`, `src/agents/admin-copilot.ts`, `src/agents/gemini-client.ts`, `src/agents/growth-operator.ts`
 - **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
+
+## LL-041 — feat(b2b-funnel): align /b2b, /science, /coaches and /professor/cadastro 100% with approved dual-theme proposal (2026-12-24)
+- **Origem:** `B2B-personal-ia` `85b8256` (Radar Score `8/10`)
+- **Domínio sugerido:** `skills/security/`
+- **Arquivos:** `mobile/lib/features/auth/register_screen.dart`, `mobile/lib/features/landing/ai_news_screen.dart`, `mobile/lib/features/landing/b2b_landing_screen.dart`, `mobile/lib/features/landing/public_trainer_directory_screen.dart`, `mobile/lib/features/landing/widgets/biomechanical_test_drive_widget.dart`, `mobile/lib/main.dart`
+- **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
