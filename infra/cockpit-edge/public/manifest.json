@@ -1,0 +1,36 @@
+{
+  "name": "ShapeLab OS — Founder Cockpit",
+  "short_name": "ShapeLab",
+  "description": "Central de comando da Venture Builder ShapeLab: sincronia, telemetria, vacinas e automação 1-clique.",
+  "start_url": "/cockpit",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Visão Geral",
+      "short_name": "Frota",
+      "url": "/cockpit#overview"
+    },
+    {
+      "name": "Telemetria Live",
+      "short_name": "Telemetria",
+      "url": "/cockpit#telemetry"
+    },
+    {
+      "name": "Matriz de Vacinas",
+      "short_name": "Vacinas",
+      "url": "/cockpit#vaccines"
+    }
+  ]
+}

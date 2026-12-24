@@ -905,6 +905,84 @@ export default {
           console.warn(`[SENTINEL GROWTH-CORE SKIPPED] ${growthRes.reason || "unknown"}`);
         }
       }
+
+      // Fase B.1: Auto-Sync pós-release (máx. 1 produto/ciclo para manter <= 50 subrequests no Free Tier)
+      let autoSyncedNote = "";
+      if (token && String(env.AUTO_SYNC_ENABLED ?? "true").toLowerCase() !== "false") {
+        try {
+          const [versionRaw, headRes] = await Promise.all([
+            ghGetFileText(owner, brainRepo, "VERSION", token),
+            ghFetch(`/repos/${owner}/${brainRepo}/commits/main`, token),
+          ]);
+          const centralVersion = (versionRaw || "").trim();
+          const centralFullSha = headRes.ok && headRes.data?.sha ? String(headRes.data.sha) : "";
+          const centralShortSha = centralFullSha.slice(0, 7);
+          if (centralVersion && centralFullSha) {
+            for (const t of targets) {
+              const pid = String(t.productId || "");
+              if (!pid) continue;
+              const subRes = await ghFetch(`/repos/${owner}/${pid}/contents/.shapelab`, token);
+              const isSub = subRes.ok && Boolean(subRes.data?.sha) && (!subRes.data?.type || subRes.data.type === "submodule");
+              if (!isSub) continue;
+              const curSha = String(subRes.data.sha);
+              if (curSha === centralFullSha) continue;
+              const curVer = await resolveBrainVersionAtSha(owner, brainRepo, curSha, token);
+              if (curVer !== "unknown" && curVer === centralVersion) continue;
+              const upd = await ghUpdateSubmodulePointer(
+                owner,
+                pid,
+                ".shapelab",
+                centralFullSha,
+                `chore(shapelab): auto-sync .shapelab to v${centralVersion} (${centralShortSha}) [skip ci]`,
+                token
+              );
+              if (upd.ok) {
+                autoSyncedNote = `Auto-sync: ${pid} -> v${centralVersion}`;
+                snapshotCache = null;
+                console.log(`[AUTO-SYNC OK] ${pid} -> v${centralVersion} (${centralShortSha})`);
+              } else {
+                console.warn(`[AUTO-SYNC FAILED] ${pid}: ${upd.error || upd.status}`);
+              }
+              break; // strictly 1 product per cron tick
+            }
+          }
+        } catch (err: any) {
+          console.warn(`[AUTO-SYNC ERROR] ${err?.message || String(err)}`);
+        }
+      }
+
+      // Fase B.2: Pulso Diário Executivo no WhatsApp (08:00 BRT = 11:00 UTC, 1x por dia)
+      const nowDate = new Date(now);
+      if (nowDate.getUTCHours() === 11 && nowDate.getUTCMinutes() < 30) {
+        const pulseKey = "__daily_pulse__";
+        const pulseFresh = await filterFreshFailuresWithD1(
+          env.AUTH_DB,
+          [{ productId: pulseKey, probeUrl: actionUrl, status: "HEALTHY", httpStatus: 200, rttMs: 0, checkedAt }],
+          20 * 60 * 60 * 1000,
+          now
+        );
+        if (pulseFresh.length > 0) {
+          const healthyCount = checks.filter((c) => c.status === "HEALTHY").length;
+          const slowest = checks.slice().sort((a, b) => b.rttMs - a.rttMs)[0];
+          const slowText = slowest ? `${slowest.productId} (${slowest.rttMs}ms)` : "—";
+          const detailLines = [
+            `Frota: ${healthyCount}/${checks.length} online`,
+            `Mais lento: ${slowText}`,
+            failures.length > 0 ? `Incidentes: ${failures.map((f) => f.productId).join(", ")}` : "Incidentes: 0",
+            autoSyncedNote || "Auto-sync: frota alinhada",
+          ].join(" | ");
+          const pulseRes = await notifyAdminWhatsApp(env, {
+            event: "FLEET_SENTINEL_ALERT",
+            title: "Pulso Diário (08:00 BRT)",
+            actorEmail: "sentinel@shapelab.ia.br",
+            detail: detailLines,
+            actionUrl,
+          });
+          if (pulseRes.sent) {
+            await markSentinelAlertsSent(env.AUTH_DB, pulseFresh, checkedAt);
+          }
+        }
+      }
     } catch (err: any) {
       console.error(`[SENTINEL ERROR] ${err?.message || String(err)}`);
     }

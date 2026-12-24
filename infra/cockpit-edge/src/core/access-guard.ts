@@ -22,6 +22,7 @@ export interface Env {
   APP_PUBLIC_URL?: string;
   GROWTH_CORE_URL?: string;
   GROWTH_CORE_SENTINEL_SECRET?: string;
+  AUTO_SYNC_ENABLED?: string;
 }
 
 export interface AuthSuccess {
