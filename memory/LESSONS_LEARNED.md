@@ -62,3 +62,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Domínio sugerido:** `skills/security/`
 - **Arquivos:** `mobile/lib/features/auth/register_screen.dart`, `mobile/lib/features/landing/ai_news_screen.dart`, `mobile/lib/features/landing/b2b_landing_screen.dart`, `mobile/lib/features/landing/mr_coach_portal_screen.dart`, `mobile/lib/features/landing/mrcoach_landing_screen.dart`, `mobile/lib/features/landing/public_trainer_directory_screen.dart`
 - **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
+
+## LL-043 — feat(growth): fix OG URLs, guard growth.js, capture UTMs, emit funnel events & 1-click trainer activation (2026-12-24)
+- **Origem:** `B2B-personal-ia` `81f982d` (Radar Score `9/10`)
+- **Domínio sugerido:** `skills/security/`
+- **Arquivos:** `backend/app/api/v1/endpoints/auth.py`, `backend/app/api/v1/endpoints/invites.py`, `backend/app/api/v1/endpoints/public.py`, `backend/app/api/v1/endpoints/subscriptions.py`, `mobile/lib/features/trainer/presentation/screens/trainer_profile_setup_screen.dart`, `mobile/lib/features/trainer/trainer_students_screen.dart`
+- **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
