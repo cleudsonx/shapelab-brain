@@ -7,7 +7,7 @@
 import { authorizeRequestAsync, type Env } from "./core/access-guard";
 import { handleAuthRoute } from "./core/auth-routes";
 import { handleGithubAccountRoute, resolveGithubExecutionContext } from "./core/github-accounts";
-import { ghFetch, ghGetFileText, ghPutFile, parseProductMatrix } from "./core/github-client";
+import { ghFetch, ghGetFileText, ghGetFileTextAtRef, ghPutFile, ghUpdateSubmodulePointer, parseProductMatrix } from "./core/github-client";
 import { notifyAdminWhatsApp } from "./core/notify";
 import { reportSentinelChangesToGrowthCore, type GrowthSentinelEvent } from "./core/growth-core-client";
 import { searchSemanticIndex, type SemanticIndex } from "./core/semantic-search-edge";
@@ -26,8 +26,22 @@ const SNAPSHOT_TTL_MS = 2 * 60 * 1000;
 const SEMANTIC_INDEX_TTL_MS = 10 * 60 * 1000;
 let snapshotCache: { key: string; expiresAt: number; data: any } | null = null;
 let semanticIndexCache: { key: string; expiresAt: number; data: SemanticIndex } | null = null;
+const shaVersionCache = new Map<string, string>();
 const sentinelAlertCooldown = new Map<string, number>();
 const SENTINEL_COOLDOWN_MS = 60 * 60 * 1000; // 1h per product alert
+
+async function resolveBrainVersionAtSha(owner: string, brainRepo: string, sha: string, token?: string): Promise<string> {
+  const cleanSha = String(sha || "").trim();
+  if (!cleanSha || cleanSha === "unknown") return "unknown";
+  const cached = shaVersionCache.get(cleanSha);
+  if (cached) return cached;
+  const raw = await ghGetFileTextAtRef(owner, brainRepo, "VERSION", cleanSha, token).catch(() => null);
+  const ver = raw ? raw.trim() : "unknown";
+  if (ver !== "unknown") {
+    shaVersionCache.set(cleanSha, ver);
+  }
+  return ver;
+}
 
 async function loadSemanticIndex(env: Env): Promise<SemanticIndex | null> {
   const owner = env.GITHUB_OWNER || "cleudsonx";
@@ -73,24 +87,53 @@ async function loadBrainSnapshot(env: Env, { forceRefresh = false } = {}) {
   const products = await Promise.all(
     targets.map(async (t) => {
       const pid = t.productId;
-      const [subRes, verText] = await Promise.all([
-        ghFetch(`/repos/${owner}/${pid}/contents/.shapelab`, token),
-        ghGetFileText(owner, pid, ".shapelab/VERSION", token).catch(() => null),
-      ]);
-      const subSha = subRes.ok && subRes.data?.sha ? String(subRes.data.sha).slice(0, 7) : "unknown";
-      const inSync = subSha !== "unknown" && centralHead !== "unknown" && subSha === centralHead;
+      const subRes = await ghFetch(`/repos/${owner}/${pid}/contents/.shapelab`, token);
+      const isSubmodule = subRes.ok && Boolean(subRes.data?.sha) && (!subRes.data?.type || subRes.data.type === "submodule");
+
+      if (!isSubmodule) {
+        return {
+          id: pid,
+          displayName: t.name || pid,
+          path: `github.com/${owner}/${pid}`,
+          exists: subRes.status !== 404 || true,
+          hasSubmodule: false,
+          status: "OK",
+          appVersion: "live",
+          shapelabVersion: "N/A",
+          submoduleHead: "—",
+          inSyncWithCentralHead: true,
+          ciBudgetSafe: true,
+          ciNote: "Sem Submódulo",
+          auditScore: 100,
+          checks: [],
+        };
+      }
+
+      const fullSubSha = String(subRes.data.sha);
+      const subSha = fullSubSha.slice(0, 7);
+      const shapelabVersion =
+        subSha === centralHead
+          ? centralVersion
+          : await resolveBrainVersionAtSha(owner, brainRepo, fullSubSha, token);
+
+      // Governed SemVer sync: commits outside skills/, agents/, memory/ (no VERSION bump) do NOT desync the fleet
+      const inSync =
+        (subSha !== "unknown" && centralHead !== "unknown" && subSha === centralHead) ||
+        (shapelabVersion !== "unknown" && shapelabVersion === centralVersion);
+
       return {
         id: pid,
         displayName: t.name || pid,
         path: `github.com/${owner}/${pid}`,
-        exists: subRes.ok || subRes.status !== 404,
+        exists: true,
+        hasSubmodule: true,
         status: inSync ? "OK" : "PENDING_SYNC",
         appVersion: "live",
-        shapelabVersion: (verText || centralVersion).trim(),
+        shapelabVersion,
         submoduleHead: subSha,
         inSyncWithCentralHead: inSync,
         ciBudgetSafe: true,
-        ciNote: "GitHub-First",
+        ciNote: inSync && subSha !== centralHead ? "SemVer OK" : "GitHub-First",
         auditScore: inSync ? 100 : 90,
         checks: [],
       };
@@ -290,6 +333,74 @@ export default {
           return new Response(null, { status: 204 });
         }
         return Response.json(rpcRes);
+      }
+
+      if (url.pathname === "/api/sync" && request.method === "POST") {
+        if (!token) {
+          return Response.json({ success: false, message: "GITHUB_TOKEN não configurado no Edge." }, { status: 503 });
+        }
+        const body: any = await request.json().catch(() => ({}));
+        const targetProd = String(body.product || "ALL").trim();
+        const [targetsRaw, versionRaw, headRes] = await Promise.all([
+          ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token),
+          ghGetFileText(owner, brainRepo, "VERSION", token),
+          ghFetch(`/repos/${owner}/${brainRepo}/commits/main`, token),
+        ]);
+        const targets: any[] = JSON.parse(targetsRaw || '{"targets":[]}').targets || [];
+        const centralVersion = (versionRaw || "2.20.21").trim();
+        const centralFullSha = headRes.ok && headRes.data?.sha ? String(headRes.data.sha) : "";
+        const centralShortSha = centralFullSha.slice(0, 7);
+        if (!centralFullSha) {
+          return Response.json({ success: false, message: "Não foi possível obter o HEAD central do shapelab-brain." }, { status: 502 });
+        }
+
+        const allowedIds = targets.map((t) => String(t.productId));
+        if (targetProd !== "ALL" && !allowedIds.includes(targetProd)) {
+          return Response.json({ success: false, message: `Produto inválido: ${targetProd}` }, { status: 400 });
+        }
+        const toSync = targetProd === "ALL" ? allowedIds : [targetProd];
+
+        const results = await Promise.all(
+          toSync.map(async (pid) => {
+            const subRes = await ghFetch(`/repos/${owner}/${pid}/contents/.shapelab`, token);
+            const isSubmodule = subRes.ok && Boolean(subRes.data?.sha) && (!subRes.data?.type || subRes.data.type === "submodule");
+            if (!isSubmodule) {
+              return { product: pid, status: "SKIPPED", reason: "no_submodule" };
+            }
+            const curSha = String(subRes.data.sha);
+            if (curSha === centralFullSha) {
+              return { product: pid, status: "ALREADY_SYNCED", head: centralShortSha, version: centralVersion };
+            }
+            const curVer = await resolveBrainVersionAtSha(owner, brainRepo, curSha, token);
+            if (body.force !== true && curVer !== "unknown" && curVer === centralVersion) {
+              return { product: pid, status: "ALREADY_SYNCED", head: curSha.slice(0, 7), version: curVer };
+            }
+            const upd = await ghUpdateSubmodulePointer(
+              owner,
+              pid,
+              ".shapelab",
+              centralFullSha,
+              `chore(shapelab): sync .shapelab to v${centralVersion} (${centralShortSha}) [skip ci]`,
+              token
+            );
+            if (!upd.ok) {
+              return { product: pid, status: "ERROR", error: upd.error || `HTTP ${upd.status}` };
+            }
+            return { product: pid, status: "SYNCED", head: centralShortSha, version: centralVersion, commitSha: upd.commitSha?.slice(0, 7) };
+          })
+        );
+
+        snapshotCache = null;
+        const hasError = results.some((r) => r.status === "ERROR");
+        const liveData = await loadBrainSnapshot(env, { forceRefresh: true });
+        return Response.json(
+          {
+            success: !hasError,
+            results,
+            liveData,
+          },
+          { status: hasError && results.length === 1 ? 502 : 200 }
+        );
       }
 
       if (url.pathname === "/api/sentinel/history" && request.method === "GET") {

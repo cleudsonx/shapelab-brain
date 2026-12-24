@@ -1749,6 +1749,8 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
               const data = await res.json();
               return { success: true, live: true, via: "LIVE_SERVER", data };
             }
+            const errData = await res.json().catch(() => ({}));
+            return { success: false, live: true, via: "LIVE_SERVER", status: res.status, data: errData };
           } catch (e) {
             console.warn("Live server call failed, trying MCP postMessage:", e);
           }
@@ -2161,7 +2163,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
                         </div>
                       </td>
                       <td class="py-2.5 px-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full border" style="background:${isOk ? "var(--sl-ok-bg)" : "var(--sl-warn-bg)"}; color:${isOk ? "var(--sl-ok-ink)" : "var(--sl-warn-ink)"}; border-color:${isOk ? "var(--sl-ok-border)" : "var(--sl-warn-border)"};">${isOk ? "SYNC OK" : "PENDENTE"}</span></td>
-                      <td class="py-2.5 px-3 font-mono font-bold" style="color: var(--sl-ok-ink);">v${escapeHtml(p.shapelabVersion || state.brainVersion)}</td>
+                      <td class="py-2.5 px-3 font-mono font-bold" style="color: var(--sl-ok-ink);">${p.hasSubmodule === false ? "N/A" : `v${escapeHtml(p.shapelabVersion || "unknown")}`}</td>
                       <td class="py-2.5 px-3 font-mono">${escapeHtml(p.submoduleHead || state.centralHead)}</td>
                       <td class="py-2.5 px-3 font-mono font-bold" style="color: var(--sl-cyan-ink);">${cov}%</td>
                       <td class="py-2.5 px-3 font-mono font-extrabold">${score}/100</td>
@@ -2235,7 +2237,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
               <div class="grid grid-cols-3 gap-2 pt-2 border-t text-xs" style="border-color: var(--border);">
                 <div>
                   <span class="block text-[10px]" style="color: var(--muted-foreground);">.shapelab</span>
-                  <span class="font-mono font-bold" style="color: var(--sl-ok-ink);">v${escapeHtml(p.shapelabVersion || state.brainVersion)}</span>
+                  <span class="font-mono font-bold" style="color: var(--sl-ok-ink);">${p.hasSubmodule === false ? "N/A" : `v${escapeHtml(p.shapelabVersion || "unknown")}`}</span>
                 </div>
                 <div>
                   <span class="block text-[10px]" style="color: var(--muted-foreground);">HEAD</span>
@@ -2682,16 +2684,18 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           const res = await callLiveOrMcp("sync", { product: prodId });
           syncBtn.classList.remove("sl-spin");
 
-          const target = state.products.find((p) => p.id === prodId);
-          if (target) {
-            target.submoduleHead = state.centralHead;
-            target.inSyncWithCentralHead = true;
-            target.shapelabVersion = state.brainVersion;
-            target.status = "OK";
+          if (res.live && res.data?.success) {
+            if (res.data.liveData) {
+              applyHydratedData(res.data.liveData);
+            }
+            renderProductCards();
+            const rItem = Array.isArray(res.data.results) ? res.data.results[0] : null;
+            const detail = rItem?.status === "ALREADY_SYNCED" ? "já alinhado (SemVer OK)" : rItem?.status === "SKIPPED" ? "sem submódulo" : `atualizado (${rItem?.commitSha || rItem?.head || state.centralHead})`;
+            setStatusLog(`Sync concluído para ${prodId}: ${detail} [${res.via}]`);
+          } else {
+            const errMsg = res.data?.message || res.data?.error || (res.status ? `HTTP ${res.status}` : "Backend offline");
+            setStatusLog(`Falha no sync de ${prodId}: ${errMsg}`, true);
           }
-          renderProductCards();
-          const modeStr = res.live ? "LIVE SERVER (Ação Realizada)" : "STANDALONE / LOCAL";
-          setStatusLog(`Sync concluído para ${prodId} [${modeStr}]`);
           return;
         }
 
@@ -3253,16 +3257,23 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         setStatusLog("Disparando sync global de 1 clique...");
 
         const res = await callLiveOrMcp("sync", { product: "ALL" });
-        state.products.forEach((p) => {
-          p.submoduleHead = state.centralHead;
-          p.inSyncWithCentralHead = true;
-          p.shapelabVersion = state.brainVersion;
-          p.status = "OK";
-        });
         icon.classList.remove("sl-spin");
-        renderProductCards();
-        const modeStr = res.live ? "LIVE SERVER (Submódulos Atualizados)" : "LOCAL SYNC";
-        setStatusLog(`Sync global concluído com sucesso [${modeStr}]`);
+        if (res.live && res.data?.liveData) {
+          applyHydratedData(res.data.liveData);
+          renderProductCards();
+          const results = Array.isArray(res.data.results) ? res.data.results : [];
+          const synced = results.filter((r) => r.status === "SYNCED").length;
+          const already = results.filter((r) => r.status === "ALREADY_SYNCED").length;
+          const skipped = results.filter((r) => r.status === "SKIPPED").length;
+          const errs = results.filter((r) => r.status === "ERROR").length;
+          setStatusLog(`Sync global concluído: ${synced} atualizado(s), ${already} já OK, ${skipped} N/A${errs ? `, ${errs} erro(s)` : ""} [${res.via}]`, errs > 0);
+        } else if (res.live && res.data?.success) {
+          renderProductCards();
+          setStatusLog(`Sync global concluído [${res.via}]`);
+        } else {
+          const errMsg = res.data?.message || res.data?.error || (res.status ? `HTTP ${res.status}` : "Backend offline");
+          setStatusLog(`Falha no sync global: ${errMsg}`, true);
+        }
       });
 
       // Exportar Relatório
