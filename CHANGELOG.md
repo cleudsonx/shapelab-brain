@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.23] - 2026-12-24
+### Adicionado (`LL-040`)
+- **Curator Radar 1-Clique (`growth-core`):** feat(ai): add Copilot 360 D1 memory, Playbook Optimizer A/B, 1-click bridges, FinOps telemetry and Sunday cron dual persistence.
+
 ## [2.20.22] - 2026-12-24
 ### Atualizado (`PRODUCT_MATRIX.md`, `cockpit_app.html`)
 - **Matriz de Vacinas (`memory/PRODUCT_MATRIX.md`):** Adicionadas colunas de `growth-core` e `eco-neural` na tabela de adoção de skills (Seção 2), eliminando o viés de `0%` na média global.
