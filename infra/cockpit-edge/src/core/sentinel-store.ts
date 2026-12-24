@@ -85,6 +85,28 @@ export async function markSentinelAlertsSent(
   }
 }
 
+export async function getOpenSentinelAlertProductIds(
+  db: any,
+  candidateIds: string[]
+): Promise<string[]> {
+  if (!db || !Array.isArray(candidateIds) || candidateIds.length === 0) return [];
+  const openIds: string[] = [];
+  for (const id of candidateIds) {
+    try {
+      const row = await db
+        .prepare(`SELECT product_id FROM sentinel_alert_state WHERE product_id = ? LIMIT 1`)
+        .bind(id)
+        .first();
+      if (row?.product_id) {
+        openIds.push(id);
+      }
+    } catch {
+      // ignore if migration 0003 not yet applied
+    }
+  }
+  return openIds;
+}
+
 export async function clearSentinelAlertState(db: any, healthyProductIds: string[]): Promise<void> {
   if (!db || healthyProductIds.length === 0) return;
   try {

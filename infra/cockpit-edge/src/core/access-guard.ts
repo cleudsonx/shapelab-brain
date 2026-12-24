@@ -20,6 +20,8 @@ export interface Env {
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
   APP_PUBLIC_URL?: string;
+  GROWTH_CORE_URL?: string;
+  GROWTH_CORE_SENTINEL_SECRET?: string;
 }
 
 export interface AuthSuccess {

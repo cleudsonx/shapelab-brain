@@ -9,12 +9,14 @@ import { handleAuthRoute } from "./core/auth-routes";
 import { handleGithubAccountRoute, resolveGithubExecutionContext } from "./core/github-accounts";
 import { ghFetch, ghGetFileText, ghPutFile, parseProductMatrix } from "./core/github-client";
 import { notifyAdminWhatsApp } from "./core/notify";
+import { reportSentinelChangesToGrowthCore, type GrowthSentinelEvent } from "./core/growth-core-client";
 import { searchSemanticIndex, type SemanticIndex } from "./core/semantic-search-edge";
 import { handleMcpJsonRpc } from "./core/mcp-edge";
 import {
   recordSentinelChecks,
   filterFreshFailuresWithD1,
   markSentinelAlertsSent,
+  getOpenSentinelAlertProductIds,
   clearSentinelAlertState,
   getSentinelHistory,
   type SentinelCheckRecord,
@@ -620,6 +622,7 @@ export default {
       );
 
       await recordSentinelChecks(env.AUTH_DB, checks);
+      const recoveredIds = await getOpenSentinelAlertProductIds(env.AUTH_DB, healthyIds);
       await clearSentinelAlertState(env.AUTH_DB, healthyIds);
 
       const now = Date.now();
@@ -642,6 +645,39 @@ export default {
           await markSentinelAlertsSent(env.AUTH_DB, freshFailures, checkedAt);
         } else {
           console.warn(`[SENTINEL NOTIFY SKIPPED] ${notifyRes.reason || "unknown"}`);
+        }
+      }
+
+      // Report state changes (fresh failures + recoveries) to growth-core for triage & product adjustments
+      const growthEvents: GrowthSentinelEvent[] = [
+        ...freshFailures.map((f) => ({
+          product_id: f.productId,
+          probe_url: f.probeUrl,
+          status: f.status,
+          event_type: "incident_opened" as const,
+          http_status: f.httpStatus,
+          rtt_ms: f.rttMs,
+          error_message: f.errorMessage ?? null,
+          checked_at: f.checkedAt || checkedAt,
+        })),
+        ...recoveredIds.map((pid) => {
+          const check = checks.find((c) => c.productId === pid);
+          return {
+            product_id: pid,
+            probe_url: check?.probeUrl,
+            status: "HEALTHY" as const,
+            event_type: "incident_recovered" as const,
+            http_status: check?.httpStatus ?? 200,
+            rtt_ms: check?.rttMs ?? 0,
+            error_message: null,
+            checked_at: check?.checkedAt || checkedAt,
+          };
+        }),
+      ];
+      if (growthEvents.length > 0) {
+        const growthRes = await reportSentinelChangesToGrowthCore(env, growthEvents);
+        if (!growthRes.sent && !growthRes.skipped) {
+          console.warn(`[SENTINEL GROWTH-CORE SKIPPED] ${growthRes.reason || "unknown"}`);
         }
       }
     } catch (err: any) {
