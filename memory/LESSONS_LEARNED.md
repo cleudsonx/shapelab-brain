@@ -56,3 +56,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Domínio sugerido:** `skills/security/`
 - **Arquivos:** `mobile/lib/features/auth/register_screen.dart`, `mobile/lib/features/landing/ai_news_screen.dart`, `mobile/lib/features/landing/b2b_landing_screen.dart`, `mobile/lib/features/landing/public_trainer_directory_screen.dart`, `mobile/lib/features/landing/widgets/biomechanical_test_drive_widget.dart`, `mobile/lib/main.dart`
 - **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
+
+## LL-042 — feat(b2b): sync Dual-Theme, 4-plan carousel (monthly/yearly -20%), 3-student starter & signup CTAs (2026-12-24)
+- **Origem:** `B2B-personal-ia` `9d9ba57` (Radar Score `8/10`)
+- **Domínio sugerido:** `skills/security/`
+- **Arquivos:** `mobile/lib/features/auth/register_screen.dart`, `mobile/lib/features/landing/ai_news_screen.dart`, `mobile/lib/features/landing/b2b_landing_screen.dart`, `mobile/lib/features/landing/mr_coach_portal_screen.dart`, `mobile/lib/features/landing/mrcoach_landing_screen.dart`, `mobile/lib/features/landing/public_trainer_directory_screen.dart`
+- **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
