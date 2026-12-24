@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.23] - 2026-12-24
+### Adicionado (`LL-040`)
+- **Curator Radar 1-Clique (`B2B-personal-ia`):** feat(growth): fix OG URLs, guard growth.js, capture UTMs, emit funnel events & 1-click trainer activation.
+
 ## [2.20.22] - 2026-12-24
 ### Atualizado (`PRODUCT_MATRIX.md`, `cockpit_app.html`)
 - **Matriz de Vacinas (`memory/PRODUCT_MATRIX.md`):** Adicionadas colunas de `growth-core` e `eco-neural` na tabela de adoção de skills (Seção 2), eliminando o viés de `0%` na média global.
