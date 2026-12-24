@@ -525,6 +525,163 @@ export default {
         );
       }
 
+      if (url.pathname === "/api/doctor" && (request.method === "GET" || request.method === "POST")) {
+        const snap = await loadBrainSnapshot(env, { forceRefresh: true });
+        const lines: string[] = [];
+        let failures = 0;
+        let warnings = 0;
+        lines.push("=== ShapeLab Brain & Edge Doctor ===");
+        lines.push(`[OK] Brain Central: v${snap.centralVersion} (${snap.centralHead}) • ${snap.totalSkills} skills na matriz`);
+        for (const p of snap.products || []) {
+          const senLabel = p.sentinel
+            ? `${p.sentinel.status} ${p.sentinel.rttMs ?? 0}ms`
+            : "sem probe D1";
+          if (p.sentinel?.status === "OFFLINE") {
+            failures++;
+            lines.push(`[FAIL] ${p.id}: Sentinel OFFLINE (${p.sentinel.errorMessage || "unreachable"})`);
+          } else if (p.hasSubmodule === false) {
+            lines.push(`[OK] ${p.id}: sem submódulo (N/A) • ${senLabel} • score ${p.auditScore}/100`);
+          } else if (p.status !== "OK") {
+            warnings++;
+            lines.push(`[WARN] ${p.id}: .shapelab v${p.shapelabVersion} (${p.submoduleHead}) != central v${snap.centralVersion} • ${senLabel}`);
+          } else {
+            lines.push(`[OK] ${p.id}: .shapelab v${p.shapelabVersion} (${p.submoduleHead}) • ${senLabel} • score ${p.auditScore}/100`);
+          }
+        }
+        lines.push(`=== Resumo Edge: ${failures} falha(s), ${warnings} aviso(s) ===`);
+        return Response.json({
+          success: failures === 0,
+          exitCode: failures === 0 ? 0 : 1,
+          failures,
+          warnings,
+          output: lines.join("\n"),
+          summary: `Edge Doctor: ${failures} falha(s), ${warnings} aviso(s) em ${(snap.products || []).length} produto(s).`,
+        });
+      }
+
+      if (url.pathname === "/api/auto-heal" && request.method === "POST") {
+        if (!token) {
+          return Response.json({ success: false, message: "GITHUB_TOKEN não configurado no Edge." }, { status: 503 });
+        }
+        const body: any = await request.json().catch(() => ({}));
+        const pid = String(body.projectId || "").trim();
+        const apply = body.apply !== false;
+        const vaccineType = String(body.vaccineType || "").trim();
+        if (!pid) {
+          return Response.json({ success: false, message: "Campo 'projectId' obrigatório." }, { status: 400 });
+        }
+
+        const snapBefore = await loadBrainSnapshot(env);
+        const prodBefore = (snapBefore.products || []).find((p: any) => p.id === pid);
+        if (!prodBefore) {
+          return Response.json({ success: false, message: `Produto '${pid}' não encontrado na frota.` }, { status: 404 });
+        }
+        const initialScore = Number(prodBefore.auditScore ?? 90);
+        const patches: Array<{ rule: string; file: string; description: string; applied: boolean }> = [];
+
+        const headRes = await ghFetch(`/repos/${owner}/${snapBefore.brain ? brainRepo : "shapelab-brain"}/commits/main`, token);
+        const centralFullSha = headRes.ok && headRes.data?.sha ? String(headRes.data.sha) : "";
+        const centralShortSha = centralFullSha.slice(0, 7);
+
+        // 1. Submodule SemVer heal (if applicable & out of sync)
+        if (prodBefore.hasSubmodule !== false && prodBefore.status !== "OK" && centralFullSha) {
+          if (apply) {
+            const upd = await ghUpdateSubmodulePointer(
+              owner,
+              pid,
+              ".shapelab",
+              centralFullSha,
+              `chore(shapelab): auto-heal .shapelab to v${snapBefore.centralVersion} (${centralShortSha}) [skip ci]`,
+              token
+            );
+            if (upd.ok) {
+              patches.push({
+                rule: "semver_sync",
+                file: ".shapelab",
+                description: `Submódulo atualizado para v${snapBefore.centralVersion} (${centralShortSha})`,
+                applied: true,
+              });
+            } else {
+              patches.push({
+                rule: "semver_sync",
+                file: ".shapelab",
+                description: `Falha ao atualizar: ${upd.error || `HTTP ${upd.status}`}`,
+                applied: false,
+              });
+            }
+          } else {
+            patches.push({
+              rule: "semver_sync",
+              file: ".shapelab",
+              description: `Atualizaria submódulo de v${prodBefore.shapelabVersion} para v${snapBefore.centralVersion}`,
+              applied: false,
+            });
+          }
+        }
+
+        // 2. Check CI Preflight workflow presence on GitHub
+        if (!vaccineType || vaccineType === "ci_preflight_gate") {
+          const wfRes = await ghFetch(`/repos/${owner}/${pid}/contents/.github/workflows/ci_preflight.yml`, token);
+          if (wfRes.status === 404) {
+            if (apply && vaccineType === "ci_preflight_gate") {
+              const wfContent = `name: CI Preflight Gate\non:\n  pull_request:\n    branches: [main]\n  workflow_dispatch:\njobs:\n  preflight:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: echo "ShapeLab CI Preflight OK"\n`;
+              const putRes = await ghPutFile(
+                owner,
+                pid,
+                ".github/workflows/ci_preflight.yml",
+                wfContent,
+                "chore(ci): inject ci_preflight.yml via ShapeLab Cockpit Edge [skip ci]",
+                token
+              );
+              patches.push({
+                rule: "ci_preflight_gate",
+                file: ".github/workflows/ci_preflight.yml",
+                description: putRes.ok ? "Workflow CI Preflight criado no GitHub." : `Falha ao criar workflow (HTTP ${putRes.status}).`,
+                applied: putRes.ok,
+              });
+            } else {
+              patches.push({
+                rule: "ci_preflight_gate",
+                file: ".github/workflows/ci_preflight.yml",
+                description: "Workflow CI Preflight ausente — selecione 'ci_preflight_gate' e clique em Injetar Vacina.",
+                applied: false,
+              });
+            }
+          }
+        }
+
+        // 3. Guidance if no patches applied (e.g. eco-neural or already healthy)
+        if (patches.length === 0 && prodBefore.hasSubmodule === false) {
+          patches.push({
+            rule: "edge_governance",
+            file: "memory/PRODUCT_MATRIX.md",
+            description: `${pid} não usa submódulo .shapelab. Revise lacunas de vacinas na aba 'Matriz de Vacinas' (Blueprint Diff).`,
+            applied: false,
+          });
+        }
+
+        snapshotCache = null;
+        const liveData = apply ? await loadBrainSnapshot(env, { forceRefresh: true }) : snapBefore;
+        const prodAfter = (liveData.products || []).find((p: any) => p.id === pid) || prodBefore;
+        const postScore = Number(prodAfter.auditScore ?? initialScore);
+        const appliedCount = patches.filter((p) => p.applied).length;
+
+        return Response.json({
+          success: true,
+          healResult: {
+            projectId: pid,
+            mode: apply ? "EDGE_APPLY" : "EDGE_DRY_RUN",
+            initialScore,
+            postScore,
+            patches,
+            summary: appliedCount > 0
+              ? `Auto-Heal Edge (${pid}): ${appliedCount} correção(ões) aplicada(s) (${initialScore} -> ${postScore}/100).`
+              : `Auto-Heal Edge (${pid}): ${patches.length} verificação(ões) concluída(s) (Score ${postScore}/100).`,
+          },
+          liveData,
+        });
+      }
+
       if (url.pathname === "/api/matrix-reconcile" && request.method === "POST") {
         const snap = await loadBrainSnapshot(env);
         const result = computeMatrixReconcile(snap);

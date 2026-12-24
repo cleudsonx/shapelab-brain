@@ -642,7 +642,7 @@
             <p class="text-xs leading-relaxed" style="color: var(--muted-foreground);">
               Verifica o projeto selecionado, cura scripts de sincronização corrompidos, restaura travas SemVer anti-downgrade e reconstrói apontamentos do submódulo.
             </p>
-            <div class="pt-2">
+            <div class="pt-2 space-y-2">
               <label class="block text-[11px] font-semibold mb-1" style="color: var(--muted-foreground);">Alvo:</label>
               <select id="autoHealProjectSelect" class="w-full text-xs font-semibold p-2 rounded-lg border sl-focus"
                       style="background: var(--muted); border-color: var(--border); color: var(--foreground);">
@@ -650,6 +650,9 @@
                 <option value="ReformAI">ReformAI</option>
                 <option value="Smart-EV-Hub">Smart-EV-Hub</option>
               </select>
+              <div id="autoHealGuidanceBox" class="rounded-xl border p-2.5 text-[11px] space-y-1" style="background: var(--background); border-color: var(--border); color: var(--muted-foreground);">
+                Selecione um produto para ver o diagnóstico guiado antes de aplicar.
+              </div>
             </div>
           </div>
 
@@ -2086,6 +2089,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         document.getElementById("sectionAudit").style.display = (state.activeTab === "overview" || state.activeTab === "audit") ? "" : "none";
         document.getElementById("sectionVaccines").style.display = (state.activeTab === "overview" || state.activeTab === "vaccines") ? "" : "none";
         document.getElementById("sectionAutoHeal").style.display = state.activeTab === "autoheal" ? "" : "none";
+        if (state.activeTab === "autoheal" && typeof renderAutoHealGuidance === "function") renderAutoHealGuidance();
         document.getElementById("sectionTelemetry").style.display = state.activeTab === "telemetry" ? "" : "none";
         document.getElementById("sectionSearch").style.display = state.activeTab === "search" ? "" : "none";
         document.getElementById("sectionScaffold").style.display = state.activeTab === "scaffold" ? "" : "none";
@@ -2901,7 +2905,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         if (res.live && heal && typeof heal.initialScore === "number") {
           logToAutoHealConsole(heal.summary || `Auto-Heal: ${heal.initialScore}/100 -> ${heal.postScore}/100`);
           if (Array.isArray(heal.patches) && heal.patches.length > 0) {
-            heal.patches.forEach((p) => logToAutoHealConsole(` • [${p.applied ? "APPLIED" : "DRY-RUN"}] ${p.rule} (${p.file}): ${p.description}`));
+            heal.patches.forEach((p) => logToAutoHealConsole(` • [${p.applied ? "APPLIED" : "DIAG"}] ${p.rule} (${p.file}): ${p.description}`));
           } else {
             logToAutoHealConsole(" • Nenhum desvio encontrado — produto já está 100% blindado.");
           }
@@ -2909,10 +2913,12 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
             applyHydratedData(res.data.liveData);
             renderAll();
           }
+          renderAutoHealGuidance();
           setStatusLog(`Auto-Heal concluído para ${prod} [${res.via}]`);
         } else {
-          logToAutoHealConsole("Modo offline: inicie 'node scripts/cockpit_server.mjs' para gravar patches no disco.");
-          setStatusLog(`Auto-Heal em modo offline para ${prod}.`);
+          const errMsg = res.data?.message || res.data?.error || (res.status ? `HTTP ${res.status}` : "Backend indisponível");
+          logToAutoHealConsole(`Auto-Heal não concluído: ${errMsg}`);
+          setStatusLog(`Falha no Auto-Heal de ${prod}: ${errMsg}`, true);
         }
       });
 
@@ -2928,7 +2934,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         if (res.live && heal && typeof heal.initialScore === "number") {
           logToAutoHealConsole(heal.summary || `Vacina [${vaccine}] verificada.`);
           if (Array.isArray(heal.patches) && heal.patches.length > 0) {
-            heal.patches.forEach((p) => logToAutoHealConsole(` • [APPLIED] ${p.file}: ${p.description}`));
+            heal.patches.forEach((p) => logToAutoHealConsole(` • [${p.applied ? "APPLIED" : "DIAG"}] ${p.file}: ${p.description}`));
           } else {
             logToAutoHealConsole(` • Vacina [${vaccine}] já estava ativa e canônica em ${prod}.`);
           }
@@ -2936,10 +2942,12 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
             applyHydratedData(res.data.liveData);
             renderAll();
           }
-          setStatusLog(`Vacina [${vaccine}] aplicada em ${prod} [${res.via}]`);
+          renderAutoHealGuidance();
+          setStatusLog(`Vacina [${vaccine}] verificada em ${prod} [${res.via}]`);
         } else {
-          logToAutoHealConsole("Modo offline: inicie 'node scripts/cockpit_server.mjs' para injetar no disco.");
-          setStatusLog(`Vacina [${vaccine}] em modo offline.`);
+          const errMsg = res.data?.message || res.data?.error || (res.status ? `HTTP ${res.status}` : "Backend indisponível");
+          logToAutoHealConsole(`Injeção não concluída: ${errMsg}`);
+          setStatusLog(`Falha ao injetar [${vaccine}] em ${prod}: ${errMsg}`, true);
         }
       });
 
@@ -3661,17 +3669,63 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         }
       });
 
-      // 1-Clique: Brain Doctor
+      function renderAutoHealGuidance() {
+        const box = document.getElementById("autoHealGuidanceBox");
+        const sel = document.getElementById("autoHealProjectSelect");
+        if (!box || !sel) return;
+        const pid = sel.value;
+        const p = (state.products || []).find((x) => x.id === pid);
+        if (!p) {
+          box.textContent = "Selecione um produto para ver o diagnóstico guiado.";
+          return;
+        }
+        const vac = computeVaccineStats(pid);
+        const vacLabel = vac.applicable > 0 ? `${vac.pct}%` : "N/A";
+        const modeLabel = String(state.hostMode || "").toUpperCase().includes("EDGE") ? "Edge (GitHub-First)" : "Local (Disco)";
+        const tips = [];
+        if (p.hasSubmodule === false) {
+          tips.push("Este produto não usa submódulo .shapelab — o foco é evoluir vacinas via Matriz/Blueprint Diff.");
+        } else if (p.status !== "OK") {
+          tips.push(`Submódulo .shapelab pendente (v${p.shapelabVersion} → v${state.brainVersion}): clique em Executar para sincronizar.`);
+        } else {
+          tips.push("Submódulo .shapelab já alinhado (SemVer OK).");
+        }
+        if (vac.applicable > 0 && vac.pct < 70) {
+          tips.push(`Cobertura de vacinas em ${vac.pct}%: use 'Injetar Vacina' ou abra Matriz de Vacinas → Blueprint Diff.`);
+        }
+        if (p.sentinel?.status === "OFFLINE" || p.sentinel?.status === "DEGRADED") {
+          tips.push(`Alerta Sentinel: ${p.sentinel.status} (${p.sentinel.errorMessage || p.sentinel.httpStatus}).`);
+        }
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="font-bold" style="color: var(--foreground);">Diagnóstico Guiado • ${escapeHtml(p.id)}</span>
+            <span class="px-1.5 py-0.5 rounded border font-mono text-[10px]" style="background: var(--muted); border-color: var(--border);">${escapeHtml(modeLabel)}</span>
+          </div>
+          <div class="flex items-center gap-3 font-mono text-[10px]">
+            <span>Score: <strong>${p.auditScore ?? 100}/100</strong></span>
+            <span>Vacinas: <strong>${vacLabel}</strong></span>
+            <span>Sync: <strong>${p.hasSubmodule === false ? "N/A" : (p.status === "OK" ? "OK" : "PENDENTE")}</strong></span>
+          </div>
+          <ul class="space-y-0.5 pt-1 border-t" style="border-color: var(--border);">
+            ${tips.map((t) => `<li>• ${escapeHtml(t)}</li>`).join("")}
+          </ul>`;
+      }
+      document.getElementById("autoHealProjectSelect")?.addEventListener("change", renderAutoHealGuidance);
+
+      // 1-Clique: Brain Doctor (Edge ou Local automático + exibe resultado no console)
       document.getElementById("btnRunDoctor")?.addEventListener("click", async () => {
-        setStatusLog("Executando Brain Doctor (scripts/brain_doctor.ps1)...");
+        setStatusLog("Executando Brain Doctor...");
         try {
-          const r = await fetch("http://127.0.0.1:3333/api/doctor");
-          const data = await r.json();
+          const r = await fetch(`${LIVE_SERVER_URL}/api/doctor`, { headers: getAuthHeaders() });
+          const data = await r.json().catch(() => ({}));
+          state.activeTab = "autoheal";
+          renderNavigation();
+          renderAutoHealGuidance();
           const con = document.getElementById("autoHealConsole");
-          if (con) con.textContent = data.output || JSON.stringify(data, null, 2);
-          setStatusLog(data.success ? "Brain Doctor: 0 falhas!" : `Brain Doctor exit=${data.exitCode}`, !data.success);
+          if (con) con.textContent = data.output || data.message || JSON.stringify(data, null, 2);
+          setStatusLog(data.summary || (data.success ? "Brain Doctor: 0 falhas!" : `Brain Doctor exit=${data.exitCode ?? r.status}`), !data.success);
         } catch (err) {
-          setStatusLog(`Brain Doctor requer Live Server (${err.message})`, true);
+          setStatusLog(`Falha ao executar Brain Doctor (${err.message})`, true);
         }
       });
 
