@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.27] - 2026-12-24
+### Adicionado (`LL-044`)
+- **Curator Radar 1-Clique (`growth-core`):** feat(compliance): auto re-audit 360 Readiness on release-hook and Sunday cron.
+
 ## [2.20.26] - 2026-12-24
 ### Adicionado (`LL-043`)
 - **Curator Radar 1-Clique (`B2B-personal-ia`):** feat(growth): fix OG URLs, guard growth.js, capture UTMs, emit funnel events & 1-click trainer activation.
