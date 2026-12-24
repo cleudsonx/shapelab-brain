@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.22] - 2026-12-24
+### Atualizado (`PRODUCT_MATRIX.md`, `cockpit_app.html`)
+- **Matriz de Vacinas (`memory/PRODUCT_MATRIX.md`):** Adicionadas colunas de `growth-core` e `eco-neural` na tabela de adoção de skills (Seção 2), eliminando o viés de `0%` na média global.
+- **Cockpit (`scripts/cockpit_app.html`):** Adicionado `computeVaccineStats` — produtos sem vacinas aplicáveis exibem `N/A` e ficam excluídos do denominador de `avgVac`.
+
 ## [2.20.21] - 2026-12-23
 ### Atualizado (`PRODUCT_MATRIX.md`, `.gitignore`)
 - **Matriz de Produtos (`memory/PRODUCT_MATRIX.md`):** Reconciliadas as versões `.shapelab` dos 8 produtos locais verificados pelo `brain_doctor.ps1` (`B2B-personal-ia`, `ReformAI`, `Smart-EV-Hub`, `mecanic-saas`, `sindico-saas`, `petloop-saas`, `oraculo-virtual`, `growth-core`) para `v2.20.19`.

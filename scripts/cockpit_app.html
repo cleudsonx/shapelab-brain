@@ -1628,7 +1628,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         return { type: "partial", text: raw };
       }
 
-      function computeVaccineCoverage(prodId) {
+      function computeVaccineStats(prodId) {
         let applicable = 0;
         let weightedScore = 0;
         state.vaccines.forEach((v) => {
@@ -1638,7 +1638,14 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           if (parsed.type === "active") weightedScore += 1.0;
           else if (parsed.type === "partial") weightedScore += 0.5;
         });
-        return applicable ? Math.round((weightedScore / applicable) * 100) : 0;
+        return {
+          applicable,
+          pct: applicable ? Math.round((weightedScore / applicable) * 100) : null
+        };
+      }
+
+      function computeVaccineCoverage(prodId) {
+        return computeVaccineStats(prodId).pct ?? 0;
       }
 
       function setStatusLog(text) {
@@ -2057,8 +2064,9 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         const avgScore = total
           ? Math.round(prods.reduce((acc, p) => acc + (p.auditScore ?? 100), 0) / total)
           : 100;
-        const avgVac = total
-          ? Math.round(prods.reduce((acc, p) => acc + computeVaccineCoverage(p.id), 0) / total)
+        const vacStats = prods.map((p) => computeVaccineStats(p.id)).filter((s) => s.applicable > 0 && s.pct !== null);
+        const avgVac = vacStats.length
+          ? Math.round(vacStats.reduce((acc, s) => acc + s.pct, 0) / vacStats.length)
           : 0;
         const fleetEl = document.getElementById("kpiFleetCount");
         const fleetSubEl = document.getElementById("kpiFleetSub");
@@ -2148,7 +2156,8 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
               <tbody>
                 ${visibleProducts.map((p) => {
                   const score = p.auditScore ?? 100;
-                  const cov = computeVaccineCoverage(p.id);
+                  const vacStat = computeVaccineStats(p.id);
+                  const covLabel = vacStat.applicable > 0 ? `${vacStat.pct}%` : "N/A";
                   const isOk = p.status === "OK";
                   const initials = getProductInitials(p.displayName || p.id);
                   return `
@@ -2165,7 +2174,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
                       <td class="py-2.5 px-3"><span class="px-2 py-0.5 text-[10px] font-bold rounded-full border" style="background:${isOk ? "var(--sl-ok-bg)" : "var(--sl-warn-bg)"}; color:${isOk ? "var(--sl-ok-ink)" : "var(--sl-warn-ink)"}; border-color:${isOk ? "var(--sl-ok-border)" : "var(--sl-warn-border)"};">${isOk ? "SYNC OK" : "PENDENTE"}</span></td>
                       <td class="py-2.5 px-3 font-mono font-bold" style="color: var(--sl-ok-ink);">${p.hasSubmodule === false ? "N/A" : `v${escapeHtml(p.shapelabVersion || "unknown")}`}</td>
                       <td class="py-2.5 px-3 font-mono">${escapeHtml(p.submoduleHead || state.centralHead)}</td>
-                      <td class="py-2.5 px-3 font-mono font-bold" style="color: var(--sl-cyan-ink);">${cov}%</td>
+                      <td class="py-2.5 px-3 font-mono font-bold" style="color: var(--sl-cyan-ink);">${covLabel}</td>
                       <td class="py-2.5 px-3 font-mono font-extrabold">${score}/100</td>
                       <td class="py-2.5 px-3 text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-1">
@@ -2189,7 +2198,8 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
 
         grid.innerHTML = visibleProducts.map((p) => {
           const score = p.auditScore ?? 100;
-          const coverage = computeVaccineCoverage(p.id);
+          const vacStat = computeVaccineStats(p.id);
+          const coverageLabel = vacStat.applicable > 0 ? `${vacStat.pct}%` : "N/A";
           const radius = 24;
           const circ = 2 * Math.PI * radius;
           const dashOffset = circ - (score / 100) * circ;
@@ -2245,7 +2255,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
                 </div>
                 <div>
                   <span class="block text-[10px]" style="color: var(--muted-foreground);">Vacinas</span>
-                  <span class="font-mono font-bold" style="color: var(--sl-cyan-ink);">${coverage}%</span>
+                  <span class="font-mono font-bold" style="color: var(--sl-cyan-ink);">${coverageLabel}</span>
                 </div>
               </div>
 
