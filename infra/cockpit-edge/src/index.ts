@@ -18,6 +18,7 @@ import {
   markSentinelAlertsSent,
   getOpenSentinelAlertProductIds,
   clearSentinelAlertState,
+  getLatestSentinelStatusMap,
   getSentinelHistory,
   type SentinelCheckRecord,
 } from "./core/sentinel-store";
@@ -68,12 +69,116 @@ async function loadBrainSnapshot(env: Env, { forceRefresh = false } = {}) {
     return snapshotCache.data;
   }
 
-  const [versionRaw, targetsRaw, matrixRaw, headRes] = await Promise.all([
+  const [versionRaw, targetsRaw, matrixRaw, headRes, sentinelMap] = await Promise.all([
     ghGetFileText(owner, brainRepo, "VERSION", token),
     ghGetFileText(owner, brainRepo, "memory/fleet_targets.json", token),
     ghGetFileText(owner, brainRepo, "memory/PRODUCT_MATRIX.md", token),
     ghFetch(`/repos/${owner}/${brainRepo}/commits/main`, token),
+    getLatestSentinelStatusMap(env.AUTH_DB),
   ]);
+
+  const vaccines = matrixRaw ? parseProductMatrix(matrixRaw) : [];
+
+  const computeProductVaccinePct = (pid: string): number | null => {
+    let applicable = 0;
+    let weighted = 0;
+    for (const v of vaccines) {
+      const raw = String(v[pid] || "").trim();
+      if (!raw || raw.startsWith("—") || raw.startsWith("-")) continue;
+      applicable++;
+      const lower = raw.toLowerCase();
+      if (raw.includes("✅") || lower.includes("origem") || lower.includes("ativo")) weighted += 1;
+      else if (raw.includes("🟡") || lower.includes("parcial") || lower.includes("dual-gateway")) weighted += 0.5;
+    }
+    return applicable > 0 ? Math.round((weighted / applicable) * 100) : null;
+  };
+
+  const buildHealthScore = (opts: {
+    pid: string;
+    inSync: boolean;
+    hasSubmodule: boolean;
+    sentinel: { status: "HEALTHY" | "DEGRADED" | "OFFLINE"; httpStatus: number | null; rttMs: number; errorMessage: string | null; checkedAt: string } | null;
+    ciBudgetSafe: boolean;
+  }) => {
+    const syncScore = opts.inSync || !opts.hasSubmodule ? 25 : 0;
+    const syncFindings = opts.inSync
+      ? []
+      : opts.hasSubmodule
+        ? [`Submódulo .shapelab fora da versão governada v${centralVersion}.`]
+        : [];
+
+    let uptimeScore = 24;
+    let uptimeStatus: "OK" | "WARN" | "FAIL" = "OK";
+    const uptimeFindings: string[] = [];
+    if (!opts.sentinel) {
+      uptimeScore = 24;
+      uptimeFindings.push("Sem probe Sentinel registrado em D1 ainda (próximo ciclo em até 30 min).");
+    } else if (opts.sentinel.status === "HEALTHY") {
+      if (opts.sentinel.rttMs > 2500) {
+        uptimeScore = 22;
+        uptimeStatus = "WARN";
+        uptimeFindings.push(`Latência elevada: ${opts.sentinel.rttMs}ms (meta <= 2500ms).`);
+      } else {
+        uptimeScore = 30;
+      }
+    } else if (opts.sentinel.status === "DEGRADED") {
+      uptimeScore = 10;
+      uptimeStatus = "WARN";
+      uptimeFindings.push(`Endpoint degradado: ${opts.sentinel.errorMessage || `HTTP ${opts.sentinel.httpStatus}`}.`);
+    } else {
+      uptimeScore = 0;
+      uptimeStatus = "FAIL";
+      uptimeFindings.push(`Produto OFFLINE: ${opts.sentinel.errorMessage || "unreachable"}.`);
+    }
+
+    const vacPct = computeProductVaccinePct(opts.pid);
+    const vacScore = vacPct === null ? 25 : Math.round((vacPct / 100) * 25);
+    const vacFindings =
+      vacPct !== null && vacPct < 80
+        ? [`Cobertura de vacinas aplicáveis em ${vacPct}% — revisar Matriz de Vacinas.`]
+        : [];
+
+    const ciScore = opts.ciBudgetSafe ? 20 : 10;
+    const score = Math.min(100, syncScore + uptimeScore + vacScore + ciScore);
+
+    return {
+      score,
+      checks: [
+        {
+          id: "sync_semver",
+          name: "Sincronia .shapelab (SemVer)",
+          status: syncScore === 25 ? "OK" : "FAIL",
+          score: syncScore,
+          weight: 25,
+          findings: syncFindings,
+        },
+        {
+          id: "sentinel_uptime",
+          name: "Uptime & Latência Sentinel",
+          status: uptimeStatus === "FAIL" ? "FAIL" : "OK",
+          score: uptimeScore,
+          weight: 30,
+          findings: uptimeFindings,
+        },
+        {
+          id: "vaccine_coverage",
+          name: "Cobertura de Vacinas Aplicáveis",
+          status: vacPct === null || vacPct >= 60 ? "OK" : "FAIL",
+          score: vacScore,
+          weight: 25,
+          findings: vacFindings,
+        },
+        {
+          id: "ci_finops_safe",
+          name: "FinOps CI & Free Tier Guard",
+          status: opts.ciBudgetSafe ? "OK" : "FAIL",
+          score: ciScore,
+          weight: 20,
+          findings: [],
+        },
+      ],
+    };
+  };
 
   const centralVersion = (versionRaw || "2.20.20").trim();
   const centralHead = headRes.ok && headRes.data?.sha ? String(headRes.data.sha).slice(0, 7) : "unknown";
@@ -90,7 +195,10 @@ async function loadBrainSnapshot(env: Env, { forceRefresh = false } = {}) {
       const subRes = await ghFetch(`/repos/${owner}/${pid}/contents/.shapelab`, token);
       const isSubmodule = subRes.ok && Boolean(subRes.data?.sha) && (!subRes.data?.type || subRes.data.type === "submodule");
 
+      const sentinel = sentinelMap.get(pid) || sentinelMap.get(pid.toLowerCase()) || null;
+
       if (!isSubmodule) {
+        const health = buildHealthScore({ pid, inSync: true, hasSubmodule: false, sentinel, ciBudgetSafe: true });
         return {
           id: pid,
           displayName: t.name || pid,
@@ -104,8 +212,9 @@ async function loadBrainSnapshot(env: Env, { forceRefresh = false } = {}) {
           inSyncWithCentralHead: true,
           ciBudgetSafe: true,
           ciNote: "Sem Submódulo",
-          auditScore: 100,
-          checks: [],
+          sentinel,
+          auditScore: health.score,
+          checks: health.checks,
         };
       }
 
@@ -120,6 +229,7 @@ async function loadBrainSnapshot(env: Env, { forceRefresh = false } = {}) {
       const inSync =
         (subSha !== "unknown" && centralHead !== "unknown" && subSha === centralHead) ||
         (shapelabVersion !== "unknown" && shapelabVersion === centralVersion);
+      const health = buildHealthScore({ pid, inSync, hasSubmodule: true, sentinel, ciBudgetSafe: true });
 
       return {
         id: pid,
@@ -134,13 +244,13 @@ async function loadBrainSnapshot(env: Env, { forceRefresh = false } = {}) {
         inSyncWithCentralHead: inSync,
         ciBudgetSafe: true,
         ciNote: inSync && subSha !== centralHead ? "SemVer OK" : "GitHub-First",
-        auditScore: inSync ? 100 : 90,
-        checks: [],
+        sentinel,
+        auditScore: health.score,
+        checks: health.checks,
       };
     })
   );
 
-  const vaccines = matrixRaw ? parseProductMatrix(matrixRaw) : [];
   const totalSkills = vaccines.length > 0 ? vaccines.length : 13;
 
   const snapshot = {

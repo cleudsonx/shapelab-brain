@@ -421,8 +421,12 @@
         </button>
       </div>
 
-    <!-- SEÇÃO 1: KPI STRIP EXECUTIVO + GAUGES / CARDS DOS PRODUTOS -->
+    <!-- SEÇÃO 1: INBOX 1-CLIQUE + KPI STRIP EXECUTIVO + GAUGES / CARDS DOS PRODUTOS -->
     <section id="sectionProducts" aria-labelledby="headingProducts" class="space-y-4">
+      <div id="founderInboxCard" class="sl-card rounded-xl px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <!-- Injetado via renderFounderInbox() -->
+      </div>
+
       <div id="executiveKpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div id="kpiFleetCard" class="sl-card rounded-xl p-3.5 cursor-pointer transition hover:opacity-95" title="Clique para filtrar produtos pendentes ou ver todos">
           <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Frota Sincronizada</div>
@@ -430,9 +434,9 @@
           <div id="kpiFleetSub" class="text-[11px] mt-0.5" style="color: var(--sl-ok-ink);">Produtos no HEAD</div>
         </div>
         <div class="sl-card rounded-xl p-3.5">
-          <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Score Preflight Médio</div>
-          <div id="kpiAvgScore" class="text-xl font-black tabular-nums mt-1">100<span class="text-xs font-semibold" style="color: var(--muted-foreground);">/100</span></div>
-          <div class="text-[11px] mt-0.5" style="color: var(--sl-ok-ink);">Zero-Trust &amp; SemVer</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Health Score Médio</div>
+          <div id="kpiAvgScore" class="text-xl font-black tabular-nums mt-1">—<span class="text-xs font-semibold" style="color: var(--muted-foreground);">/100</span></div>
+          <div class="text-[11px] mt-0.5" style="color: var(--sl-ok-ink);">Sync • Uptime • Vacinas • CI</div>
         </div>
         <div class="sl-card rounded-xl p-3.5">
           <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">Cobertura Vacinas</div>
@@ -450,9 +454,17 @@
         <h2 id="headingProducts" class="text-xs font-bold uppercase tracking-wider" style="color: var(--muted-foreground);">
           Sincronia &amp; Saúde por Produto (.shapelab)
         </h2>
-        <div class="inline-flex items-center rounded-lg border p-0.5 text-[11px] font-semibold" style="background: var(--card); border-color: var(--border);" role="group" aria-label="Modo de visualização">
-          <button type="button" id="btnViewCards" data-view-mode="cards" class="sl-focus px-2.5 py-1 rounded-md transition cursor-pointer">⊞ Cards</button>
-          <button type="button" id="btnViewTable" data-view-mode="table" class="sl-focus px-2.5 py-1 rounded-md transition cursor-pointer">☰ Tabela</button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="productSortSelect" aria-label="Ordenar produtos" class="sl-focus text-[11px] font-semibold px-2 py-1 rounded-lg border cursor-pointer" style="background: var(--card); border-color: var(--border); color: var(--foreground);">
+            <option value="priority">Ordenar: Prioridade</option>
+            <option value="score_asc">Score (menor primeiro)</option>
+            <option value="vac_asc">Vacinas (menor primeiro)</option>
+            <option value="name">Nome (A–Z)</option>
+          </select>
+          <div class="inline-flex items-center rounded-lg border p-0.5 text-[11px] font-semibold" style="background: var(--card); border-color: var(--border);" role="group" aria-label="Modo de visualização">
+            <button type="button" id="btnViewCards" data-view-mode="cards" class="sl-focus px-2.5 py-1 rounded-md transition cursor-pointer">⊞ Cards</button>
+            <button type="button" id="btnViewTable" data-view-mode="table" class="sl-focus px-2.5 py-1 rounded-md transition cursor-pointer">☰ Tabela</button>
+          </div>
         </div>
       </div>
 
@@ -2096,18 +2108,129 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         if (vacEl) vacEl.textContent = `${avgVac}%`;
       }
 
+      function renderSentinelBadge(sentinel) {
+        if (!sentinel) return "";
+        if (sentinel.status === "HEALTHY") {
+          return `<span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded border" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border-color: var(--sl-ok-border);" title="Último probe Sentinel: HTTP ${sentinel.httpStatus ?? 200}">● ${sentinel.rttMs ?? 0}ms</span>`;
+        }
+        if (sentinel.status === "DEGRADED") {
+          return `<span class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded border" style="background: var(--sl-warn-bg); color: var(--sl-warn-ink); border-color: var(--sl-warn-border);" title="${escapeHtml(sentinel.errorMessage || "Degradado")}">▲ HTTP ${sentinel.httpStatus ?? "err"}</span>`;
+        }
+        return `<span class="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded border" style="background: var(--sl-fail-bg); color: var(--sl-fail-ink); border-color: var(--sl-fail-border);" title="${escapeHtml(sentinel.errorMessage || "Offline")}">■ OFFLINE</span>`;
+      }
+
+      function renderFounderInbox() {
+        const el = document.getElementById("founderInboxCard");
+        if (!el) return;
+        const prods = state.products || [];
+        const pendingSync = prods.filter((p) => p.hasSubmodule !== false && p.status !== "OK");
+        const incidents = prods.filter((p) => p.sentinel && (p.sentinel.status === "OFFLINE" || p.sentinel.status === "DEGRADED"));
+        const lowVac = prods.filter((p) => {
+          const st = computeVaccineStats(p.id);
+          return st.applicable > 0 && st.pct !== null && st.pct < 60;
+        });
+        const adminBadgeEl = document.getElementById("headerAdminBadge");
+        const adminPending = adminBadgeEl ? (Number(adminBadgeEl.textContent) || 0) : 0;
+
+        const actions = [];
+        if (incidents.length > 0) {
+          actions.push({
+            tone: "fail",
+            text: `${incidents.length} incidente(s) Sentinel aberto(s) (${incidents.map((p) => p.id).join(", ")})`,
+            cta: "Ver Telemetria",
+            id: "inboxActTelemetry"
+          });
+        }
+        if (pendingSync.length > 0) {
+          actions.push({
+            tone: "warn",
+            text: `${pendingSync.length} produto(s) aguardando sync SemVer`,
+            cta: "Sincronizar agora",
+            id: "inboxActSync"
+          });
+        }
+        if (adminPending > 0) {
+          actions.push({
+            tone: "info",
+            text: `${adminPending} solicitação(ões) na Fila Admin`,
+            cta: "Revisar",
+            id: "inboxActAdmin"
+          });
+        }
+        if (lowVac.length > 0) {
+          actions.push({
+            tone: "warn",
+            text: `${lowVac.length} produto(s) com vacinas < 60% (${lowVac.map((p) => p.id).slice(0, 2).join(", ")})`,
+            cta: "Ver Vacinas",
+            id: "inboxActVaccines"
+          });
+        }
+
+        if (actions.length === 0) {
+          el.style.borderColor = "var(--sl-ok-border)";
+          el.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--sl-emerald);"></span>
+              <span class="text-xs font-bold" style="color: var(--sl-ok-ink);">Piloto automático ativo</span>
+              <span class="text-[11px] truncate" style="color: var(--muted-foreground);">Nenhuma ação necessária agora — frota sincronizada e monitorada.</span>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded border" style="background: var(--sl-ok-bg); color: var(--sl-ok-ink); border-color: var(--sl-ok-border);">0 pendências</span>`;
+          return;
+        }
+
+        const top = actions[0];
+        const borderCol = top.tone === "fail" ? "var(--sl-fail-border)" : top.tone === "warn" ? "var(--sl-warn-border)" : "var(--sl-ok-border)";
+        el.style.borderColor = borderCol;
+        el.innerHTML = `
+          <div class="flex items-center gap-2.5 flex-wrap min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border shrink-0" style="background: var(--sl-warn-bg); color: var(--sl-warn-ink); border-color: var(--sl-warn-border);">
+              Precisa de você (${actions.length})
+            </span>
+            <span class="text-xs font-semibold truncate">${escapeHtml(top.text)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${actions.slice(0, 3).map((a) => `
+              <button type="button" id="${a.id}" class="sl-focus px-2.5 py-1 text-[11px] font-bold rounded-lg border transition cursor-pointer"
+                      style="background: ${a.tone === "fail" ? "var(--sl-fail-bg)" : a.tone === "warn" ? "var(--sl-warn-bg)" : "var(--muted)"}; color: ${a.tone === "fail" ? "var(--sl-fail-ink)" : a.tone === "warn" ? "var(--sl-warn-ink)" : "var(--foreground)"}; border-color: ${a.tone === "fail" ? "var(--sl-fail-border)" : a.tone === "warn" ? "var(--sl-warn-border)" : "var(--border)"};">
+                ${escapeHtml(a.cta)}
+              </button>`).join("")}
+          </div>`;
+
+        document.getElementById("inboxActSync")?.addEventListener("click", () => document.getElementById("btnSyncAllGlobal")?.click());
+        document.getElementById("inboxActTelemetry")?.addEventListener("click", () => { state.activeTab = "telemetry"; renderNavigation(); });
+        document.getElementById("inboxActAdmin")?.addEventListener("click", () => document.getElementById("btnHeaderAdminQueue")?.click());
+        document.getElementById("inboxActVaccines")?.addEventListener("click", () => { state.activeTab = "vaccines"; renderNavigation(); });
+      }
+
       function renderProductCards() {
         renderExecutiveKpis();
+        renderFounderInbox();
         if (typeof renderVaccinesTable === "function") renderVaccinesTable();
         const grid = document.getElementById("productCardsGrid");
         const statusFilter = state.fleetStatusFilter || "ALL";
-        const visibleProducts = state.selectedProduct === "ALL"
+        const visibleProducts = (state.selectedProduct === "ALL"
           ? state.products.filter((p) => {
               if (statusFilter === "OK") return p.status === "OK" && p.inSyncWithCentralHead !== false;
               if (statusFilter === "ATTN") return p.status !== "OK" || p.inSyncWithCentralHead === false;
               return true;
             })
-          : state.products.filter((p) => p.id === state.selectedProduct);
+          : state.products.filter((p) => p.id === state.selectedProduct)).slice();
+
+        const sortBy = state.productSortBy || "priority";
+        visibleProducts.sort((a, b) => {
+          if (sortBy === "score_asc") return (a.auditScore ?? 100) - (b.auditScore ?? 100);
+          if (sortBy === "vac_asc") {
+            const va = computeVaccineStats(a.id);
+            const vb = computeVaccineStats(b.id);
+            return (va.applicable ? va.pct : 999) - (vb.applicable ? vb.pct : 999);
+          }
+          if (sortBy === "name") return String(a.displayName || a.id).localeCompare(String(b.displayName || b.id));
+          // priority: OFFLINE/DEGRADED first, then PENDING_SYNC, then lowest score
+          const sev = (p) => (p.sentinel?.status === "OFFLINE" ? 0 : p.sentinel?.status === "DEGRADED" ? 1 : p.status !== "OK" ? 2 : 3);
+          const ds = sev(a) - sev(b);
+          if (ds !== 0) return ds;
+          return (a.auditScore ?? 100) - (b.auditScore ?? 100);
+        });
 
         if (visibleProducts.length === 0) {
           grid.className = "grid grid-cols-1 gap-3";
@@ -2271,6 +2394,7 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
                           title="Arquivos pendentes no Git local">
                       ${p.gitDirtyCount > 0 ? `${p.gitDirtyCount} local` : "Tree limpo"}
                     </span>` : ""}
+                  ${renderSentinelBadge(p.sentinel)}
                   ${p.ciNote ? `
                     <span class="px-1.5 py-0.5 text-[10px] font-mono rounded border"
                           style="background:${p.ciBudgetSafe !== false ? "var(--sl-ok-bg)" : "var(--sl-fail-bg)"}; color:${p.ciBudgetSafe !== false ? "var(--sl-ok-ink)" : "var(--sl-fail-ink)"}; border-color:${p.ciBudgetSafe !== false ? "var(--sl-ok-border)" : "var(--sl-fail-border)"};">
@@ -2292,8 +2416,9 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
                   </button>
                   <button type="button" data-sync-product="${escapeHtml(p.id)}"
                           class="sl-focus px-2.5 py-1 text-xs font-bold rounded-lg border transition hover:opacity-90 cursor-pointer"
-                          style="background: var(--muted); border-color: var(--border);">
-                    <span>↻</span> Sync
+                          style="background: ${isOk ? "transparent" : "var(--muted)"}; color: ${isOk ? "var(--muted-foreground)" : "var(--foreground)"}; border-color: var(--border);"
+                          title="${isOk ? "Alinhado (clique para forçar re-sync)" : "Sincronizar submódulo .shapelab"}">
+                    ${isOk ? "✓ Alinhado" : "<span>↻</span> Sync"}
                   </button>
                 </div>
               </div>
@@ -3718,12 +3843,16 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         });
       });
 
-      // Toggle Cards / Tabela
+      // Toggle Cards / Tabela & Ordenação
       document.querySelectorAll("[data-view-mode]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.productViewMode = btn.getAttribute("data-view-mode") || "cards";
           renderProductCards();
         });
+      });
+      document.getElementById("productSortSelect")?.addEventListener("change", (e) => {
+        state.productSortBy = e.target.value || "priority";
+        renderProductCards();
       });
 
       // Shortcuts Modal (?)

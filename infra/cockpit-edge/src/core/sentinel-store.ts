@@ -117,6 +117,39 @@ export async function clearSentinelAlertState(db: any, healthyProductIds: string
   }
 }
 
+export async function getLatestSentinelStatusMap(
+  db: any
+): Promise<Map<string, { status: "HEALTHY" | "DEGRADED" | "OFFLINE"; httpStatus: number | null; rttMs: number; errorMessage: string | null; checkedAt: string }>> {
+  const map = new Map<string, { status: "HEALTHY" | "DEGRADED" | "OFFLINE"; httpStatus: number | null; rttMs: number; errorMessage: string | null; checkedAt: string }>();
+  if (!db) return map;
+  try {
+    const res = await db
+      .prepare(
+        `SELECT s.product_id, s.status, s.http_status, s.rtt_ms, s.error_message, s.checked_at
+         FROM sentinel_checks s
+         INNER JOIN (
+           SELECT product_id, MAX(checked_at) AS max_at
+           FROM sentinel_checks
+           GROUP BY product_id
+         ) latest
+         ON s.product_id = latest.product_id AND s.checked_at = latest.max_at`
+      )
+      .all();
+    for (const row of Array.isArray(res?.results) ? res.results : []) {
+      map.set(String(row.product_id), {
+        status: row.status === "OFFLINE" ? "OFFLINE" : row.status === "DEGRADED" ? "DEGRADED" : "HEALTHY",
+        httpStatus: typeof row.http_status === "number" ? row.http_status : null,
+        rttMs: Number(row.rtt_ms || 0),
+        errorMessage: row.error_message ? String(row.error_message) : null,
+        checkedAt: String(row.checked_at || ""),
+      });
+    }
+  } catch {
+    // Graceful degradation if migration 0003 not yet applied
+  }
+  return map;
+}
+
 export async function getSentinelHistory(db: any, productId?: string | null, limit: number = 50) {
   if (!db) return { available: false, checks: [] };
   const safeLimit = Math.min(200, Math.max(1, Number(limit) || 50));
