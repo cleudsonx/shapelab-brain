@@ -69,13 +69,17 @@ export async function ghUpdateSubmodulePointer(
     return { ok: resp.ok, status: resp.status, data };
   };
 
-  const repoRes = await doFetch(`/repos/${owner}/${repo}`);
-  if (!repoRes.ok || !repoRes.data?.default_branch) {
-    return { ok: false, status: repoRes.status, error: repoRes.data?.message || "Failed to read default_branch" };
+  // Fast path: try heads/main first (saves 1 subrequest per repo on Cloudflare Free 50-subrequest cap)
+  let branch = "main";
+  let refRes = await doFetch(`/repos/${owner}/${repo}/git/ref/heads/${branch}`);
+  if (refRes.status === 404) {
+    const repoRes = await doFetch(`/repos/${owner}/${repo}`);
+    if (!repoRes.ok || !repoRes.data?.default_branch) {
+      return { ok: false, status: repoRes.status, error: repoRes.data?.message || "Failed to read default_branch" };
+    }
+    branch = String(repoRes.data.default_branch);
+    refRes = await doFetch(`/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
   }
-  const branch = String(repoRes.data.default_branch);
-
-  const refRes = await doFetch(`/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
   if (!refRes.ok || !refRes.data?.object?.sha) {
     return { ok: false, status: refRes.status, error: refRes.data?.message || `Failed to read ref heads/${branch}` };
   }

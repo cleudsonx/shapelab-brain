@@ -392,12 +392,16 @@ export default {
 
         snapshotCache = null;
         const hasError = results.some((r) => r.status === "ERROR");
-        const liveData = await loadBrainSnapshot(env, { forceRefresh: true });
+        // For single-product sync we have plenty of subrequest budget to return fresh liveData.
+        // For batch ("ALL") sync, skip inline reload to stay safely under Cloudflare's 50-subrequest limit.
+        const liveData = targetProd !== "ALL"
+          ? await loadBrainSnapshot(env, { forceRefresh: true }).catch(() => null)
+          : null;
         return Response.json(
           {
             success: !hasError,
             results,
-            liveData,
+            ...(liveData ? { liveData } : { refreshNeeded: true }),
           },
           { status: hasError && results.length === 1 ? 502 : 200 }
         );

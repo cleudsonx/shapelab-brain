@@ -3250,11 +3250,52 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
         }
       });
 
-      // 1-Clique: Sync Global
+      // 1-Clique: Sync Global (1 produto por chamada no Edge para respeitar limite de 50 subrequests/invocação)
       document.getElementById("btnSyncAllGlobal").addEventListener("click", async () => {
         const icon = document.getElementById("iconSync");
         icon.classList.add("sl-spin");
         setStatusLog("Disparando sync global de 1 clique...");
+
+        const isEdge = state.isLiveServerOnline && String(state.hostMode || "").toUpperCase().includes("EDGE");
+        if (isEdge) {
+          const candidates = state.products.filter((p) => p.hasSubmodule !== false && p.status !== "OK");
+          if (candidates.length === 0) {
+            icon.classList.remove("sl-spin");
+            setStatusLog("Sync global: toda a frota com submódulo já está alinhada (SemVer OK).");
+            return;
+          }
+          let synced = 0;
+          let already = 0;
+          let skipped = 0;
+          const errors = [];
+          for (let i = 0; i < candidates.length; i++) {
+            const p = candidates[i];
+            setStatusLog(`Sync global (${i + 1}/${candidates.length}): sincronizando ${p.id}...`);
+            const stepRes = await callLiveOrMcp("sync", { product: p.id });
+            if (stepRes.live && stepRes.data?.success) {
+              const rItem = Array.isArray(stepRes.data.results) ? stepRes.data.results[0] : null;
+              if (rItem?.status === "SYNCED") synced++;
+              else if (rItem?.status === "ALREADY_SYNCED") already++;
+              else if (rItem?.status === "SKIPPED") skipped++;
+              if (stepRes.data.liveData) {
+                applyHydratedData(stepRes.data.liveData);
+                renderProductCards();
+              }
+            } else {
+              const msg = stepRes.data?.results?.[0]?.error || stepRes.data?.message || stepRes.data?.error || (stepRes.status ? `HTTP ${stepRes.status}` : "erro");
+              errors.push(`${p.id} (${msg})`);
+            }
+          }
+          try {
+            const fresh = await fetch(`${LIVE_SERVER_URL}/api/data?refresh=1`, { headers: getAuthHeaders() });
+            if (fresh.ok) applyHydratedData(await fresh.json());
+          } catch {}
+          icon.classList.remove("sl-spin");
+          renderProductCards();
+          const summary = `Sync global concluído: ${synced} atualizado(s), ${already} já OK, ${skipped} N/A${errors.length ? `, ${errors.length} erro(s): ${errors.join("; ")}` : ""} [LIVE_SERVER]`;
+          setStatusLog(summary, errors.length > 0);
+          return;
+        }
 
         const res = await callLiveOrMcp("sync", { product: "ALL" });
         icon.classList.remove("sl-spin");
@@ -3268,6 +3309,10 @@ Escolha um produto e clique em "Auditar & Planejar Edge".
           const errs = results.filter((r) => r.status === "ERROR").length;
           setStatusLog(`Sync global concluído: ${synced} atualizado(s), ${already} já OK, ${skipped} N/A${errs ? `, ${errs} erro(s)` : ""} [${res.via}]`, errs > 0);
         } else if (res.live && res.data?.success) {
+          try {
+            const fresh = await fetch(`${LIVE_SERVER_URL}/api/data?refresh=1`, { headers: getAuthHeaders() });
+            if (fresh.ok) applyHydratedData(await fresh.json());
+          } catch {}
           renderProductCards();
           setStatusLog(`Sync global concluído [${res.via}]`);
         } else {
