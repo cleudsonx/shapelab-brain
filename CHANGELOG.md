@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.28] - 2026-12-24
+### Adicionado (`LL-045`)
+- **Curator Radar 1-Clique (`B2B-personal-ia`):** feat(b2b-funnel): align /b2b, /science, /coaches and /professor/cadastro 100% with approved dual-theme proposal.
+
 ## [2.20.27] - 2026-12-24
 ### Adicionado (`LL-044`)
 - **Curator Radar 1-Clique (`growth-core`):** feat(compliance): auto re-audit 360 Readiness on release-hook and Sunday cron.
