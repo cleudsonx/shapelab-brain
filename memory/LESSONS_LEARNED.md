@@ -68,3 +68,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Domínio sugerido:** `skills/security/`
 - **Arquivos:** `backend/app/api/v1/endpoints/auth.py`, `backend/app/api/v1/endpoints/invites.py`, `backend/app/api/v1/endpoints/public.py`, `backend/app/api/v1/endpoints/subscriptions.py`, `mobile/lib/features/trainer/presentation/screens/trainer_profile_setup_screen.dart`, `mobile/lib/features/trainer/trainer_students_screen.dart`
 - **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
+
+## LL-044 — feat(compliance): auto re-audit 360 Readiness on release-hook and Sunday cron (2026-12-24)
+- **Origem:** `growth-core` `5a4aba4` (Radar Score `8/10`)
+- **Domínio sugerido:** `skills/`
+- **Arquivos:** `src/agents/weekly-diagnostic.ts`, `src/routes/brain-bridge.ts`
+- **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
