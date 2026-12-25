@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.30] - 2026-12-25
+### Adicionado (`skills/ui/edge_tts_kv_fallback.md`)
+- **Padrão Edge Neural TTS + Cache KV + Fallback Local (Score `9/10`):** promovido a partir do `ReformAI` (`5188881`) para uso em assistentes flutuantes (`ReformAI`, `3reinos`, `Mr. Coach`). Documenta proxy Edge para `gemini-3.8-flash-lite-tts` (`POST /v1beta/interactions`), sanitização e teto de `650` caracteres, allowlist de vozes, cache KV por SHA-256 (TTL 30 dias), rate-limit por IP apenas em *cache-miss*, cache em memória (`blobUrl`) no cliente e fallback automático gratuito (`R$ 0,00`) para `speechSynthesis`.
+
 ## [2.20.29] - 2026-12-25
 ### Adicionado (\skills/ui/floating_companion_mascot.md\, \	emplates/ui/floating_companion_mascot.js\)
 - **Padrão Cross-Product Floating Companion Mascot (Score \9/10\):** promovido após validação em **2 produtos** (reinos.shapelab.ia.br\ e \ReformAI\ 921b0b\). Inclui arquitetura SVG de 6 estados (\idle\, \listening\, \	hinking\, \speaking\, \ound\, efusal\), *gaze tracking* passivo, balão contextual dispensável por rota, **Modo Sussurro** persistido em \localStorage\, arraste com limite \minTop\ + duplo clique para reset e **seletor inteligente de voz neural \pt-BR\** (\speechSynthesis\ custo \R$ 0,00\ + sanitização de Markdown para fala).
