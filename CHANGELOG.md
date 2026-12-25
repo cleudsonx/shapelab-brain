@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.29] - 2026-12-25
+### Adicionado (\skills/ui/floating_companion_mascot.md\, \	emplates/ui/floating_companion_mascot.js\)
+- **Padrão Cross-Product Floating Companion Mascot (Score \9/10\):** promovido após validação em **2 produtos** (reinos.shapelab.ia.br\ e \ReformAI\ 921b0b\). Inclui arquitetura SVG de 6 estados (\idle\, \listening\, \	hinking\, \speaking\, \ound\, efusal\), *gaze tracking* passivo, balão contextual dispensável por rota, **Modo Sussurro** persistido em \localStorage\, arraste com limite \minTop\ + duplo clique para reset e **seletor inteligente de voz neural \pt-BR\** (\speechSynthesis\ custo \R$ 0,00\ + sanitização de Markdown para fala).
+
 ## [2.20.28] - 2026-12-24
 ### Adicionado (`LL-045`)
 - **Curator Radar 1-Clique (`B2B-personal-ia`):** feat(b2b-funnel): align /b2b, /science, /coaches and /professor/cadastro 100% with approved dual-theme proposal.
