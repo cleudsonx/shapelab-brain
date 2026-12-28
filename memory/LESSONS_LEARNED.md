@@ -103,3 +103,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Domínio sugerido:** `skills/`
 - **Arquivos:** `backend/app/api/v1/endpoints/coach_social.py`, `backend/app/api/v1/router.py`, `backend/app/schemas/coach_social.py`, `backend/tests/test_coach_social.py`, `mobile/lib/features/landing/public_trainer_directory_screen.dart`, `mobile/lib/main.dart`
 - **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
+
+## LL-053 — fix(web-public): suportar metodo HEAD em /sl-health/live e /sl-health/ready (2026-12-28)
+- **Origem:** `eco-neural` `5a0c861` (Radar Score `8/10`)
+- **Domínio sugerido:** `skills/`
+- **Arquivos:** ver commit de origem
+- **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
