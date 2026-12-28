@@ -85,3 +85,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 | `LL-047` | 2026-12 | `eco-neural` (Sprint 9) | Segurança / D1 | Rate limiters baseados em `SELECT` seguido de `INSERT`/`UPDATE` em SQLite/D1 sofrem *race condition* sob rajadas concorrentes (permitindo mais requisições que o teto). | Executar contagem em comando SQL atômico único `INSERT ... ON CONFLICT (...) DO UPDATE SET count = ... RETURNING count` para garantir enforcement estrito sob concorrência. *(Score `10/10`)* |
 | `LL-048` | 2026-12 | `eco-neural` (Sprint 9/10) | UI / CSS | `scroll-padding-top` no `html` soma com `scroll-margin-top` nas seções (dobrando o offset de âncora), e `overflow: hidden` em texto com `background-clip: text` corta descendentes (`g`, `p`, `q`, `j`, `y`). | Definir apenas `scroll-padding-top` igual à altura da navbar fixa no `html` (sem `scroll-margin-top` duplicado), e remover `overflow: hidden` de gradient text usando `line-height >= 1.22` e `padding-bottom >= 0.08em`. *(Score `8/10`)* |
 | `LL-049` | 2026-12 | `eco-neural` / `shapelab-brain` (`37f6f4a`, `5a0c861`) | Edge Infra / Telemetria | Cloudflare Workers fazendo `fetch()` para uma Zone Route na mesma conta sofrem erro anti-loop `1042` (`HTTP 503`), gerando falso offline em monitores/cockpits. | Apontar probes de telemetria para Custom Domains (`custom_domain: true`) ou usar Service Bindings, e suportar `GET` + `HEAD` em endpoints de healthcheck. *(Score `9/10`)* |
+
+## LL-050 — fix(ledger): add missing asyncio import for BCB 4893 WORM persistence (2026-12-28)
+- **Origem:** `B2B-personal-ia` `0789a5e` (Radar Score `9/10`)
+- **Domínio sugerido:** `skills/security/`
+- **Arquivos:** `backend/app/core/financial_security.py`
+- **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
