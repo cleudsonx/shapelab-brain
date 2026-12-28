@@ -91,3 +91,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Domínio sugerido:** `skills/security/`
 - **Arquivos:** `backend/app/core/financial_security.py`
 - **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
+
+## LL-051 — fix(payments): disable Asaas notification fee, harden auth fallback & add trainer Web Push (2026-12-28)
+- **Origem:** `B2B-personal-ia` `0ccfdd6` (Radar Score `8/10`)
+- **Domínio sugerido:** `skills/backend/`
+- **Arquivos:** `backend/app/services/consultancy_plan_service.py`, `backend/app/services/payment_service.py`, `backend/app/services/supabase_service.py`
+- **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
