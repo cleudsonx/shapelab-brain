@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.35] - 2026-12-28
+### Adicionado (`LL-053`)
+- **Curator Radar 1-Clique (`eco-neural`):** fix(web-public): suportar metodo HEAD em /sl-health/live e /sl-health/ready.
+
 ## [2.20.34] - 2026-12-28
 ### Adicionado (`LL-052`)
 - **Curator Radar 1-Clique (`B2B-personal-ia`):** feat(coaches): implement Social Hub & Editorial Gallery (Supabase RLS, FastAPI, Flutter).
