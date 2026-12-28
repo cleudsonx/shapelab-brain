@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.33] - 2026-12-28
+### Adicionado (`LL-051`)
+- **Curator Radar 1-Clique (`B2B-personal-ia`):** fix(payments): disable Asaas notification fee, harden auth fallback & add trainer Web Push.
+
 ## [2.20.32] - 2026-12-28
 ### Adicionado (`LL-050`)
 - **Curator Radar 1-Clique (`B2B-personal-ia`):** fix(ledger): add missing asyncio import for BCB 4893 WORM persistence.
