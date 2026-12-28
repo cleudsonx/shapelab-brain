@@ -97,3 +97,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Domínio sugerido:** `skills/backend/`
 - **Arquivos:** `backend/app/services/consultancy_plan_service.py`, `backend/app/services/payment_service.py`, `backend/app/services/supabase_service.py`
 - **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
+
+## LL-052 — feat(compliance): auto re-audit 360 Readiness on release-hook and Sunday cron (2026-12-28)
+- **Origem:** `growth-core` `5a4aba4` (Radar Score `8/10`)
+- **Domínio sugerido:** `skills/`
+- **Arquivos:** `src/agents/weekly-diagnostic.ts`, `src/routes/brain-bridge.ts`
+- **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
