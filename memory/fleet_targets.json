@@ -5,9 +5,9 @@
     {
       "productId": "B2B-personal-ia",
       "name": "Mr. Coach (PWA & Web)",
-      "url": "https://shapelab.ia.br/version.json",
-      "healthEndpoint": "https://shapelab.ia.br",
-      "provider": "Firebase Hosting + Render",
+      "url": "https://mrcoach.shapelab.ia.br/version.json",
+      "healthEndpoint": "https://api.shapelab.ia.br/health",
+      "provider": "Firebase Hosting + Google Cloud Run",
       "stage": "production"
     },
     {
@@ -21,11 +21,11 @@
     {
       "productId": "Smart-EV-Hub",
       "name": "Smart EV Hub (IoT Gateway)",
-      "url": "https://smart-ev-hub.shapelab.ia.br",
+      "url": "https://ev.shapelab.ia.br",
       "fallbackUrl": "https://raw.githubusercontent.com/cleudsonx/Smart-EV-Hub/main/mobile/pubspec.yaml",
-      "healthEndpoint": "https://smart-ev-hub.shapelab.ia.br",
+      "healthEndpoint": "https://ev.shapelab.ia.br",
       "provider": "Google Cloud Run",
-      "stage": "provisioning"
+      "stage": "production"
     },
     {
       "productId": "mecanic-saas",
@@ -75,7 +75,7 @@
     {
       "productId": "eco-neural",
       "name": "Ecossistema Neural (Hub + Auth AAL2 + Ingest + Cockpit API)",
-      "url": "https://shapelab.ia.br/sl-health/ready",
+      "url": "https://ingest.shapelab.ia.br/api/health/ready",
       "fallbackUrl": "https://auth.shapelab.ia.br/api/health/ready",
       "healthEndpoint": "https://ingest.shapelab.ia.br/api/health/ready",
       "provider": "Cloudflare Workers + Shared D1 + R2 + Queues",
