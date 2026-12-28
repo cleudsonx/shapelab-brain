@@ -97,3 +97,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Domínio sugerido:** `skills/backend/`
 - **Arquivos:** `backend/app/services/consultancy_plan_service.py`, `backend/app/services/payment_service.py`, `backend/app/services/supabase_service.py`
 - **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
+
+## LL-052 — feat(coaches): implement Social Hub & Editorial Gallery (Supabase RLS, FastAPI, Flutter) (2026-12-28)
+- **Origem:** `B2B-personal-ia` `0107175` (Radar Score `8/10`)
+- **Domínio sugerido:** `skills/`
+- **Arquivos:** `backend/app/api/v1/endpoints/coach_social.py`, `backend/app/api/v1/router.py`, `backend/app/schemas/coach_social.py`, `backend/tests/test_coach_social.py`, `mobile/lib/features/landing/public_trainer_directory_screen.dart`, `mobile/lib/main.dart`
+- **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.

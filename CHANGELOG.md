@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.34] - 2026-12-28
+### Adicionado (`LL-052`)
+- **Curator Radar 1-Clique (`B2B-personal-ia`):** feat(coaches): implement Social Hub & Editorial Gallery (Supabase RLS, FastAPI, Flutter).
+
 ## [2.20.33] - 2026-12-28
 ### Adicionado (`LL-051`)
 - **Curator Radar 1-Clique (`B2B-personal-ia`):** fix(payments): disable Asaas notification fee, harden auth fallback & add trainer Web Push.
