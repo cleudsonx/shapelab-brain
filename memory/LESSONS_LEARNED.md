@@ -97,3 +97,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Domínio sugerido:** `skills/backend/`
 - **Arquivos:** `backend/app/services/consultancy_plan_service.py`, `backend/app/services/payment_service.py`, `backend/app/services/supabase_service.py`
 - **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
+
+## LL-052 — feat(demo): molduras realistas BigTech (App Nativo, Web 375px, Tablet rotacionavel e Desktop SSL) (2026-12-28)
+- **Origem:** `ReformAI` `6019a12` (Radar Score `8/10`)
+- **Domínio sugerido:** `skills/`
+- **Arquivos:** `prototipo_interativo_reformai.html`
+- **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
