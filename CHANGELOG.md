@@ -2,6 +2,14 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.31] - 2026-12-28
+### Adicionado (`LL-046`..`LL-049`)
+- **Lições validadas no `eco-neural` (Sprints 9/10):**
+  - `LL-046` (**9/10**): *Dual-Mounted Same-Origin Admin Console* (`Zero-CORS`, `minAal: 2`).
+  - `LL-047` (**10/10**): *Atomic Sliding Rate Limiter* em SQLite/D1 via `INSERT ... ON CONFLICT ... RETURNING`.
+  - `LL-048` (**8/10**): *CSS Guardrails* para anchor scroll (sem duplicar `scroll-margin-top`) e gradient text descenders (`line-height >= 1.22`, sem `overflow: hidden`).
+  - `LL-049` (**9/10**): Evitar `Error 1042 / HTTP 503` em probes Worker-to-Worker na Cloudflare usando Custom Domains (`custom_domain: true`) ou Service Bindings e suportando `GET` + `HEAD` nos healthchecks.
+
 ## [2.20.30] - 2026-12-25
 ### Adicionado (`skills/ui/edge_tts_kv_fallback.md`)
 - **Padrão Edge Neural TTS + Cache KV + Fallback Local (Score `9/10`):** promovido a partir do `ReformAI` (`5188881`) para uso em assistentes flutuantes (`ReformAI`, `3reinos`, `Mr. Coach`). Documenta proxy Edge para `gemini-3.8-flash-lite-tts` (`POST /v1beta/interactions`), sanitização e teto de `650` caracteres, allowlist de vozes, cache KV por SHA-256 (TTL 30 dias), rate-limit por IP apenas em *cache-miss*, cache em memória (`blobUrl`) no cliente e fallback automático gratuito (`R$ 0,00`) para `speechSynthesis`.
