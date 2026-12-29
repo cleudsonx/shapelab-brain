@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.36] - 2026-12-28
+### Adicionado (`LL-054`)
+- **Lição Aprendida `LL-054` (`growth-core` `d5d331c`, Score `9/10`):** Sanitizar secrets contra `\r\n` anexado por pipes PowerShell no `npx wrangler secret put`, aplicando `cleanEnv()` nos adaptadores externos e upload via `child_process.spawnSync` (UTF-8 sem newline).
+
 ## [2.20.35] - 2026-12-28
 ### Adicionado (`LL-053`)
 - **Curator Radar 1-Clique (`eco-neural`):** fix(web-public): suportar metodo HEAD em /sl-health/live e /sl-health/ready.

@@ -109,3 +109,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Domínio sugerido:** `skills/`
 - **Arquivos:** ver commit de origem
 - **Padrão promovido:** Registrado via **Curator Radar 1-Clique** no Cockpit Edge. Revisar e detalhar gotchas se aplicável antes do merge.
+
+## LL-054 — Sanitizar secrets contra CRLF de pipes PowerShell no Wrangler (2026-12-28)
+- **Origem:** `growth-core` `d5d331c` (Score `9/10`)
+- **Categoria:** Cloudflare Workers / Secrets Hygiene (Windows)
+- **Causa Raiz:** Piping de valores via PowerShell para `npx wrangler secret put` anexa `\r\n` ao final do segredo, causando falhas silenciosas HTTP 422/401 em provedores externos (ex.: Resend `Invalid 'from' field` ou autenticação Evolution API).
+- **Solução / Padrão:** Envolver toda leitura de `env` em adaptadores externos com `cleanEnv()` (`.trim()` + remoção de aspas) e enviar segredos via `child_process.spawnSync` do Node passando `input` UTF-8 sem quebra de linha em vez de pipes PowerShell.
