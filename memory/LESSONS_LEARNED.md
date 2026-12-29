@@ -115,3 +115,9 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Categoria:** Cloudflare Workers / Secrets Hygiene (Windows)
 - **Causa Raiz:** Piping de valores via PowerShell para `npx wrangler secret put` anexa `\r\n` ao final do segredo, causando falhas silenciosas HTTP 422/401 em provedores externos (ex.: Resend `Invalid 'from' field` ou autenticação Evolution API).
 - **Solução / Padrão:** Envolver toda leitura de `env` em adaptadores externos com `cleanEnv()` (`.trim()` + remoção de aspas) e enviar segredos via `child_process.spawnSync` do Node passando `input` UTF-8 sem quebra de linha em vez de pipes PowerShell.
+
+## LL-055 — Arquitetura Dual-Brain (S1 Bayesiano <15ms + S2 Máquina Durável + Auditor Independente) (2026-12-29)
+- **Origem:** `growth-core` `f84fba5` (Score `9/10`)
+- **Categoria:** Autonomous Agents / Edge AI & Zero-Cost Architecture
+- **Causa Raiz:** Chamar um LLM de forma síncrona a cada interação do usuário gera latência >1.5s e esgota cotas gratuitas, enquanto permitir que o agente codificador aprove o próprio diff expõe produção a regressões, vazamento de segredos ou SQL destrutivo.
+- **Solução / Padrão:** Separar sistemas autônomos em Dual-Brain: **S1** (zero tokens, TypeScript puro na Edge com Contextual Thompson Sampling `Beta(α,β)` otimizando Valor Esperado + Circuit Breaker + Kill-Switch em `<15ms`) e **S2** (máquina de estados durável no D1 com `SELF_CORRECT` `max_retries=3`, `Guardian_Auditor_Agent` em sessão isolada impondo `prohibit_self_approval=true`, ponte HMAC M2M mantendo tokens de escrita do GitHub fora de Workers públicos e `POST_DEPLOY_WATCH` 5 min com Auto-Rollback).

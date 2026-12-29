@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.37] - 2026-12-29
+### Adicionado (`LL-055`)
+- **Lição Aprendida `LL-055` (`growth-core` `f84fba5`, Score `9/10`):** Arquitetura Dual-Brain (S1 Bayesiano `<15ms` zero tokens + S2 Máquina Durável de 9 Estados + `Guardian_Auditor_Agent` isolado com `prohibit_self_approval=true` + Ponte HMAC M2M + `POST_DEPLOY_WATCH` 5 min com Auto-Rollback).
+
 ## [2.20.36] - 2026-12-28
 ### Adicionado (`LL-054`)
 - **Lição Aprendida `LL-054` (`growth-core` `d5d331c`, Score `9/10`):** Sanitizar secrets contra `\r\n` anexado por pipes PowerShell no `npx wrangler secret put`, aplicando `cleanEnv()` nos adaptadores externos e upload via `child_process.spawnSync` (UTF-8 sem newline).
