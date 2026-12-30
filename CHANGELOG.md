@@ -2,6 +2,12 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.39] - 2026-12-30
+### Adicionado (`LL-059`, `LL-060`) & Atualizado (`versioning_and_ota_update.md`, `PRODUCT_MATRIX.md`)
+- **`LL-059` (`B2B-personal-ia` `48eb710`, Score `10/10`):** Shell LCP estático inline sem assets externos (`prefers-color-scheme`, copy por rota, fade-out em `flutter-first-frame` + failsafe 18s), lazy routes com `deferred as` + `_DeferredRoutePage`, build `--wasm` (`dart:js_interop`) e `Cache-Control: no-cache, must-revalidate` para `/main.dart.wasm`, `/main.dart.mjs` e `/*.part.*`.
+- **`LL-060` (`B2B-personal-ia` `9a0e8fb`, Score `7/10`):** Padrão agnóstico de Vitrine Pública B2B2C v3 (Hero editorial sem corte, Owner 1-Click Bar, layout 2 colunas `>=960px` com rail sticky + barra mobile, abas inline anti-bounce, métricas reais-only, `asyncio.gather`, `/og-preview` SSR com CSP + `html.escape` + PII masking, `Expanded` em cards `~340px` e guarda `newline="\n"` no Windows).
+- **Skill (`skills/devops/versioning_and_ota_update.md`):** Adicionada diretriz OTA para artefatos WASM e chunks `/*.part.*` + opção de Static LCP Shell semântico.
+
 ## [2.20.38] - 2026-12-29
 ### Adicionado (`LL-056`, `LL-057`, `LL-058`)
 - **Lições Aprendidas (`ReformAI` `4f0bfb6`):**
