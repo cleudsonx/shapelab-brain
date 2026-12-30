@@ -121,3 +121,21 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Categoria:** Autonomous Agents / Edge AI & Zero-Cost Architecture
 - **Causa Raiz:** Chamar um LLM de forma síncrona a cada interação do usuário gera latência >1.5s e esgota cotas gratuitas, enquanto permitir que o agente codificador aprove o próprio diff expõe produção a regressões, vazamento de segredos ou SQL destrutivo.
 - **Solução / Padrão:** Separar sistemas autônomos em Dual-Brain: **S1** (zero tokens, TypeScript puro na Edge com Contextual Thompson Sampling `Beta(α,β)` otimizando Valor Esperado + Circuit Breaker + Kill-Switch em `<15ms`) e **S2** (máquina de estados durável no D1 com `SELF_CORRECT` `max_retries=3`, `Guardian_Auditor_Agent` em sessão isolada impondo `prohibit_self_approval=true`, ponte HMAC M2M mantendo tokens de escrita do GitHub fora de Workers públicos e `POST_DEPLOY_WATCH` 5 min com Auto-Rollback).
+
+## LL-056 — Multiplexação de Cron Diário no Cloudflare Free Tier (`code 10072`) via KV (2026-12-29)
+- **Origem:** `ReformAI` `4f0bfb6` (Score `10/10`)
+- **Categoria:** Cloudflare Workers / FinOps & Scheduling
+- **Causa Raiz:** No plano Free da Cloudflare, exceder 5 cron triggers somados na conta bloqueia o deploy do Worker (`code: 10072`) quando um projeto tenta adicionar um segundo agendamento (ex.: `*/5 * * * *` + `0 9 * * *`).
+- **Solução / Padrão:** Manter um único cron trigger (`*/5 * * * *`) no `wrangler.json` e multiplexar rotinas diárias dentro do `scheduled()` checando a janela UTC desejada (ex.: `getUTCHours() === 9`) com trava de idempotência diária em KV (`<job>_last_run:<YYYY-MM-DD>`, `expirationTtl: 129600`).
+
+## LL-057 — Processamento em Lote Dual-Mode (`ctx.waitUntil` + R2/Queues) & MCP no mesmo Worker (2026-12-29)
+- **Origem:** `ReformAI` `4f0bfb6` (Score `8/10`)
+- **Categoria:** Cloudflare Edge / Arquitetura Serverless & Agentes IA
+- **Causa Raiz:** Exigir R2 + Cloudflare Queues ou Worker dedicado para lotes e servidor MCP aumenta custo fixo e trava o go-live em contas sem bindings pagos provisionados.
+- **Solução / Padrão:** (1) Implementar lotes assíncronos em **Modo Dual**: *Modo A* imediato em custo zero (`ctx.waitUntil` + D1/KV + webhook HMAC) com teto seguro por requisição e *Modo B* plug-and-play automático quando os bindings `*_R2` e `*_QUEUE` estiverem presentes (exportando `queue()` no mesmo Worker); (2) Expor o servidor MCP (`POST /mcp` Streamable HTTP JSON-RPC 2.0) no mesmo Worker reutilizando diretamente os serviços determinísticos com API Key fail-closed em `tools/call`.
+
+## LL-058 — Complemento ao `LL-029`: `install.js` de `esbuild`/`workerd` após `npm install` fora do OneDrive (2026-12-29)
+- **Origem:** `ReformAI` `4f0bfb6` (Score `8/10`)
+- **Categoria:** DevEx / Windows & Wrangler CLI
+- **Causa Raiz:** Com políticas de `allowScripts` ativas no npm, `npm install --prefix %TEMP%\wrangler-exec wrangler` exibe `npm warn install-scripts` e deixa `node_modules/@cloudflare/workerd-windows-64/bin` vazio, gerando erro enganoso de plataforma no `workerd`.
+- **Solução / Padrão:** Após instalar o `wrangler` fora do OneDrive (conforme `LL-029`), executar explicitamente `node <prefix>\node_modules\esbuild\install.js` e `node <prefix>\node_modules\workerd\install.js` antes de invocar `wrangler deploy`.

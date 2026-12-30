@@ -2,6 +2,13 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.38] - 2026-12-29
+### Adicionado (`LL-056`, `LL-057`, `LL-058`)
+- **Lições Aprendidas (`ReformAI` `4f0bfb6`):**
+  - `LL-056` (Score `10/10`): Multiplexação de Cron Diário no Cloudflare Free Tier (`code 10072`) usando 1 trigger `*/5 * * * *` + guarda diária de idempotência em KV.
+  - `LL-057` (Score `8/10`): Lote Assíncrono Dual-Mode (`ctx.waitUntil` Free + R2/Queues plug-and-play) e Servidor MCP Streamable HTTP (`POST /mcp`) no mesmo Worker.
+  - `LL-058` (Score `8/10`): Complemento ao `LL-029` — rodar `install.js` de `esbuild` e `workerd` quando `npm warn install-scripts` deixar `workerd-windows-64/bin` vazio no Windows.
+
 ## [2.20.37] - 2026-12-29
 ### Adicionado (`LL-055`)
 - **Lição Aprendida `LL-055` (`growth-core` `f84fba5`, Score `9/10`):** Arquitetura Dual-Brain (S1 Bayesiano `<15ms` zero tokens + S2 Máquina Durável de 9 Estados + `Guardian_Auditor_Agent` isolado com `prohibit_self_approval=true` + Ponte HMAC M2M + `POST_DEPLOY_WATCH` 5 min com Auto-Rollback).
