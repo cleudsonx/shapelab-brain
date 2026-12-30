@@ -2,6 +2,10 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.40] - 2026-12-30
+### Adicionado (`LL-061`) & Atualizado (`PRODUCT_MATRIX.md`)
+- **`LL-061` (`B2B-personal-ia` `c26b40d`, Score `9/10`):** Padrão de UX de carregamento em 2 camadas para Flutter Web/Mobile — Skeleton Cards com shimmer Dual-Theme + barra fina deslizante de 3px no topo em carregamentos inline (`CLS = 0`), e loader editorial sem caixa com barra gradiente ciano → esmeralda em telas cheias/rotas `deferred as`, com guarda `enableAutoAnimate` para impedir timeout em `pumpAndSettle()`.
+
 ## [2.20.39] - 2026-12-30
 ### Adicionado (`LL-059`, `LL-060`) & Atualizado (`versioning_and_ota_update.md`, `PRODUCT_MATRIX.md`)
 - **`LL-059` (`B2B-personal-ia` `48eb710`, Score `10/10`):** Shell LCP estático inline sem assets externos (`prefers-color-scheme`, copy por rota, fade-out em `flutter-first-frame` + failsafe 18s), lazy routes com `deferred as` + `_DeferredRoutePage`, build `--wasm` (`dart:js_interop`) e `Cache-Control: no-cache, must-revalidate` para `/main.dart.wasm`, `/main.dart.mjs` e `/*.part.*`.
