@@ -10,6 +10,7 @@ import { handleGithubAccountRoute, resolveGithubExecutionContext } from "./core/
 import { ghFetch, ghGetFileText, ghGetFileTextAtRef, ghPutFile, ghUpdateSubmodulePointer, parseProductMatrix } from "./core/github-client";
 import { notifyAdminWhatsApp } from "./core/notify";
 import { reportSentinelChangesToGrowthCore, type GrowthSentinelEvent } from "./core/growth-core-client";
+import { handleCortexDispatch } from "./core/cortex-dispatch";
 import { searchSemanticIndex, type SemanticIndex } from "./core/semantic-search-edge";
 import { handleMcpJsonRpc } from "./core/mcp-edge";
 import {
@@ -283,6 +284,11 @@ export default {
     // Public liveness probe (zero sensitive data)
     if (url.pathname === "/api/health") {
       return Response.json({ status: "ok", service: "shapelab-cockpit-edge", mode: "github-first" });
+    }
+
+    // M2M HMAC-SHA256 bridge for Córtex v3.1 PR/Audit dispatch (zero GitHub tokens in growth-core)
+    if (url.pathname === "/v1/cortex/dispatch" && request.method === "POST") {
+      return handleCortexDispatch(request, env as any);
     }
 
     const owner = env.GITHUB_OWNER || "cleudsonx";
