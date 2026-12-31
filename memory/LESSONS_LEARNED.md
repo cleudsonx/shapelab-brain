@@ -170,3 +170,12 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Categoria:** Cloudflare Workers / Rede & PowerShell
 - **Causa Raiz:** Chamadas `fetch()` de Cloudflare Workers para **IP literal** (ex.: `http://193.123.123.34:8080`) falham com `HTTP 403 • error code: 1003` (`Direct IP access not allowed`), mesmo quando o servidor responde `200` fora da borda Cloudflare. Em paralelo (complemento ao `LL-054`), variáveis de nome/instância (ex.: `EVOLUTION_INSTANCE`) piped no PowerShell 5.1 herdam `\r\n` se não forem sanitizadas.
 - **Solução / Padrão:** Apontar integrações externas chamadas por Workers sempre para **hostname DNS** (idealmente subdomínio próprio com TLS; `sslip.io` como transição imediata sem custo) e sanitizar 100% das env vars/secrets com `.replace(/[\uFEFF\u200B-\u200D\u00A0\r\n]/g, '').trim()` antes de compor URLs.
+
+
+## LL-064 — Cloudflare Wrangler `routes` Substitui Custom Domains Existentes (2026-12-31)
+- **Origem:** `ReformAI` (`6d62a6b` → `b549cef`) | **Score:** `8/10`
+- **Problema:** Ao adicionar `routes` com `custom_domain: true` no `wrangler.json` apenas para novos subdomínios spin-off (`notas.`, `nfse.`, `nfe.`, `nfs.`), o `wrangler deploy` substitui a lista completa de domínios do Worker e **desanexa silenciosamente o domínio apex (`produto.ia.br`), `www` e `workers.dev`**, derrubando o site/API principal por DNS (`ENOTFOUND`).
+- **Solução Padrão (Reutilizável em qualquer Worker Cloudflare):**
+  1. Ao introduzir `routes` em `wrangler.json`, sempre declarar explicitamente o apex (`produto.ia.br`), `www.produto.ia.br`, todos os subdomínios spin-off e `"workers_dev": true`.
+  2. Quando usar Static Assets com roteamento por `Host`, incluir `"/"` e `"/index.html"` em `assets.run_worker_first` e reservar os subdomínios em `RESERVED_SUBDOMAINS` para evitar colisão com slugs White-Label.
+  3. Validar após cada deploy com `Resolve-DnsName <apex> -Server 1.1.1.1` e probe HTTP nos subdomínios + aliases `301`.

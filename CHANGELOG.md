@@ -2,6 +2,11 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.42] - 2026-12-31
+### Adicionado (`LL-064`)
+- **Lição Aprendida (`ReformAI` `b549cef`, Score `8/10`):**
+  - `LL-064`: *Cloudflare Wrangler `routes` substitui Custom Domains existentes* — ao declarar `routes` com `custom_domain: true` no `wrangler.json` para spin-offs em subdomínio, sempre listar o apex (`produto.ia.br`), `www` e `workers_dev: true` para nunca desanexar domínios já em produção (e adicionar `"/"`/`"/index.html"` em `run_worker_first` + reserva em `RESERVED_SUBDOMAINS`).
+
 ## [2.20.41] - 2026-12-30
 ### Adicionado (`LL-062`, `LL-063`, `whatsapp_dual_channel.md`)
 - **Lições Aprendidas (`ReformAI` `adb142d`, `120d9f6`):**
