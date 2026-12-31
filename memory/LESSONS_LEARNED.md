@@ -158,3 +158,15 @@ Registro consolidado de aprendizados reais extraídos de **Mr. Coach (`B2B-perso
 - **Categoria:** Flutter Web & Mobile / UX, Percepção de Velocidade & Testabilidade
 - **Causa Raiz:** Loaders em formato de card/modal com spinner genérico dentro de páginas já renderizadas criam ruído visual, destoam do *Static LCP App Shell* e aumentam a sensação de lentidão; além disso, `AnimationController.repeat()` sem guarda trava testes de widget que usam `pumpAndSettle()`.
 - **Solução / Padrão:** Adotar 2 camadas complementares: (1) **Carregamento inline** (listas, grades, abas, planos): remover caixas/spinners e exibir **Skeleton Cards Dual-Theme** com a geometria real do conteúdo + barra fina deslizante de `3px` no topo da seção (transição suave e `CLS = 0`); (2) **Tela cheia / rotas `deferred as` / overlay**: loader editorial limpo sem borda pesada (selo discreto + título + mensagem rotativa + barra fina gradiente ciano → esmeralda via `CustomPainter` + `RepaintBoundary`). Sempre condicionar `AnimationController.repeat()` a uma flag estática (ex.: `enableAutoAnimate`) desativada em `setUp()` dos testes.
+
+## LL-062 — Edge-to-CloudRun mTLS Micro-Relay Stateless para Certificados A1 Dinâmicos (2026-12-30)
+- **Origem:** `ReformAI` `adb142d` / `17ee2c9` (Score `8/10`)
+- **Categoria:** Cloudflare Workers / Cloud Run / Segurança & Fiscal
+- **Causa Raiz:** Cloudflare Workers V8 isolates suportam apenas `mtls_certificates` estáticos no deploy — não permitem carregar o `.pfx`/PEM de cada tenant dinamicamente em `fetch()`.
+- **Solução / Padrão:** Manter ~95% da lógica (auth, cálculo, montagem XML, GZIP+Base64, PDF e ledger WORM) no Cloudflare Edge (`R$ 0`) e delegar somente o handshake TLS mútuo a um **Micro-Relay stateless no Cloud Run** (`southamerica-east1`, `--min-instances 0`, Free Tier 2M req/mês). Blindar a rota interna (`/internal/v1/mtls-relay`) com: (1) assinatura **HMAC-SHA256** + janela anti-replay (`120s`); (2) **allowlist SSRF estrita** apenas para domínios governamentais oficiais; (3) credenciais somente em RAM efêmera com `buffer.fill(0)` no `finally` (zero disco/log).
+
+## LL-063 — Cloudflare Workers `error code: 1003` em IP Literal + Sanitização `\r\n` (2026-12-30)
+- **Origem:** `ReformAI` `120d9f6` (Score `7/10`)
+- **Categoria:** Cloudflare Workers / Rede & PowerShell
+- **Causa Raiz:** Chamadas `fetch()` de Cloudflare Workers para **IP literal** (ex.: `http://193.123.123.34:8080`) falham com `HTTP 403 • error code: 1003` (`Direct IP access not allowed`), mesmo quando o servidor responde `200` fora da borda Cloudflare. Em paralelo (complemento ao `LL-054`), variáveis de nome/instância (ex.: `EVOLUTION_INSTANCE`) piped no PowerShell 5.1 herdam `\r\n` se não forem sanitizadas.
+- **Solução / Padrão:** Apontar integrações externas chamadas por Workers sempre para **hostname DNS** (idealmente subdomínio próprio com TLS; `sslip.io` como transição imediata sem custo) e sanitizar 100% das env vars/secrets com `.replace(/[\uFEFF\u200B-\u200D\u00A0\r\n]/g, '').trim()` antes de compor URLs.

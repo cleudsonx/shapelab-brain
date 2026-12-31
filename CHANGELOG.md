@@ -2,6 +2,14 @@
 
 Todas as evoluções notáveis do Shapelab Agent OS são registradas neste arquivo seguindo Semantic Versioning (`VERSION`).
 
+## [2.20.41] - 2026-12-30
+### Adicionado (`LL-062`, `LL-063`, `whatsapp_dual_channel.md`)
+- **Lições Aprendidas (`ReformAI` `adb142d`, `120d9f6`):**
+  - `LL-062` (Score `8/10`): *Edge-to-CloudRun mTLS Micro-Relay Stateless* para certificados A1 dinâmicos (HMAC-SHA256 + anti-replay `120s` + allowlist SSRF estrita + `buffer.fill(0)` em RAM).
+  - `LL-063` (Score `7/10`): *Cloudflare Workers `error code: 1003` em IP literal* (usar hostname DNS) + sanitização `\r\n`/BOM em `EVOLUTION_INSTANCE` (complemento ao `LL-054`).
+- **Skill `skills/growth/whatsapp_dual_channel.md` (`ReformAI` `cf6fca1`, `0e798f0`):**
+  - Adicionada Seção 6 com padrão executivo Evolution API v2 (`sendMedia` PDF vetorial Edge-safe, enquete clicável `sendPoll`, webhook idempotente *fail-closed* de votos e formatação `pt-BR` estrita).
+
 ## [2.20.40] - 2026-12-30
 ### Adicionado (`LL-061`) & Atualizado (`PRODUCT_MATRIX.md`)
 - **`LL-061` (`B2B-personal-ia` `c26b40d`, Score `9/10`):** Padrão de UX de carregamento em 2 camadas para Flutter Web/Mobile — Skeleton Cards com shimmer Dual-Theme + barra fina deslizante de 3px no topo em carregamentos inline (`CLS = 0`), e loader editorial sem caixa com barra gradiente ciano → esmeralda em telas cheias/rotas `deferred as`, com guarda `enableAutoAnimate` para impedir timeout em `pumpAndSettle()`.

@@ -107,3 +107,11 @@ async def send_whatsapp_dual_channel(
 ## 5. Critério de Aceite
 1. Com Meta Cloud API online -> envia mensagem interativa com botões nativos (`channel: "meta_cloud"`, `interactive_degraded: false`).
 2. Simulando timeout/erro 500 na Meta Cloud API -> faz fallback transparente para Evolution API convertendo botões para opções numéricas (`channel: "evolution_fallback"`, `interactive_degraded: true`).
+
+## 6. Evolução Evolution API v2: Padrão Executivo (`sendMedia` PDF + `sendPoll` + Webhook Idempotente)
+Validado em produção no **`ReformAI`** (`cf6fca1`, `0e798f0`):
+- **Formatação `pt-BR` estrita:** sempre formatar moedas com `minimumFractionDigits: 2` (`R$ 6.526,80`) e percentuais com vírgula (`26,4%`), usando separadores limpos (`──────────────`) e assinatura White-Label opcional (`_Via <Escritório>_`).
+- **Anexo PDF vetorial Edge-safe (`POST /message/sendMedia/{instance}`):** enviar dossiê/resumo em `%PDF-1.7` zero-deps (`mediatype: "document"`, `mimetype: "application/pdf"`, `caption: textoExecutivo`) com fallback automático para `sendText` se o envio de mídia falhar.
+- **Enquete clicável nativa (`POST /message/sendPoll/{instance}`):** substituir menus digitáveis `"1 / 2 / 3"` por enquete nativa (`selectableCount: 1`, até 3 opções curtas) — suportada nativamente no Android, iOS e WhatsApp Web.
+- **Webhook fail-closed de respostas (`MESSAGES_UPDATE` / `MESSAGES_UPSERT`):** validar `EVOLUTION_WEBHOOK_TOKEN` em tempo constante, ignorar `fromMe: true`, persistir votos com `UNIQUE(poll_message_id, voter_phone, selected_option)` e responder automaticamente confirmando a escolha.
+- **Gotcha Cloudflare Workers (`LL-063`):** nunca usar IP literal em `EVOLUTION_API_URL` (gera `HTTP 403 error code: 1003`); usar sempre hostname DNS e sanitizar `\r\n`/BOM em `EVOLUTION_API_URL`, `EVOLUTION_API_KEY` e `EVOLUTION_INSTANCE`.
